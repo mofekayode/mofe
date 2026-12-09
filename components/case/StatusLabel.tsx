@@ -3,19 +3,18 @@
 import { Tooltip } from "@/components/motion/Tooltip";
 import { cx } from "@/lib/cx";
 
-export type LabelKind = "reference" | "target" | "measured-demo" | "measured-prod";
+export type LabelKind = "production" | "proposed" | "measured-prod";
 
 const LABELS: Record<LabelKind, { text: string; def: string }> = {
-  reference: {
-    text: "Reference architecture",
-    def: "A design I can build and defend. No client engagement or deployment is claimed.",
+  production: {
+    text: "In production at PrepProof",
+    def: "Running in PrepProof’s systems today. Client names and store numbers are changed.",
   },
-  target: {
-    text: "Pilot target",
-    def: "A proposed acceptance criterion to agree with the buyer, not a measured result.",
+  proposed: {
+    text: "Proposed next step",
+    def: "Designed but not built yet. Marked wherever it applies.",
   },
-  "measured-demo": { text: "Measured in demo", def: "Observed in a dated demo run with stated fixtures." },
-  "measured-prod": { text: "Measured in production", def: "Observed in delivered work, disclosed with permission." },
+  "measured-prod": { text: "Measured in production", def: "Observed in a real production run, not a demo." },
 };
 
 /** Publication status as a quiet text label. The definition is on hover/focus and always in the accessibility tree. */

@@ -5,7 +5,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import { cx } from "@/lib/cx";
 import { useSite } from "@/components/site/Providers";
 import { CheckIcon, CopyIcon } from "@/components/site/Icons";
-import { StatusLabel } from "./StatusLabel";
+import { StatusLabel, type LabelKind } from "./StatusLabel";
 
 export type View = "business" | "technical";
 
@@ -16,6 +16,7 @@ const VIEWS: Array<{ v: View; label: string; sub: string }> = [
 
 export function CaseShell({
   short,
+  status = "production",
   accent,
   initialView,
   hero,
@@ -24,6 +25,7 @@ export function CaseShell({
   after,
 }: {
   short: string;
+  status?: LabelKind;
   accent: [string, string];
   initialView: View;
   hero: ReactNode;
@@ -87,7 +89,7 @@ export function CaseShell({
         <div className="container subnav-inner">
           <span className="subnav-title">{short}</span>
           <nav className="subnav-links" aria-label="Case study views">
-            <StatusLabel kind="reference" compact className="subnav-status" />
+            <StatusLabel kind={status} compact className="subnav-status" />
             {VIEWS.map((x) => (
               <a
                 key={x.v}

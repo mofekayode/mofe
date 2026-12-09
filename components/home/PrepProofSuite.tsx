@@ -364,7 +364,7 @@ function Onboard() {
           <span className="ob-th">Note</span>
           <span className="ob-th">Status</span>
           <span>Corner Burger</span>
-          <span className="ob-note">“please add store 7781 for DoorDash and Uber Eats”</span>
+          <span className="ob-note">“please add store 4127 for DoorDash and Uber Eats”</span>
           <span className={cx("ob-state", done && "is-done")}>{done ? "✓ Done" : at >= 1 ? "Working" : "Pending"}</span>
         </div>
       </div>
@@ -374,7 +374,7 @@ function Onboard() {
           <span>Reads the note</span>
           {at >= 1 && (
             <Pop k="a" className="ps-chip is-label">
-              Add store 7781 · 2 apps
+              Add store 4127 · 2 apps
             </Pop>
           )}
         </li>
@@ -394,10 +394,10 @@ function Onboard() {
         </li>
         <li className={step(3)}>
           <i />
-          <span>Skips the duplicate, checks Uber Eats</span>
+          <span>Skips the duplicate, opens Uber Eats</span>
           {at >= 3 && (
-            <Pop k="c" className="ps-chip is-ok">
-              Live on Uber Eats
+            <Pop k="c" className="ps-chip is-warn">
+              Login needed
             </Pop>
           )}
         </li>
@@ -412,10 +412,10 @@ function Onboard() {
         </li>
         <li className={step(5)}>
           <i />
-          <span>Maps the store and marks the row</span>
+          <span>Resumes, maps the store, marks the row</span>
           {at >= 6 && (
             <Pop k="e" className="ps-chip is-ok">
-              Verified
+              Live and verified
             </Pop>
           )}
         </li>

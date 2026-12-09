@@ -14,7 +14,7 @@ export function CaseHero({
   title,
   lead,
   facts,
-  labels = ["reference", "target"],
+  labels = ["production"],
 }: {
   meta: CaseMeta;
   title: string;
@@ -31,7 +31,7 @@ export function CaseHero({
           </Link>
         </div>
         <p className="eyebrow" data-hero style={v({ "--i": 1 })}>
-          Case {meta.n} · {meta.title}
+          PrepProof case study · {meta.title}
         </p>
         <h1 className="case-title" data-hero style={v({ "--i": 2 })}>
           {title}
@@ -184,7 +184,8 @@ export function Code({ children, label }: { children: string; label?: string }) 
 }
 
 export function NextCase({ current }: { current: string }) {
-  const next = cases.find((c) => c.slug !== current)!;
+  const next = cases[(cases.findIndex((c) => c.slug === current) + 1) % cases.length];
+  if (!next || next.slug === current) return null;
   return (
     <section className="next-case">
       <div className="container">
@@ -192,7 +193,7 @@ export function NextCase({ current }: { current: string }) {
           <Link href={`/work/${next.slug}`} className="card next-card" style={v({ "--c1": next.c1, "--c2": next.c2 })}>
             <div className="card-visual" aria-hidden />
             <div>
-              <p className="eyebrow">Next case · {next.n}</p>
+              <p className="eyebrow">Next case study</p>
               <h2>{next.short}</h2>
               <p>{next.headline}</p>
             </div>

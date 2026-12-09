@@ -161,8 +161,8 @@ export default function Home() {
           <Reveal className="section-head">
             <h2 className="h-lg">AI case studies</h2>
             <p className="lead" style={{ marginTop: 18 }}>
-              Two reference designs: multimodal retrieval and a multi-agent workflow, each with human review built in. Each includes a
-              business walkthrough and the engineering decisions behind it.
+              Agent systems I built at PrepProof and run in production, with client details changed. Each has a business
+              walkthrough and the engineering behind it.
             </p>
           </Reveal>
           <CaseCards />

@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { cases, sections, site } from "@/lib/site";
 import { cx } from "@/lib/cx";
 import { useSite } from "./Providers";
-import { ArrowRight, CopyIcon, FlowIcon, LayersIcon, LinkedInIcon, MailIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from "./Icons";
+import { ArrowRight, CopyIcon, FlowIcon, LinkedInIcon, MailIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from "./Icons";
 
 type Item = { id: string; group: string; label: string; hint?: string; keywords?: string; icon: ReactNode; run: () => void };
 
@@ -42,7 +42,7 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
           label: c.short,
           hint: "Business",
           keywords: c.title + " " + c.headline,
-          icon: c.n === "01" ? <LayersIcon /> : <FlowIcon />,
+          icon: <FlowIcon />,
           run: () => router.push(`/work/${c.slug}`),
         },
         {
@@ -51,7 +51,7 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
           label: `${c.short} · technical view`,
           hint: "Engineering",
           keywords: c.title + " architecture engineering technical",
-          icon: c.n === "01" ? <LayersIcon /> : <FlowIcon />,
+          icon: <FlowIcon />,
           run: () => router.push(`/work/${c.slug}?view=technical`),
         },
       ]),

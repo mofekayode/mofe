@@ -16,9 +16,9 @@ export const sections: Array<{ id: string; label: string; href?: string }> = [
   { id: "contact", label: "Contact" },
 ];
 
+
 export type CaseMeta = {
   slug: string;
-  n: string;
   title: string;
   short: string;
   headline: string;
@@ -32,32 +32,20 @@ export type CaseMeta = {
 
 export const cases: CaseMeta[] = [
   {
-    slug: "company-knowledge",
-    n: "01",
-    title: "Company knowledge with evidence",
-    short: "Company knowledge",
-    headline: "Find the current procedure, the exact screen, and the person who owns it.",
-    card: "Company knowledge base",
-    sub: "Multimodal RAG",
+    slug: "onboarding-orchestrator",
+    title: "Onboarding from a messy sheet",
+    short: "Onboarding agents",
+    headline: "Onboard a client from one note in a spreadsheet, without duplicates, double billing or a missed store.",
+    card: "Client onboarding agents",
+    sub: "In production at PrepProof",
     blurb:
-      "One question, searched across PDFs, scanned documents, slides, spreadsheets, chat and training video. The answer cites the exact paragraph, row or frame, respects who is asking, and drops a policy the moment it is superseded.",
-    c1: "var(--accent)",
-    c2: "var(--accent)",
-  },
-  {
-    slug: "quote-desk",
-    n: "02",
-    title: "A quote desk for messy inbound requests",
-    short: "Quote desk",
-    headline: "Turn an emailed request into a quote a sales rep can approve.",
-    card: "Sales quote desk",
-    sub: "Multi-agent workflow",
-    blurb:
-      "Customers email orders in their own words. AI agents turn each email into a draft quote and check anything unclear with the customer. A sales rep approves every quote before it goes out.",
+      "Agents read a note in the onboarding sheet, check what already exists, and work the delivery-app portals in a real browser. When a login code goes to someone’s phone they hand over to a person, then pick up exactly where they stopped and check every write.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },
 ];
+
+export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug)!;
 
 export const invite =
   "Have a client with this problem? Send me the workflow, the systems involved, and what a successful pilot would need to prove.";
