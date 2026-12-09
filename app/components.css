@@ -1186,3 +1186,6 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 /* Résumé skills */
 .resume-skills { display: grid; gap: 18px; }
 .resume-skill h3 { margin-bottom: 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.resume-refs { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; }
+.resume-refs a { color: var(--link); }
+.resume-refs a:hover { text-decoration: underline; }

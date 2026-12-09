@@ -72,11 +72,28 @@ const experience = [
   },
 ];
 
-const service = [
+type Ref = { label: string; href: string };
+type Entry = { org: string; role: string; text: string; refs?: Ref[] };
+
+const service: Entry[] = [
   {
     org: "Forbes Technology Council",
     role: "Member and author, 2025",
-    text: "Wrote “AI Is Transforming Entrepreneurship: What’s Changing And What Comes Next” and contributed to expert panels on agentic AI and smart patching.",
+    text: "Original author and expert-panel contributor on AI and engineering practice.",
+    refs: [
+      {
+        label: "AI Is Transforming Entrepreneurship",
+        href: "https://www.forbes.com/councils/forbestechcouncil/2025/05/06/ai-is-transforming-entrepreneurship-whats-changing-and-what-comes-next/",
+      },
+      {
+        label: "Agentic AI panel",
+        href: "https://www.forbes.com/councils/forbestechcouncil/2025/10/06/agentic-ai-20-surprising-ways-it-is-or-may-soon-be-applied/",
+      },
+      {
+        label: "Smart patching panel",
+        href: "https://www.forbes.com/councils/forbestechcouncil/2025/10/31/smart-patching-strategies-that-minimize-security-risk-and-downtime/",
+      },
+    ],
   },
   {
     org: "MassChallenge",
@@ -85,10 +102,39 @@ const service = [
   },
 ];
 
-const press = [
-  { org: "ThisDay", role: "Interview, Nov 2024", text: "On applying AI to reduce cognitive and operational burdens in complex workflows." },
-  { org: "Vanguard", role: "Profile, Jul 2025", text: "On engineering leadership and revenue-recovery automation at PrepProof." },
+const press: Entry[] = [
+  {
+    org: "ThisDay",
+    role: "Interview, Nov 2024",
+    text: "On applying AI to reduce cognitive and operational burdens in complex workflows.",
+    refs: [
+      {
+        label: "Read the interview",
+        href: "https://www.thisdaylive.com/2024/11/06/blessing-kayode-im-focused-on-applying-ai-to-reduce-cognitive-and-operational-burdens-in-complex-workflows/",
+      },
+    ],
+  },
+  {
+    org: "Vanguard",
+    role: "Profile, Jul 2025",
+    text: "On engineering leadership and revenue-recovery automation at PrepProof.",
+    refs: [
+      { label: "Read the profile", href: "https://www.vanguardngr.com/2025/07/success-story-eyimofe-blessing-kayode-in-the-world-of-tech/" },
+    ],
+  },
 ];
+
+const Refs = ({ refs }: { refs?: Ref[] }) =>
+  refs?.length ? (
+    <p className="resume-refs">
+      {refs.map((r) => (
+        <a key={r.href} href={r.href} target="_blank" rel="noopener noreferrer">
+          {r.label}
+          <span aria-hidden> ↗</span>
+        </a>
+      ))}
+    </p>
+  ) : null;
 
 const skills = [
   { k: "Build", v: ["TypeScript", "Python", "SQL", "React", "Next.js", "React Native", "Node.js", "GraphQL"] },
@@ -225,6 +271,7 @@ export default function Resume() {
                   </h3>
                 </header>
                 <p className="resume-about">{s.text}</p>
+                <Refs refs={s.refs} />
               </article>
             ))}
           </div>
@@ -242,6 +289,7 @@ export default function Resume() {
                   </h3>
                 </header>
                 <p className="resume-about">{s.text}</p>
+                <Refs refs={s.refs} />
               </article>
             ))}
           </div>
