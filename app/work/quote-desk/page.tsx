@@ -207,14 +207,14 @@ function Business() {
         />
       </Block>
 
-      <Wide kicker="For a discovery meeting" title="The arithmetic, adjustable." lead="Start from the brief’s example.">
+      <Wide kicker="For a discovery meeting" title="The arithmetic, adjustable." lead="Start from the example, then move the numbers.">
         <Calculator
           preset="quote"
           note="Gross staff-hours only. Quote conversion and revenue uplift need a separate comparison that controls for pricing and customer mix."
         />
       </Wide>
 
-      <Block kicker="A pilot an agency can sell" title="Shadow first. Sends last.">
+      <Block kicker="What the first pilot covers" title="Shadow first. Sends last.">
         <p>One mailbox, one ERP catalog, one customer segment and a reviewer.</p>
         <ul className="case-list">
           <li>Start in shadow mode on historical requests</li>

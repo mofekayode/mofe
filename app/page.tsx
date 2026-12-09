@@ -19,8 +19,8 @@ import { site } from "@/lib/site";
 
 const takeOn = [
   {
-    say: "The designs are ready. We need someone to ship the frontend.",
-    own: "Build the interface, connect it to the APIs, and handle accessibility, performance, and the interaction details that make it feel finished.",
+    say: "We want an AI feature our customers can rely on.",
+    own: "Build the retrieval or agent workflow, test it against real examples, and give the team visibility into errors, cost, and quality.",
   },
   {
     say: "The product works, but the backend is struggling as usage grows.",
@@ -29,10 +29,6 @@ const takeOn = [
   {
     say: "Our team spends hours moving information between tools.",
     own: "Connect the APIs, automate browser steps where needed, and give operators a way to see and resolve failures.",
-  },
-  {
-    say: "We want an AI feature our customers can rely on.",
-    own: "Build the retrieval or agent workflow, test it against real examples, and give the team visibility into errors, cost, and quality.",
   },
 ];
 

@@ -199,7 +199,7 @@ function Business() {
       <Wide
         kicker="For a discovery meeting"
         title="The arithmetic, adjustable."
-        lead="Start from the brief’s example, then move the numbers to match a client’s reality."
+        lead="Start from the example, then move the numbers to match a client’s reality."
       >
         <Calculator
           preset="knowledge"

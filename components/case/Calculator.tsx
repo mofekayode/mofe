@@ -60,7 +60,7 @@ export function Calculator({ preset, note }: { preset: "knowledge" | "quote"; no
         })}
         <button type="button" className="calc-reset" onClick={() => setVals(init)} disabled={isDefault}>
           <ReplayIcon />
-          Reset to the brief’s example
+          Reset example
         </button>
       </div>
       <div className="calc-out" aria-live="polite">
