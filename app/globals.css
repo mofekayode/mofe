@@ -392,7 +392,7 @@ html[data-theme="light"] .i-sun { display: none; }
 }
 .display .line { display: block; }
 .display .sub {
-  display: block; margin-top: .32em; color: var(--text-3);
+  display: block; margin-top: .32em; color: var(--text-2);
   font-size: clamp(26px, 3.7vw, 50px); line-height: 1.1; letter-spacing: -.035em;
   padding-bottom: .06em;
 }

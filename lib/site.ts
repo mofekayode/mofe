@@ -3,15 +3,15 @@ export const site = {
   email: "mofekayode@gmail.com",
   linkedin: "https://www.linkedin.com/in/mofekayode/",
   url: "https://mofekayode.com",
-  role: "Software engineer and co-founder of PrepProof.",
+  role: "Full-stack engineer and co-founder of PrepProof.",
   description:
-    "Software engineer and co-founder of PrepProof. Available for independent projects with agencies, fractional CTOs and product teams: integrations, browser and workflow automation, and AI applications.",
+    "Full-stack engineer and co-founder of PrepProof, previously at Google. Available for contract work with agencies, fractional CTOs and product teams building web apps, backend systems and AI agents.",
 };
 
 /** Primary navigation. Items with an `href` are pages; the rest are sections of the home page. */
 export const sections: Array<{ id: string; label: string; href?: string }> = [
   { id: "work", label: "Work" },
-  { id: "systems", label: "AI system designs" },
+  { id: "systems", label: "AI case studies" },
   { id: "resume", label: "Résumé", href: "/resume" },
   { id: "contact", label: "Contact" },
 ];

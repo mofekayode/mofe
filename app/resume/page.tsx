@@ -209,7 +209,7 @@ export default function Resume() {
         </Reveal>
 
         <Reveal as="section" className="resume-sec" aria-labelledby="r-designs">
-          <h2 id="r-designs">AI system designs</h2>
+          <h2 id="r-designs">AI case studies</h2>
           <div className="resume-body">
             <p className="resume-note">Reference designs with a business walkthrough and the engineering decisions behind each.</p>
             <ul className="resume-links">

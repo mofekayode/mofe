@@ -18,20 +18,20 @@ import { site } from "@/lib/site";
 
 const takeOn = [
   {
-    say: "Our team copies information between systems all day.",
-    own: "Map the workflow, connect the APIs, build the processing and exception handling, and give operators a way to see what happened.",
+    say: "The designs are ready. We need someone to ship the frontend.",
+    own: "Build the interface, connect it to the APIs, and handle accessibility, performance, and the interaction details that make it feel finished.",
   },
   {
-    say: "The tool we need has no API, so someone clicks through it by hand.",
-    own: "Build browser automation that signs in, works through the screens, and pulls or enters the data, with retries and a record of every run.",
+    say: "The product works, but the backend is struggling as usage grows.",
+    own: "Find the bottleneck, design the changes, and roll them out while the product stays live.",
   },
   {
-    say: "We have the answer somewhere, but nobody can find the current version.",
-    own: "Build search across documents and training media, with source citations, permissions, and updates when the underlying material changes.",
+    say: "Our team spends hours moving information between tools.",
+    own: "Connect the APIs, automate browser steps where needed, and give operators a way to see and resolve failures.",
   },
   {
-    say: "We want AI to handle the first pass, but a person needs the final say.",
-    own: "Build the intake, tool integrations, review screen, and recovery path so a person can inspect and approve the result.",
+    say: "We want an AI feature our customers can rely on.",
+    own: "Build the retrieval or agent workflow, test it against real examples, and give the team visibility into errors, cost, and quality.",
   },
 ];
 
@@ -131,8 +131,22 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------- AI case studies ---------- */}
+      <section className="section" id="systems">
+        <div className="container">
+          <Reveal className="section-head">
+            <h2 className="h-lg">AI case studies</h2>
+            <p className="lead" style={{ marginTop: 18 }}>
+              Two reference designs: multimodal retrieval and a multi-agent workflow, each with human review built in. Each includes a
+              business walkthrough and the engineering decisions behind it.
+            </p>
+          </Reveal>
+          <CaseCards />
+        </div>
+      </section>
+
       {/* ---------- What I can take on ---------- */}
-      <section className="section" id="services">
+      <section className="section section--alt" id="services">
         <div className="container">
           <Reveal className="section-head">
             <h2 className="h-lg">What I can take on</h2>
@@ -151,20 +165,6 @@ export default function Home() {
               ))}
             </ul>
           </div>
-        </div>
-      </section>
-
-      {/* ---------- AI system designs ---------- */}
-      <section className="section section--alt" id="systems">
-        <div className="container">
-          <Reveal className="section-head">
-            <h2 className="h-lg">AI system designs</h2>
-            <p className="lead" style={{ marginTop: 18 }}>
-              Two reference designs: multimodal retrieval and a multi-agent workflow, each with human review built in. Each includes a
-              business walkthrough and the engineering decisions behind it.
-            </p>
-          </Reveal>
-          <CaseCards />
         </div>
       </section>
 
