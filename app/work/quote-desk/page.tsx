@@ -97,13 +97,19 @@ function Business() {
             </Reveal>
             <Reveal delay={1}>
               <div className="card stat" style={{ "--c1": meta.c1, "--c2": meta.c2 } as React.CSSProperties}>
-                <CountingNumber value={3} suffix=" cases" className="stat-v" />
+                <span className="stat-v">
+                  <CountingNumber value={3} />
+                  <span className="stat-u">cases</span>
+                </span>
                 <span className="stat-l">Twelve rolls at four rolls per case. Three cases at $48 is $144 before tax and freight.</span>
               </div>
             </Reveal>
             <Reveal delay={2}>
               <div className="card stat" style={{ "--c1": meta.c1, "--c2": meta.c2 } as React.CSSProperties}>
-                <CountingNumber value={2} suffix=" decisions" className="stat-v" />
+                <span className="stat-v">
+                  <CountingNumber value={2} />
+                  <span className="stat-u">decisions</span>
+                </span>
                 <span className="stat-l">A customer clarification and a rep approval: separate actions, by separate people.</span>
               </div>
             </Reveal>
