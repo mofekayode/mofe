@@ -122,6 +122,27 @@ function Business() {
         </div>
       </Wide>
 
+      <Wide alt kicker="Under the hood" title="Agents for judgment. Code for everything else.">
+        <ol className="leaks leaks--4">
+          <li className="leak">
+            <h3>Claude Code agent skills</h3>
+            <p>Eight agents, each a skill with its own tool allow-list, run by a supervisor that routes every row to exactly one of them.</p>
+          </li>
+          <li className="leak">
+            <h3>People at the gates</h3>
+            <p>Login codes, password resets and conflicts stop the run and ask a person. Everything else continues on its own checks.</p>
+          </li>
+          <li className="leak">
+            <h3>Scripted browser automation</h3>
+            <p>Saved sessions replayed through content scripts on known selectors. No screenshots in the loop, no model guessing clicks.</p>
+          </li>
+          <li className="leak">
+            <h3>Tests built from real rows</h3>
+            <p>A held-out set of real sheet rows, including a prompt-injection row and a replay that must write nothing.</p>
+          </li>
+        </ol>
+      </Wide>
+
       <Block kicker="Who owns what" title="Each agent can touch only its own systems.">
         <p>
           Eight agents run today as Claude Code skills. Each one gets only the tools its job needs; anything else is
@@ -318,6 +339,82 @@ mark row ── only if the sheet version still matches; else re-find by content
         />
       </Wide>
 
+      <Block kicker="Security and compliance" title="Least privilege, enforced in code.">
+        <DataTable
+          head={["Risk", "Control", "Status"]}
+          caption="Security controls"
+          rows={[
+            ["An agent reaching a system it shouldn’t", "Each skill’s tool allow-list; anything else is refused by the tool layer", "Runs today"],
+            ["Money moving without a person", "No agent can bill or email a client; every production write is approved", "Runs today"],
+            ["Passwords leaking or drifting", "1Password is the only store. One script writes the vault and the database together, then reads the vault back", "Runs today"],
+            ["Prompt injection through the note", "The note is classified as data. An instruction hidden in it goes to review, and the test set includes one", "Runs today"],
+            ["Breaking the browser profiles", "The tool layer refuses to kill Chrome; closing a 2FA window is a person’s action", "Runs today"],
+            ["Secrets in logs or traces", "Cookie checks log status, length and store names; credential writes log that the read-back passed, never the value", "Design"],
+            ["Service keys", "Database, storage and model credentials in AWS Secrets Manager; the vault boundary stays as it is", "Design"],
+            ["An audit question months later", "Every write is tied to the row’s content hash and to its trace", "Design"],
+          ]}
+        />
+        <p>
+          Client data stays in PrepProof’s own Postgres and S3. The model sees the note, store numbers and store names; it
+          never needs a password or a cookie, because the scripts handle those.
+        </p>
+      </Block>
+
+      <Block alt kicker="Logging and monitoring" title="Every row leaves a trail you can read.">
+        <p>
+          A misrouted row should be one trace and one audit query away. Each run is a trace with a span per row and per
+          worker; each span records what the model decided, which tools ran and what they returned.
+        </p>
+        <Code label="One row’s trace, shape only (design)">{`{
+  "run": "sweep-2026-11-18",
+  "row": { "hash": "9f3c…", "client": "Corner Burger", "note": "please add store 4127 …" },
+  "classify": { "intent": "add_stores", "apps": ["doordash", "ubereats"], "confidence": 0.94 },
+  "worker": "add_stores",
+  "tools": [
+    { "name": "locationPreflight", "result": "exists" },
+    { "name": "dupMappingCheck", "result": "clear" },
+    { "name": "checkSession", "result": "401", "gate": "2fa_code" },
+    { "name": "mapStore", "result": "committed", "approvedBy": "operator" }
+  ],
+  "verify": { "mappings": 3, "expected": 3 },
+  "tokens": { "in": "…", "out": "…", "cost": "…" },
+  "outcome": "done"
+}`}</Code>
+        <ul className="plain-list">
+          <li>
+            <b>Alerts.</b> A gate left waiting re-notifies and escalates. It reuses the pattern of PrepProof’s uptime
+            watchdog, a pg_cron job inside Postgres that posts to Slack even when the service itself is down; that watchdog
+            runs in production today.
+          </li>
+          <li>
+            <b>Sweep report.</b> Each sweep ends with rows done, rows sent to review with the question for each, leaks
+            caught, retries and rate-limit waits.
+          </li>
+          <li>
+            <b>Redaction.</b> Passwords, cookies and vault contents are stripped before anything reaches a trace or a log.
+          </li>
+        </ul>
+      </Block>
+
+      <Block kicker="Tokens and cost" title="The model only does what code can’t.">
+        <p>
+          Reading a note, resolving a store and knowing when to stop are the model’s jobs. Browser steps, database writes
+          and every check are code, so they cost no tokens. That split is most of the cost control.
+        </p>
+        <DataTable
+          head={["Lever", "Effect", "Status"]}
+          caption="How cost is kept down"
+          rows={[
+            ["No vision in the browser loop", "Selectors over replayed sessions: a login costs no image tokens and finished in 46 seconds", "Runs today"],
+            ["Code for checks and writes", "Only the note and the lookups it needs reach a model", "Runs today"],
+            ["Small model first", "A fast model reads routine notes; only unsure or contradictory ones go to a larger model", "Design"],
+            ["Cached prompt prefix", "The runbook and tool definitions are cached across rows, so each row pays for its own note", "Design"],
+            ["Budgets", "A token cap per row and a cost cap per sweep; a row that hits its cap goes to review instead of retrying", "Design"],
+            ["Cost next to value", "Tokens and cost per row in every trace, reported per client next to the money recovered", "Design"],
+          ]}
+        />
+      </Block>
+
       <Wide
         alt
         kicker="Crash safety"
@@ -411,7 +508,29 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
         </Disclosure>
       </Block>
 
-      <Wide kicker="Evaluation" title="Real sheet rows, graded on routing, gates and replay." lead="A sample of the held-out set. Names and numbers changed.">
+      <Wide kicker="Tests and evals" title="Real sheet rows, graded on routing, gates and replay." lead="Four layers, from single tools up to whole sweeps. Names and numbers changed.">
+        <ol className="leaks leaks--4">
+          <li className="leak">
+            <p className="leak-n">01</p>
+            <h3>Tool contracts</h3>
+            <p>Each tool’s invariant has a test: an existing location must come back as existing, a store owned elsewhere as a conflict.</p>
+          </li>
+          <li className="leak">
+            <p className="leak-n">02</p>
+            <h3>Golden runs, twice</h3>
+            <p>Checked-in fixtures run against a fresh Supabase branch. The second run must write nothing and leave the row marked.</p>
+          </li>
+          <li className="leak">
+            <p className="leak-n">03</p>
+            <h3>Held-out rows</h3>
+            <p>Real, anonymized sheet rows with expected routes and actions, including red-team notes.</p>
+          </li>
+          <li className="leak">
+            <p className="leak-n">04</p>
+            <h3>Gate before autonomy</h3>
+            <p>Routing accuracy and zero-write replay become merge gates; no worker runs unattended until its suite is green.</p>
+          </li>
+        </ol>
         <DataTable
           head={["#", "Row: client · note", "Expected", "What it grades"]}
           caption="Evaluation sample"
@@ -472,15 +591,6 @@ markRowDone({ contentHash, expectedStateVersion }) → { marked } | { conflict: 
             <li>Logins are pinned to a shared 10-IP proxy pool, with a five-second gap per IP.</li>
             <li>After three rate-limited calls in a row, one test call from another login on the same IP tells a login limit from an IP limit, and only the right one cools down.</li>
             <li>When the gate is full, workers yield and their rows re-queue. Onboarding is lower priority than live scraping, so it drains in the gaps.</li>
-          </ul>
-        </Disclosure>
-        <Disclosure title="Security">
-          <ul className="plain-list">
-            <li>Passwords live only in 1Password. One script writes the vault and the database column together and reads the vault back; updating the column alone once broke a client’s login (October 2026).</li>
-            <li>No secrets in traces or logs: cookie checks log length, status and store names, never the cookie.</li>
-            <li>The note column is untrusted input. It is classified as data, and an injected instruction goes to review (row 10).</li>
-            <li>No billing pushes or client emails from this system; a billing mismatch becomes a review item, not an automatic refund.</li>
-            <li>The tool layer refuses to kill Chrome, because that breaks the keychain the profiles depend on. Closing a 2FA window is a person’s action.</li>
           </ul>
         </Disclosure>
         <Disclosure title="Why plain code fails here">

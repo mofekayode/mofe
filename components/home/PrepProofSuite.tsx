@@ -525,14 +525,14 @@ function AiOps() {
 }
 
 const PRODUCTS: Array<{ id: string; tab: string; title: string; text: string; View: () => ReactNode }> = [
-  { id: "disputes", tab: "Disputes", title: "Automated dispute recovery", text: "When a delivery app charges a restaurant for a missing item, PrepProof gathers the evidence, files the dispute and gets the money back.", View: Disputes },
+  { id: "disputes", tab: "Dispute chargebacks", title: "Automated dispute recovery", text: "When a delivery app charges a restaurant for a missing item, PrepProof gathers the evidence, files the dispute and gets the money back.", View: Disputes },
   { id: "monitor", tab: "Store monitoring", title: "Always-On store monitoring", text: "Watches client storefronts across delivery apps and helps keep restaurants taking orders.", View: Monitor },
-  { id: "recon", tab: "Reconciliation", title: "Accounting reconciliation", text: "Puts delivery-app reports and deposits side by side, across every location.", View: Recon },
-  { id: "wait", tab: "Wait & cancels", title: "Wait-time and cancellation recovery", text: "Recovers revenue from avoidable driver waits and cancelled orders.", View: Wait },
-  { id: "rep", tab: "Reputation", title: "Reputation management", text: "Keeps track of reviews across locations and surfaces the ones that need attention.", View: Reputation },
-  { id: "mkt", tab: "AI marketing", title: "AI marketing", text: "Uses AI to optimize restaurants’ marketing campaigns, so the budget goes to the offers that actually bring in orders.", View: Marketing },
+  { id: "recon", tab: "Sales reconciliation", title: "Accounting reconciliation", text: "Puts delivery-app reports and deposits side by side, across every location.", View: Recon },
+  { id: "wait", tab: "Wait time & cancelled orders", title: "Wait-time and cancellation recovery", text: "Recovers revenue from avoidable driver waits and cancelled orders.", View: Wait },
+  { id: "rep", tab: "Reputation management", title: "Reputation management", text: "Keeps track of reviews across locations and surfaces the ones that need attention.", View: Reputation },
+  { id: "mkt", tab: "AI-driven marketing", title: "AI marketing", text: "Uses AI to optimize restaurants’ marketing campaigns, so the budget goes to the offers that actually bring in orders.", View: Marketing },
   { id: "onboard", tab: "Onboarding agent", title: "Onboarding agent", text: "An internal agent that does the onboarding legwork, so neither the client nor the PrepProof team has to.", View: Onboard },
-  { id: "ingest", tab: "Ingestion", title: "Marketplace ingestion", text: "Connects the delivery apps, with browser sessions, transaction processing, and multi-org accounts for franchise groups.", View: Ingest },
+  { id: "ingest", tab: "Data ingestion", title: "Marketplace ingestion", text: "Connects the delivery apps, with browser sessions, transaction processing, and multi-org accounts for franchise groups.", View: Ingest },
   { id: "ai", tab: "AI ops", title: "AI in operations", text: "Classification, anomaly detection, and decision support across the workflow.", View: AiOps },
 ];
 
