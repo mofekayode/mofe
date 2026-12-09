@@ -1031,27 +1031,7 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 }
 
 /* ---------- Print: the résumé as a clean PDF ---------- */
-@media print {
-  html, html[data-theme] {
-    --bg: #fff; --bg-2: #fff; --card: #fff; --card-2: #fff;
-    --text: #111; --text-2: #333; --text-3: #666; --muted: #666;
-    --line: #ddd; --line-2: #ccc; --link: #111;
-  }
-  body { background: #fff; }
-  .nav, .footer, .mobile-menu, .skip-link, .resume-print, .stars-canvas { display: none !important; }
-  .resume { padding: 0; }
-  .resume-wrap { --max: 100%; }
-  .js [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
-  .resume-sec { break-inside: avoid; padding: 16px 0; grid-template-columns: 150px 1fr; }
-  .resume-body { font-size: 12.5px; gap: 14px; }
-  .resume-lede { font-size: 14px; }
-  .resume-entry h3 { font-size: 15px; }
-  .resume-entry h3 span { font-size: 13px; }
-  .resume-id h1 { font-size: 30px; }
-  .resume-photo { width: 56px; height: 56px; }
-  a { text-decoration: none; }
-  @page { margin: 16mm 14mm; }
-}
+.print-only { display: none; }
 
 /* ---------- Chess ---------- */
 .chess { gap: 12px; }
@@ -1890,4 +1870,71 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
   .al-form-f small { flex-basis: 100%; }
   .al-tr { grid-template-columns: 1.3fr 1fr .6fr .8fr; }
   .al-tr span { padding: 8px 9px; font-size: 12.5px; }
+}
+
+/* The résumé prints as a classic two-page document: Letter, tight type, no web chrome.
+   Letter at print width is narrower than the mobile breakpoint, so the layout is set
+   explicitly here rather than inherited. */
+@media print {
+  html, html[data-theme] {
+    --bg: #fff; --bg-2: #fff; --card: #fff; --card-2: #fff;
+    --text: #111; --text-2: #333; --text-3: #666; --muted: #666;
+    --line: #ddd; --line-2: #ccc; --link: #111;
+  }
+  @page { size: letter; margin: .5in .55in; }
+  body { background: #fff; color: #111; }
+  .nav, .footer, .mobile-menu, .skip-link, .resume-print, .stars-canvas,
+  .resume-photo, .resume-sub, .ref-arrow { display: none !important; }
+  .print-only { display: revert; }
+  .js [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; }
+  a { text-decoration: none; }
+
+  .resume { padding: 0; }
+  .resume .container { width: 100%; max-width: none; }
+
+  .resume-head {
+    flex-wrap: nowrap; align-items: flex-end; gap: 24pt;
+    padding-bottom: 9pt; border-bottom: 1.2pt solid #111;
+  }
+  .resume-id h1 { font-size: 22pt; letter-spacing: -.035em; }
+  .resume-role { margin-top: 4pt; font-size: 10.5pt; color: #333; letter-spacing: -.01em; }
+  .resume-contact { align-items: flex-end; gap: 0; }
+  .resume-contact ul { text-align: right; font-size: 8.5pt; line-height: 1.45; color: #333; }
+  .resume-contact a { color: #111; }
+
+  .resume-sec {
+    grid-template-columns: 1.05in 1fr; gap: 0 14pt;
+    padding: 8pt 0; border-bottom: .5pt solid #ccc; break-inside: auto;
+  }
+  .resume-sec:last-child { border-bottom: 0; }
+  .resume-sec > h2 { padding-top: 2pt; font-size: 7.5pt; letter-spacing: .1em; color: #555; break-after: avoid; }
+  .resume-body { gap: 7pt; font-size: 9pt; line-height: 1.38; color: #222; letter-spacing: 0; }
+  .resume-lede { font-size: 10pt; line-height: 1.38; font-weight: 500; color: #111; letter-spacing: -.005em; }
+
+  .resume-entry { break-inside: avoid; }
+  .resume-entry header { flex-wrap: nowrap; gap: 0 10pt; }
+  .resume-entry h3 { font-size: 10pt; letter-spacing: -.01em; }
+  .resume-entry h3 span { display: inline; margin: 0 0 0 6pt; font-size: 9pt; color: #333; }
+  .resume-when { flex: none; font-size: 8pt; letter-spacing: .01em; color: #555; }
+  .resume-about { margin-top: 1pt; font-size: 9pt; color: #555; }
+  .resume-entry ul { margin-top: 3pt; gap: 2pt; padding-left: 1.1em; list-style: disc; }
+  .resume-entry li::marker { color: #888; }
+  .resume-entry li { break-inside: avoid; }
+
+  .resume-note { font-size: 9pt; color: #555; }
+  .resume-links { gap: 2pt; }
+  .resume-links li { gap: 0 8pt; }
+  .resume-links .link-arrow { font-size: 9.5pt; font-weight: 600; color: #111; }
+  .resume-links .link-arrow::after { display: none; }
+  .resume-url { font-size: 8.5pt; color: #555; }
+
+  .resume-skills { gap: 3pt; }
+  .resume-skill { display: grid; grid-template-columns: 1.1in 1fr; gap: 0 8pt; align-items: baseline; }
+  .resume-skill h3 { margin: 0; font-size: 8.5pt; font-weight: 600; letter-spacing: 0; text-transform: none; color: #555; }
+  .resume-tags { display: block; font-weight: 400; color: #111; }
+  .resume-tags li { display: inline; }
+  .resume-tags li + li::before { content: ", "; }
+
+  .resume-refs { margin-top: 2pt; gap: 0 12pt; font-size: 8.5pt; }
+  .resume-refs a { color: #111; text-decoration: underline; text-decoration-color: #bbb; text-underline-offset: 2pt; }
 }

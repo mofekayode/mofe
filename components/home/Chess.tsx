@@ -5,26 +5,27 @@ import { motion, useReducedMotion } from "motion/react";
 import { cx } from "@/lib/cx";
 
 /**
- * A daily mate puzzle you can play. Every position was checked with python-chess:
- * White's first move is the only one that forces mate, and in the mate-in-twos
- * Black's reply is forced. Solving it keeps a streak in localStorage.
+ * A daily mate puzzle you can play. The positions come from real games in the Lichess
+ * puzzle database (CC0), picked for busy boards. Each was re-checked with python-chess:
+ * White's first move is the only one that forces mate in two, and after Black's best
+ * reply only one move mates. Positions with Black to move are mirrored so White plays.
+ * Solving it keeps a streak in localStorage.
  */
 
 type Puzzle = { name: string; fen: string; line: string[]; san: string[] };
 const PUZZLES: Puzzle[] = [
-  { name: "Back rank", fen: "6k1/5ppp/8/8/8/8/5PPP/3R2K1", line: ["d1d8"], san: ["Rd8#"] },
-  { name: "Smothered mate", fen: "6rk/6pp/8/6N1/8/8/8/6K1", line: ["g5f7"], san: ["Nf7#"] },
-  { name: "Scholar's mate", fen: "r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR", line: ["h5f7"], san: ["Qxf7#"] },
-  { name: "Légal's mate", fen: "rn1q1bnr/ppp1kB1p/3p2p1/4N3/4P3/2N5/PPPP1PPP/R1BbK2R", line: ["c3d5"], san: ["Nd5#"] },
-  { name: "Arabian mate", fen: "7k/7p/5N2/8/8/8/8/6RK", line: ["g1g8"], san: ["Rg8#"] },
-  { name: "Anastasia's mate", fen: "5r2/4Nppk/8/8/8/R7/8/6K1", line: ["a3h3"], san: ["Rh3#"] },
-  { name: "Opera mate", fen: "4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4", line: ["b3b8", "d7b8", "d1d8"], san: ["Qb8+", "Nxb8", "Rd8#"] },
-  { name: "Epaulette mate", fen: "3rkr2/8/8/8/8/8/Q7/6K1", line: ["a2e6"], san: ["Qe6#"] },
-  { name: "Damiano's mate", fen: "5rk1/6p1/6P1/7Q/8/8/8/6K1", line: ["h5h7"], san: ["Qh7#"] },
-  { name: "Ladder mate", fen: "6k1/R7/8/8/8/8/8/1R4K1", line: ["b1b8"], san: ["Rb8#"] },
-  { name: "Fool's mate, reversed", fen: "rnbqkbnr/ppppp2p/5p2/6p1/4P3/8/PPPP1PPP/RNBQKBNR", line: ["d1h5"], san: ["Qh5#"] },
-  { name: "Lolli's mate", fen: "6k1/5p1p/5PpQ/8/8/8/8/6K1", line: ["h6g7"], san: ["Qg7#"] },
-  { name: "Philidor's legacy", fen: "5r1k/6pp/7N/8/8/1Q6/8/6K1", line: ["b3g8", "f8g8", "h6f7"], san: ["Qg8+", "Rxg8", "Nf7#"] },
+  { name: "The weak f7 square", fen: "r2qk3/pp1np1br/2p1pn1p/3pN2p/3P2P1/3Q4/PPP2P2/RNB1K2R", line: ["d3g6", "e8f8", "g6f7"], san: ["Qg6+", "Kf8", "Qf7#"] },
+  { name: "Opera mate", fen: "r4k1r/ppp2ppp/3b2q1/1B1p1nB1/3P4/P1P2b1P/2P1QPP1/R3R1K1", line: ["e2e8", "a8e8", "e1e8"], san: ["Qe8+", "Rxe8", "Rxe8#"] },
+  { name: "Sacrifice", fen: "r1b2rk1/3pbppp/pqp1p3/7Q/4N3/P1nBP3/1PP2PPP/R4RK1", line: ["e4f6", "g7f6", "h5h7"], san: ["Nf6+", "gxf6", "Qxh7#"] },
+  { name: "Deflection", fen: "r2qrbk1/pppb1p2/2n2n1Q/3p2N1/8/3BP3/PPP2PPP/RN2K2R", line: ["d3h7", "g8h8", "g5f7"], san: ["Bh7+", "Kh8", "Nxf7#"] },
+  { name: "Double check", fen: "3qr1k1/bp6/p3p1Np/3p1p2/N3nPQ1/1P2P3/PBrP2PP/1R4K1", line: ["g6e7", "g8f7", "g4g7"], san: ["Ne7+", "Kf7", "Qg7#"] },
+  { name: "Knight finish", fen: "r1b2r1k/ppq5/2nb2Qp/4p3/2BpPp1N/2P4P/P4PP1/R4RK1", line: ["g6h6", "c7h7", "h4g6"], san: ["Qxh6+", "Qh7", "Ng6#"] },
+  { name: "Anastasia’s mate", fen: "r1b2rk1/pppn1pp1/3p4/3PpN2/P1B1P1Pp/8/1PP2P2/R3K2R", line: ["f5e7", "g8h7", "h1h4"], san: ["Ne7+", "Kh7", "Rxh4#"] },
+  { name: "Queenside attack", fen: "2kr2r1/pppbqp1p/3p1p2/3Q1P2/1n2N3/2P5/P3PRBP/R5K1", line: ["e4d6", "c7d6", "d5b7"], san: ["Nxd6+", "cxd6", "Qxb7#"] },
+  { name: "Queen on the seventh", fen: "r3k2r/pR3ppp/2n5/2b1p3/4P3/q1N2b2/P1PQ1PPP/4K2R", line: ["d2d7", "e8f8", "d7f7"], san: ["Qd7+", "Kf8", "Qxf7#"] },
+  { name: "Attraction", fen: "6rk/3b1p1p/1q2pPpQ/p2p4/Pp6/1P1P1R2/6PP/r3B2K", line: ["h6h7", "h8h7", "f3h3"], san: ["Qxh7+", "Kxh7", "Rh3#"] },
+  { name: "Rook and queen", fen: "1r3rk1/p1p2p1R/2p1b3/2b1P2Q/7p/2Pq4/PP4PP/RN5K", line: ["h7h8", "g8g7", "h5h6"], san: ["Rh8+", "Kg7", "Qh6#"] },
+  { name: "Discovered attack", fen: "8/pp1b1r1k/2nP2p1/3pp3/2qP1rPB/2P1R2Q/5P1P/5RK1", line: ["h4f6", "h7g8", "h3h8"], san: ["Bf6+", "Kg8", "Qh8#"] },
 ];
 
 const GLYPH: Record<string, string> = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" };
@@ -124,7 +125,7 @@ export function Chess() {
     } catch {}
   };
 
-  // Plays line[from], then Black's forced reply if there is one.
+  // Plays line[from], then Black's reply if there is one.
   const advance = (board: Piece[], from: number, byUser: boolean) => {
     if (!pz) return;
     const mine = play(board, pz.line[from]);
@@ -186,7 +187,7 @@ export function Chess() {
         {shown ? "New puzzle tomorrow." : streak > 1 ? `Solved. ${streak} days in a row.` : "Solved. New puzzle tomorrow."}
       </>
     );
-  } else if (pz && busy) note = "Black has one reply…";
+  } else if (pz && busy) note = "Black replies…";
   else if (pz && misses >= 2) note = "Hint: start with the highlighted piece.";
   else if (pz && misses === 1) note = "Not that one. Try again.";
   else if (pz) note = `Puzzle of the day · White mates in ${mateIn}${ply ? ", your move" : ""}.`;

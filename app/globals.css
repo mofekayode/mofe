@@ -176,6 +176,8 @@ ul, ol { padding: 0; list-style: none; }
   color: var(--text-2);
 }
 .eyebrow--grad { color: var(--text-2); }
+.eyebrow--brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.eyebrow-logo { height: 22px; width: auto; flex: none; }
 .grad-text { color: inherit; }
 
 .h-xl {

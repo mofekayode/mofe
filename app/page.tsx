@@ -13,6 +13,7 @@ import { ScrollWords } from "@/components/motion/ScrollWords";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { CopyEmail } from "@/components/site/CopyEmail";
 import { LinkedInIcon, MailIcon } from "@/components/site/Icons";
+import { GoogleLogo } from "@/components/site/Logos";
 import { site } from "@/lib/site";
 
 
@@ -101,7 +102,10 @@ export default function Home() {
             <Reveal className="bento-item span-12">
               <article className="card card--feature card--lead is-rev">
                 <div className="card-copy">
-                  <p className="eyebrow">Google · Software Engineer, Support Platform</p>
+                  <p className="eyebrow eyebrow--brand">
+                    <GoogleLogo className="eyebrow-logo" />
+                    <span>Software Engineer, Support Platform</span>
+                  </p>
                   <h3 className="card-title">Help you can watch.</h3>
                   <p className="card-text">
                     Brought YouTube instructional videos into Google Help Search, built Help and Support Search, and led
@@ -182,7 +186,7 @@ export default function Home() {
               { text: "at Northeastern University in Boston, MA before moving into" },
               { text: "software.", hl: true },
               { text: "Since then I’ve worked on" },
-              { text: "consumer finance, customer support, and restaurant operations.", hl: true },
+              { text: "consumer finance, customer experience, and restaurant operations.", hl: true },
               { text: "Away from the keyboard, I play" },
               { text: "jazz piano", hl: true },
               { text: "and" },

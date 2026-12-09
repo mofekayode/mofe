@@ -129,7 +129,7 @@ const Refs = ({ refs }: { refs?: Ref[] }) =>
       {refs.map((r) => (
         <a key={r.href} href={r.href} target="_blank" rel="noopener noreferrer">
           {r.label}
-          <span aria-hidden> ↗</span>
+          <span className="ref-arrow" aria-hidden> ↗</span>
         </a>
       ))}
     </p>
@@ -137,7 +137,7 @@ const Refs = ({ refs }: { refs?: Ref[] }) =>
 
 const skills = [
   { k: "Build", v: ["TypeScript", "Python", "SQL", "React", "Next.js", "React Native", "Node.js", "GraphQL"] },
-  { k: "Data and infra", v: ["Supabase", "Redis", "AWS", "Docker", "Elasticsearch", "Vercel", "Stripe", "CI/CD"] },
+  { k: "Data and infra", v: ["Google Cloud", "AWS", "Azure", "Supabase", "Redis", "Docker", "Elasticsearch", "Vercel", "Stripe", "CI/CD"] },
   { k: "AI and automation", v: ["LLM applications", "Browser automation", "Marketplace integrations", "Classification", "Anomaly detection", "Data pipelines"] },
   { k: "Languages", v: ["English, fluent", "French, professional", "Mandarin, limited"] },
 ];
@@ -162,6 +162,9 @@ export default function Resume() {
               <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
                 linkedin.com/in/mofekayode
               </a>
+            </li>
+            <li className="print-only">
+              <a href={site.url}>{site.url.replace("https://", "")}</a>
             </li>
             <li>Oakland, CA · Remote, US hours</li>
           </ul>
@@ -221,6 +224,9 @@ export default function Resume() {
                   <Link href={`/work/${c.slug}?view=technical`} className="resume-sub">
                     Technical design
                   </Link>
+                  <span className="print-only resume-url">
+                    {site.url.replace("https://", "")}/work/{c.slug}
+                  </span>
                 </li>
               ))}
             </ul>
