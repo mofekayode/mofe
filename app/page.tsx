@@ -89,10 +89,10 @@ export default function Home() {
               <article className="card card--feature card--lead">
                 <div className="card-copy">
                   <p className="eyebrow">PrepProof · Co-founder & CTO · 2023 to now</p>
-                  <h3 className="card-title">Recovering the revenue restaurants lose to delivery apps.</h3>
+                  <h3 className="card-title">How I built PrepProof’s recovery platform for 10,000+ restaurant locations.</h3>
                   <p className="card-text">
-                    I built PrepProof from the MVP into a platform for hundreds of franchise operators across thousands of
-                    locations, and stayed on as CTO through two acquisitions.
+                    From the MVP to a platform hundreds of franchise operators use to recover the revenue they lose to
+                    delivery apps. I stayed on as CTO through two acquisitions.
                   </p>
                   <dl className="pp-stats">
                     <div>
@@ -161,7 +161,7 @@ export default function Home() {
           <Reveal className="section-head">
             <h2 className="h-lg">AI case studies</h2>
             <p className="lead" style={{ marginTop: 18 }}>
-              Agent systems I built at PrepProof and run in production, with client details changed. Each has a business
+              Agent systems I built, all in production at PrepProof. Client details are changed. Each has a business
               walkthrough and the engineering behind it.
             </p>
           </Reveal>

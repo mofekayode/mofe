@@ -37,7 +37,7 @@ export const cases: CaseMeta[] = [
     short: "Onboarding agents",
     headline: "Onboard a client from one note in a spreadsheet, without duplicates, double billing or a missed store.",
     card: "Client onboarding agents",
-    sub: "In production at PrepProof",
+    sub: "Resumes after human verification",
     blurb:
       "Agents read a note in the onboarding sheet, check what already exists, and work the delivery-app portals in a real browser. When a login code goes to someone’s phone they hand over to a person, then pick up exactly where they stopped and check every write.",
     c1: "var(--accent)",
@@ -49,7 +49,7 @@ export const cases: CaseMeta[] = [
     short: "Always-on monitoring",
     headline: "Notice a store going dark before the owner does, prove it, and keep at it until it’s back.",
     card: "Always-on store monitoring",
-    sub: "In production at PrepProof",
+    sub: "Fixes safe pauses itself, then proves the fix",
     blurb:
       "When a delivery-app store is paused or switched off, orders stop and nobody is told. This agent checks every store on DoorDash and Uber Eats every 15 minutes, turns clean pauses back on in a scripted browser, hands anything unclear to a person, and checks every fix a minute later.",
     c1: "var(--accent)",
@@ -61,7 +61,7 @@ export const cases: CaseMeta[] = [
     short: "Fleet health agent",
     headline: "Catch the store that quietly stopped earning, prove why with a screenshot, and hand the team one thing to do.",
     card: "Fleet health agent",
-    sub: "In production at PrepProof",
+    sub: "Reads the portal screenshot to find out why",
     blurb:
       "Every Monday a sweep checks each store’s sales and disputes against its own history. When one goes quiet, an agent opens the merchant portal with the saved session, reads a screenshot and hands the team a receipt: the proof, the cause and one thing to do.",
     c1: "var(--accent)",
@@ -73,7 +73,7 @@ export const cases: CaseMeta[] = [
     short: "Agent retrieval layer",
     headline: "Give every agent exact, client-scoped, grounded data, or nothing at all.",
     card: "Agent retrieval layer",
-    sub: "In production at PrepProof",
+    sub: "Checks every dollar figure against the ledger",
     blurb:
       "Every PrepProof agent looks things up through one layer. Dollar figures come from tools that add up the ledger, never from text. Proof comes from a search over dispute messages and recaps. A check stops any number it can’t trace, and another client’s data comes back empty.",
     c1: "var(--accent)",
@@ -85,7 +85,7 @@ export const cases: CaseMeta[] = [
     short: "Multimodal intelligence",
     headline: "Answer questions about disputed orders by showing the clip, the photo and the complaint.",
     card: "Multimodal intelligence",
-    sub: "In production at PrepProof",
+    sub: "Joins video, photos and complaints on one order",
     blurb:
       "PrepProof already holds the proof for most disputed delivery orders: camera clips, photos, complaints and app reports. This system joins them on order, store and time, answers with the clip, the photo and the complaint themselves, and says plainly when the evidence doesn’t show it.",
     c1: "var(--accent)",
