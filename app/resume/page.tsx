@@ -249,7 +249,7 @@ export default function Resume() {
             <article className="resume-entry">
               <header>
                 <h3>
-                  Northeastern University<span>B.S. Mechanical Engineering, Mathematics minor</span>
+                  Northeastern University, Boston, MA<span>B.S. Mechanical Engineering, Mathematics minor</span>
                 </h3>
                 <span className="resume-when">2020</span>
               </header>

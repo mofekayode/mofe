@@ -170,9 +170,9 @@ export default function Home() {
           <ScrollWords
             className="statement-text"
             segments={[
-              { text: "I’m a Nigerian engineer who studied" },
+              { text: "I’m a Nigerian-born engineer who studied" },
               { text: "mechanical engineering", hl: true },
-              { text: "at Northeastern before moving into" },
+              { text: "at Northeastern University in Boston, MA before moving into" },
               { text: "software.", hl: true },
               { text: "Since then I’ve worked on" },
               { text: "consumer finance, customer support, and restaurant operations.", hl: true },

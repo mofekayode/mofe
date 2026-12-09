@@ -50,7 +50,7 @@ const personLd = {
   name: site.name,
   jobTitle: "Co-founder & CTO",
   worksFor: { "@type": "Organization", name: "PrepProof" },
-  alumniOf: { "@type": "EducationalOrganization", name: "Northeastern University" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Northeastern University", address: { "@type": "PostalAddress", addressLocality: "Boston", addressRegion: "MA" } },
   url: site.url,
   sameAs: [site.linkedin],
   knowsAbout: ["Software engineering", "Retrieval-augmented generation", "AI agents", "Entrepreneurship"],
