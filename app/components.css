@@ -970,6 +970,8 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 }
 .takeon-row:hover q { transform: translateX(6px); }
 .takeon-row p { font-size: clamp(17px, 1.45vw, 19px); line-height: 1.5; color: var(--text-2); }
+.takeon-row p.takeon-fix { margin-bottom: 6px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text); }
+.takeon-row p.takeon-done { margin-top: 10px; font-size: 14.5px; line-height: 1.45; color: var(--text-3); }
 
 /* ---------- About ---------- */
 .about .statement-text { font-size: clamp(28px, 3.7vw, 50px); }

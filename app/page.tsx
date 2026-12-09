@@ -19,16 +19,40 @@ import { site } from "@/lib/site";
 
 const takeOn = [
   {
-    say: "We want an AI feature our customers can rely on.",
-    own: "Build the retrieval or agent workflow, test it against real examples, and give the team visibility into errors, cost, and quality.",
+    say: "Our team can’t find answers in our own documents, and the chatbot we tried makes things up.",
+    fix: "Retrieval (RAG)",
+    own: "Build search over your documents, tickets and data so every answer cites its source, respects who is asking, and says so when the answer isn’t there. Then test it against real questions.",
+    done: "Google Help and Support Search; an early Gemini integration for Help resources.",
   },
   {
-    say: "The product works, but the backend is struggling as usage grows.",
-    own: "Find the bottleneck, design the changes, and roll them out while the product stays live.",
+    say: "Someone reads every request, checks three systems, and decides what happens next.",
+    fix: "AI agents",
+    own: "Build agents that read the request, look things up and take the next step, with a person approving anything risky and a record of every decision.",
+    done: "PrepProof’s onboarding agents, in production.",
   },
   {
-    say: "Our team spends hours moving information between tools.",
-    own: "Connect the APIs, automate browser steps where needed, and give your team a simple way to see and fix anything that fails.",
+    say: "We copy data between tools by hand, and some of them have no API.",
+    fix: "Workflow automation",
+    own: "Connect the APIs, script the browser steps where there’s no API, and give your team a simple way to see and fix anything that fails.",
+    done: "PrepProof’s browser automation across the DoorDash, Uber Eats and Grubhub merchant portals.",
+  },
+  {
+    say: "The product works, but it slows down as usage grows.",
+    fix: "Scaling",
+    own: "Find the bottleneck, fix the slow queries, add queues and caching where they pay off, and roll the changes out while the product stays live.",
+    done: "PrepProof, from MVP to thousands of restaurant locations; backend scaling behind Google Support.",
+  },
+  {
+    say: "Every new feature breaks something else, and nobody is sure how the pieces fit.",
+    fix: "System architecture",
+    own: "Map how the system really works, draw clear lines between services and data, and add the tests and monitoring that let the team change it safely.",
+    done: "PrepProof’s marketplace ingestion and multi-organization accounts, through two acquisitions.",
+  },
+  {
+    say: "We need to move off an old database, framework or cloud without taking the product down.",
+    fix: "Migration",
+    own: "Move in stages, run old and new side by side, check that the data matches, and switch over without stopping the business.",
+    done: "Google Support’s database migration and a C++ to Java move; Zeta’s move from Expo to React Native CLI.",
   },
 ];
 
@@ -158,9 +182,13 @@ export default function Home() {
             </div>
             <ul>
               {takeOn.map((r, i) => (
-                <Reveal as="li" key={r.say} className="takeon-row" delay={i}>
+                <Reveal as="li" key={r.say} className="takeon-row" delay={i % 3}>
                   <q>{r.say}</q>
-                  <p>{r.own}</p>
+                  <div>
+                    <p className="takeon-fix">{r.fix}</p>
+                    <p>{r.own}</p>
+                    <p className="takeon-done">Done before: {r.done}</p>
+                  </div>
                 </Reveal>
               ))}
             </ul>
