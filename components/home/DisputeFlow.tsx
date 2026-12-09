@@ -49,7 +49,6 @@ export function DisputeFlow() {
         <i />
         <i />
         <b>Dispute, order 4821</b>
-        <span className="mock-tag">Example data</span>
       </div>
       <ol className="df-steps" style={{ "--p": at / (STEPS.length - 1) } as React.CSSProperties}>
         {STEPS.map((s, i) => (

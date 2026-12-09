@@ -14,7 +14,7 @@ export function CaseHero({
   title,
   lead,
   facts,
-  labels = ["reference", "illustrative", "target"],
+  labels = ["reference", "target"],
 }: {
   meta: CaseMeta;
   title: string;

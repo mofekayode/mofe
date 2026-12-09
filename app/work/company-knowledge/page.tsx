@@ -57,7 +57,6 @@ function Business() {
         kicker="Worked example"
         title="Ask it yourself."
         lead="Switch the role, publish a new revision, hover a claim to see the evidence behind it, or play the cited clip."
-        labels={["illustrative"]}
       >
         <KnowledgeDemo />
         <div className="transcript">
@@ -91,7 +90,7 @@ function Business() {
         kicker="Retrieval lab"
         title="Watch it find the answer."
         lead="Type a question or pick one. Each stage runs in your browser on a small synthetic corpus: filters, three searches, fusion, rerank, a cited answer, and a check on every citation."
-        labels={["illustrative", "reference"]}
+        labels={["reference"]}
       >
         <RetrievalLab />
       </Wide>
@@ -201,7 +200,6 @@ function Business() {
         kicker="For a discovery meeting"
         title="The arithmetic, adjustable."
         lead="Start from the brief’s example, then move the numbers to match a client’s reality."
-        labels={["illustrative"]}
       >
         <Calculator
           preset="knowledge"
@@ -234,7 +232,7 @@ function Technical() {
         kicker="Retrieval lab"
         title="Watch it find the answer."
         lead="Type a question or pick one. Each stage runs in your browser on a small synthetic corpus: filters, three searches, fusion, rerank, a cited answer, and a check on every citation."
-        labels={["illustrative", "reference"]}
+        labels={["reference"]}
       >
         <RetrievalLab />
       </Wide>
@@ -341,7 +339,7 @@ function Technical() {
               "Evidence retrieval",
               <>
                 Gold-evidence recall@10 on answerable questions, plus the share retrieving <em>all</em> required evidence
-                for two-source answers. Illustrative goal ≥90% overall, with visual and policy-change slices. <T />
+                for two-source answers. Goal: ≥90% overall, with visual and policy-change slices. <T />
               </>,
               "Inspect source capture, OCR, scope filter and candidate lists before touching the prompt. If exact search finds it and ANN misses, tune the index and filters.",
             ],

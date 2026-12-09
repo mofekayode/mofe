@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { cx } from "@/lib/cx";
+import { AppLogo, type AppName } from "@/components/site/Logos";
 
 /**
  * PrepProof's products, one tab each. Every screen is example data:
@@ -61,7 +62,7 @@ function Disputes() {
 }
 
 /* ---------- Store monitoring ---------- */
-const APPS = ["DoorDash", "Uber Eats", "Grubhub"];
+const APPS: AppName[] = ["DoorDash", "Uber Eats", "Grubhub"];
 const STORES = ["Store 101", "Store 102", "Store 103", "Store 104"];
 const M_FRAMES = [
   { s: "open", log: "All storefronts open" },
@@ -77,6 +78,7 @@ function Monitor() {
         <span />
         {APPS.map((a) => (
           <span key={a} className="ps-gh">
+            <AppLogo app={a} />
             {a}
           </span>
         ))}
@@ -120,7 +122,10 @@ function Recon() {
         <span className="ps-th">Gap</span>
         {R_ROWS.map(([app, rep, dep, gap], i) => (
           <motion.div key={app} className={cx("ps-tr", gap && at >= 2 && "is-gap")} initial={{ opacity: 0, x: -8 }} animate={{ opacity: at >= i || i === 0 ? 1 : 0.25, x: 0 }} transition={{ duration: 0.4, ease }}>
-            <span>{app}</span>
+            <span className="ps-app">
+              <AppLogo app={app} />
+              {app}
+            </span>
             <span className="num">{rep}</span>
             <span className="num">{dep}</span>
             <span className="num">{gap && at >= 2 ? gap : "·"}</span>
@@ -253,14 +258,17 @@ function Onboard() {
 }
 
 /* ---------- Ingestion ---------- */
-const SOURCES = ["DoorDash", "Uber Eats", "Grubhub", "SkipTheDishes"];
+const SOURCES: AppName[] = ["DoorDash", "Uber Eats", "Grubhub", "SkipTheDishes"];
 const OUTS = ["Orders", "Disputes", "Payouts"];
 function Ingest() {
   return (
     <div className="ps-ing">
       <ul className="ps-src">
         {SOURCES.map((s) => (
-          <li key={s}>{s}</li>
+          <li key={s}>
+            <AppLogo app={s} />
+            {s}
+          </li>
         ))}
       </ul>
       <svg className="ps-wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
@@ -360,7 +368,6 @@ export function PrepProofSuite() {
         <i />
         <i />
         <b>PrepProof</b>
-        <span className="mock-tag">Example data</span>
       </div>
       <div className="ps-body">
         <div className="ps-nav" role="tablist" aria-label="PrepProof products" aria-orientation="vertical">

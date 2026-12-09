@@ -3,16 +3,12 @@
 import { Tooltip } from "@/components/motion/Tooltip";
 import { cx } from "@/lib/cx";
 
-export type LabelKind = "reference" | "illustrative" | "target" | "measured-demo" | "measured-prod";
+export type LabelKind = "reference" | "target" | "measured-demo" | "measured-prod";
 
 const LABELS: Record<LabelKind, { text: string; def: string }> = {
   reference: {
     text: "Reference architecture",
     def: "A design I can build and defend. No client engagement or deployment is claimed.",
-  },
-  illustrative: {
-    text: "Illustrative example",
-    def: "Synthetic fixtures written for this case: the distributor, names, prices, timestamps and traces.",
   },
   target: {
     text: "Pilot target",

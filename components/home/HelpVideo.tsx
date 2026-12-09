@@ -4,9 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { SearchIcon } from "@/components/site/Icons";
 import { cx } from "@/lib/cx";
+import { GoogleLogo } from "@/components/site/Logos";
 
 /**
- * Illustrative: a Google Help search that surfaces an instructional video (already
+ * A Google Help search that surfaces an instructional video (already
  * previewing in the results), then the article where the video plays beside the
  * written steps. Example content only.
  */
@@ -54,8 +55,9 @@ function Scene({ p }: { p: number }) {
     <div className="gs">
       <div className="gs-in">
         <div className="gs-app">
-          <span>
-            <b>Google</b> Account
+          <span className="gs-brand">
+            <GoogleLogo className="gs-glogo" />
+            Account
           </span>
           <i />
         </div>
@@ -157,7 +159,10 @@ export function HelpVideo() {
         <span className="gh-url">support.google.com/accounts</span>
       </div>
       <div className="gh-top">
-        <span className="gh-brand">Google Account Help</span>
+        <span className="gh-brand">
+          <GoogleLogo className="gh-glogo" />
+          Account Help
+        </span>
         <span className={cx("gh-search", !watching && "is-focus")}>
           <SearchIcon />
           <span className={cx("gh-q", watching && "is-empty")}>

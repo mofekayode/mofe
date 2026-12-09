@@ -354,7 +354,7 @@ export function KnowledgeDemo({ trace = false }: { trace?: boolean }) {
 
       {trace && (
         <div className="kd-trace">
-          <span className="kd-trace-k">Evidence packet · illustrative trace, event shape only</span>
+          <span className="kd-trace-k">Evidence packet · trace, event shape only</span>
           <pre>
             <code>
               {JSON.stringify({

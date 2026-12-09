@@ -46,7 +46,6 @@ function Business() {
         kicker="Worked example"
         title="Twelve rolls, or twelve cases?"
         lead="A synthetic request with a very real trap. Step through it, then try to break delivery."
-        labels={["illustrative"]}
       >
         <QuoteDemo />
         <div className="transcript">
@@ -81,7 +80,7 @@ function Business() {
         kicker="Agent lab"
         title="Run an order through the agents."
         lead="Pick a request or write your own. Watch each agent do its one job, see where plain code takes over, and step in as the rep when the workflow stops for a person."
-        labels={["illustrative", "reference"]}
+        labels={["reference"]}
       >
         <AgentLab />
       </Wide>
@@ -115,7 +114,7 @@ function Business() {
             </Reveal>
           </div>
           <p className="wide-note center">
-            <StatusLabel kind="illustrative" compact /> Worked arithmetic, not a claim about actual losses prevented.
+            Worked arithmetic, not a claim about actual losses prevented.
           </p>
         </div>
       </section>
@@ -208,7 +207,7 @@ function Business() {
         />
       </Block>
 
-      <Wide kicker="For a discovery meeting" title="The arithmetic, adjustable." lead="Start from the brief’s example." labels={["illustrative"]}>
+      <Wide kicker="For a discovery meeting" title="The arithmetic, adjustable." lead="Start from the brief’s example.">
         <Calculator
           preset="quote"
           note="Gross staff-hours only. Quote conversion and revenue uplift need a separate comparison that controls for pricing and customer mix."
@@ -236,7 +235,7 @@ function Technical() {
         kicker="Agent lab"
         title="Run an order through the agents."
         lead="Pick a request or write your own. Watch each agent do its one job, see where plain code takes over, and step in as the rep when the workflow stops for a person."
-        labels={["illustrative", "reference"]}
+        labels={["reference"]}
       >
         <AgentLab />
       </Wide>
@@ -484,7 +483,7 @@ outbox             delivery_attempts
             </li>
           </ol>
         </Disclosure>
-        <Disclosure title="Illustrative trace fragments">
+        <Disclosure title="Trace fragments">
           <Code label="Event shape only; no measured performance implied">{`{"case":"quote-demo-01","event":"review_requested","reason":"UNIT_CONFLICT","line":"L1","sources":["email:1","sheet:2:D7"]}
 {"case":"quote-demo-01","event":"quote_priced","revision":2,"packs":3,"unit_minor":4800,"subtotal_minor":14400,"currency":"USD"}
 {"case":"quote-demo-01","event":"approval_recorded","revision":2,"approval_ref":"approval-demo-7"}

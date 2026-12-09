@@ -68,7 +68,7 @@ export default function Home() {
                   <h3 className="card-title">Recovering the revenue restaurants lose to delivery apps.</h3>
                   <p className="card-text">
                     I built PrepProof from the MVP into a platform for hundreds of franchise operators across thousands of
-                    locations, and stayed on as CTO and sole engineer through two acquisitions.
+                    locations, and stayed on as CTO through two acquisitions.
                   </p>
                   <dl className="pp-stats">
                     <div>
@@ -110,7 +110,6 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="card-visual">
-                  <span className="visual-tag">Illustrative</span>
                   <HelpVideo />
                 </div>
               </article>
