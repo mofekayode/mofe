@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
 import { CaseCards } from "@/components/home/CaseCards";
-import { DisputeFlow } from "@/components/home/DisputeFlow";
+import { PrepProofSuite } from "@/components/home/PrepProofSuite";
+import { HelpVideo } from "@/components/home/HelpVideo";
 import { WorkRail } from "@/components/home/WorkRail";
 import { Keys } from "@/components/home/Keys";
 import { Classical } from "@/components/home/Classical";
@@ -11,7 +12,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ScrollWords } from "@/components/motion/ScrollWords";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { CopyEmail } from "@/components/site/CopyEmail";
-import { LinkedInIcon, MailIcon, SearchIcon } from "@/components/site/Icons";
+import { LinkedInIcon, MailIcon } from "@/components/site/Icons";
 import { site } from "@/lib/site";
 
 const v = (o: Record<string, string | number>) => o as React.CSSProperties;
@@ -38,12 +39,13 @@ const takeOn = [
 const films = [
   { t: "Interstellar", y: "2014", d: "Christopher Nolan", img: "interstellar" },
   { t: "Inception", y: "2010", d: "Christopher Nolan", img: "inception" },
+  { t: "The Prestige", y: "2006", d: "Christopher Nolan", img: "prestige" },
   { t: "mother!", y: "2017", d: "Darren Aronofsky", img: "mother" },
+  { t: "Iron Man", y: "2008", d: "Jon Favreau", img: "iron-man" },
   { t: "2001: A Space Odyssey", y: "1968", d: "Stanley Kubrick", img: "2001" },
-  { t: "The Godfather", y: "1972", d: "Francis Ford Coppola", img: "godfather" },
+  { t: "Avengers: Infinity War", y: "2018", d: "Anthony and Joe Russo", img: "infinity-war" },
   { t: "Parasite", y: "2019", d: "Bong Joon-ho", img: "parasite" },
-  { t: "Spirited Away", y: "2001", d: "Hayao Miyazaki", img: "spirited-away" },
-  { t: "Whiplash", y: "2014", d: "Damien Chazelle", img: "whiplash" },
+  { t: "Avengers: Endgame", y: "2019", d: "Anthony and Joe Russo", img: "endgame" },
 ];
 
 export default function Home() {
@@ -82,13 +84,13 @@ export default function Home() {
                       <dd>recovered in delivery revenue</dd>
                     </div>
                     <div>
-                      <dt>4</dt>
-                      <dd>delivery marketplaces connected</dd>
+                      <dt>10K+</dt>
+                      <dd>restaurants integrated</dd>
                     </div>
                   </dl>
                 </div>
                 <div className="card-visual">
-                  <DisputeFlow />
+                  <PrepProofSuite />
                 </div>
               </article>
             </Reveal>
@@ -97,45 +99,15 @@ export default function Home() {
               <article className="card card--stack">
                 <div className="card-copy">
                   <p className="eyebrow">Google · Software Engineer, Support Platform</p>
-                  <h3 className="card-title">Help that finds you first.</h3>
+                  <h3 className="card-title">Help you can watch.</h3>
                   <p className="card-text">
-                    Built Google Help and Support Search, brought instructional video into results, and led accessibility
-                    reviews for Help products.
+                    Brought YouTube instructional videos into Google Help Search, built Help and Support Search, and led
+                    accessibility reviews for Help products.
                   </p>
                 </div>
                 <div className="card-visual">
                   <span className="visual-tag">Illustrative</span>
-                  <div className="mock">
-                    <div className="glass-panel hc" aria-hidden>
-                      <div className="hc-bar">
-                        <b>Help Center</b>
-                        <span className="hc-search">
-                          <SearchIcon />
-                          Search help articles
-                        </span>
-                      </div>
-                      <div className="hc-body">
-                        <div className="hc-article">
-                          <span className="hc-crumb">Account › Sign-in</span>
-                          <span className="hc-title">Reset your password</span>
-                          <span className="hc-line w1" />
-                          <span className="hc-line w2" />
-                          <span className="hc-line w3" />
-                          <div className="hc-vote">
-                            <span>Was this helpful?</span>
-                            <i className="hc-yes">Yes</i>
-                            <i>No</i>
-                          </div>
-                        </div>
-                        <ul className="hc-related">
-                          <li className="hc-rk">Related</li>
-                          <li>Recover your account</li>
-                          <li>Change your email</li>
-                          <li>Contact support</li>
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
+                  <HelpVideo />
                 </div>
               </article>
             </Reveal>
@@ -243,7 +215,7 @@ export default function Home() {
           <Reveal className="section-head">
             <h2 className="h-lg">AI system designs</h2>
             <p className="lead" style={{ marginTop: 18 }}>
-              Two reference designs showing how I approach retrieval, automation, and human review. Each includes a
+              Two reference designs: multimodal retrieval and a multi-agent workflow, each with human review built in. Each includes a
               business walkthrough and the engineering decisions behind it.
             </p>
           </Reveal>

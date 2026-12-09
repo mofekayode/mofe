@@ -5,23 +5,16 @@ import { motion, useReducedMotion } from "motion/react";
 import { Segmented } from "@/components/motion/Segmented";
 import { cx } from "@/lib/cx";
 
-type Co = "prepproof" | "google" | "zeta" | "earlier";
+type Co = "google" | "zeta" | "earlier";
 type Filter = "all" | Co;
 
 const COLOR: Record<Co, string> = {
-  prepproof: "var(--viz-green)",
   google: "var(--viz-blue)",
   zeta: "var(--viz-pink)",
   earlier: "var(--viz-purple)",
 };
 
 const ICON = {
-  receipt: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
-  pulse: "M3 12h4l2-5 4 10 2-5h6",
-  ledger: "M4 5h16v14H4zM4 10h16M10 10v9",
-  clock: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",
-  nodes: "M4 4h5v5H4zM15 4h5v5h-5zM9.5 15h5v5h-5zM9 6.5h6M6.5 9l4 6M17.5 9l-4 6",
-  spark: "M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z",
   search: "M11 4.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM20 20l-4.2-4.2",
   play: "M4 5h16v14H4zM10 9v6l5-3z",
   access: "M12 3.5a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5zM5 9l7 1.5L19 9M12 10.5V15M12 15l-3 5.5M12 15l3 5.5",
@@ -47,49 +40,6 @@ type Item = {
 
 // Everything here comes from the CV. No invented products, clients or numbers.
 const ITEMS: Item[] = [
-  {
-    co: "prepproof",
-    org: "PrepProof",
-    icon: "receipt",
-    title: "Automated dispute recovery",
-    text: "Collects marketplace transactions, finds disputed charges, assembles the evidence, files the dispute, and reports what came back.",
-    stat: { v: "Millions", l: "recovered in delivery revenue" },
-  },
-  {
-    co: "prepproof",
-    org: "PrepProof",
-    icon: "pulse",
-    title: "Always-On uptime",
-    text: "Monitoring and automation that catch delivery storefronts going offline and help keep restaurants taking orders.",
-  },
-  {
-    co: "prepproof",
-    org: "PrepProof",
-    icon: "ledger",
-    title: "Accounting reconciliation",
-    text: "Dashboards that put delivery-platform financials in one view, so operators can reconcile reports and chase discrepancies.",
-  },
-  {
-    co: "prepproof",
-    org: "PrepProof",
-    icon: "clock",
-    title: "Wait time, cancellations, reputation",
-    text: "Driver wait-time recovery, cancellation recovery, and reputation management took PrepProof beyond refund disputes.",
-  },
-  {
-    co: "prepproof",
-    org: "PrepProof",
-    icon: "nodes",
-    title: "Marketplace ingestion",
-    text: "Connects DoorDash, Uber Eats, Grubhub, and SkipTheDishes: browser sessions, transaction processing, and multi-org accounts for franchise groups.",
-  },
-  {
-    co: "prepproof",
-    org: "PrepProof",
-    icon: "spark",
-    title: "AI in operations",
-    text: "Classification, anomaly detection, and decision support, with LLMs built into the automation stack.",
-  },
   {
     co: "google",
     org: "Google",
@@ -179,7 +129,6 @@ const ITEMS: Item[] = [
 
 const FILTERS: Array<{ value: Filter; label: string }> = [
   { value: "all", label: "All" },
-  { value: "prepproof", label: "PrepProof" },
   { value: "google", label: "Google" },
   { value: "zeta", label: "Zeta" },
   { value: "earlier", label: "Earlier" },
@@ -229,7 +178,7 @@ export function WorkRail() {
       <div className="container rail-head">
         <div>
           <h3 className="rail-title">More I’ve shipped</h3>
-          <p className="rail-sub">{ITEMS.length} products and features across four teams.</p>
+          <p className="rail-sub">{ITEMS.length} products and features from Google, Zeta and earlier roles.</p>
         </div>
         <div className="rail-ctrl">
           <Segmented id="rail" size="sm" label="Filter by company" options={FILTERS} value={filter} onChange={setFilter} />

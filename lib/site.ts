@@ -36,9 +36,9 @@ export const cases: CaseMeta[] = [
     title: "Company knowledge with evidence",
     short: "Company knowledge",
     headline: "Find the current procedure, the exact screen, and the person who owns it.",
-    card: "Company knowledge search",
+    card: "Multimodal RAG for company knowledge",
     blurb:
-      "An operator asks which procedure applies at their site. The answer links to the relevant policy paragraph and the exact moment in a training video. Follow what happens when the policy changes or the user loses access to the video.",
+      "One question, searched across PDFs, slides, spreadsheets, chat and training video. The answer cites the exact paragraph, row or frame, respects who is asking, and drops a policy the moment it is superseded.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },
@@ -48,9 +48,9 @@ export const cases: CaseMeta[] = [
     title: "A quote desk for messy inbound requests",
     short: "Quote desk",
     headline: "Turn an emailed request into a quote a sales rep can approve.",
-    card: "A quote desk for distributors",
+    card: "A multi-agent quote desk",
     blurb:
-      "A customer emails “12 rolls,” but the attached spreadsheet says “12 cases.” At four rolls per case, that changes the quote from $144 to $576. Follow how the workflow catches the discrepancy, gets clarification, prices the order, and gives the rep the final say.",
+      "A requirements agent reads the email and spreadsheet; a catalog agent matches the product. When “12 rolls” meets “12 cases” ($144 or $576), the workflow stops to ask, prices from the ERP, and waits for a rep to approve.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },
