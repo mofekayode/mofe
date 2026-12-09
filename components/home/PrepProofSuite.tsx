@@ -558,6 +558,16 @@ export function PrepProofSuite() {
   const dwell = picked ? DWELL * 2 : DWELL;
   const p = PRODUCTS[at];
 
+  // On phones the tabs are one row that scrolls sideways: keep the active tab in view, without moving the page.
+  const nav = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  useEffect(() => {
+    const n = nav.current;
+    const tab = n?.children[at] as HTMLElement | undefined;
+    if (!n || !tab || n.scrollWidth <= n.clientWidth) return;
+    n.scrollTo({ left: tab.offsetLeft - (n.clientWidth - tab.offsetWidth) / 2, behavior: reduce ? "auto" : "smooth" });
+  }, [at, reduce]);
+
   return (
     <div ref={ref} className="glass-panel ps" onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)} onPointerLeave={() => setHover(false)}>
       <div className="mock-bar">
@@ -567,7 +577,7 @@ export function PrepProofSuite() {
         <b>PrepProof</b>
       </div>
       <div className="ps-body">
-        <div className="ps-nav" role="tablist" aria-label="PrepProof products" aria-orientation="vertical">
+        <div ref={nav} className="ps-nav" role="tablist" aria-label="PrepProof products" aria-orientation="vertical">
           {PRODUCTS.map((x, i) => (
             <button
               key={x.id}
