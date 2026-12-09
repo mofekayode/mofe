@@ -148,12 +148,45 @@ export function Failures() {
   );
 }
 
+const ADAPT: Array<[string, string]> = [
+  ["Your cloud account", "Deployed into your AWS, Azure or Google Cloud with infrastructure as code, next to your other systems and on your bill."],
+  ["Your sign-in", "Access comes from the identity provider you already run, such as Okta, Entra ID or Google Workspace, and follows the groups you manage."],
+  ["Your data, your region", "Documents, vectors, logs and traces stay in your account. Connectors read from the systems your team already uses."],
+  ["Your model provider", "Bedrock, Azure OpenAI or Gemini on Google Cloud, or whichever provider your security team has approved."],
+  ["Your tooling", "Your CI/CD, secrets manager and monitoring, so there’s no new console for your team to learn."],
+];
+
+/** The client’s cloud first; the default stack is only the starting point when there is nothing to fit into. */
+export function CloudFit({ defaults }: { defaults: string[] }) {
+  return (
+    <>
+      <ul className="adapt">
+        {ADAPT.map(([t, d], i) => (
+          <Reveal as="li" key={t} delay={i % 3}>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </Reveal>
+        ))}
+      </ul>
+      <div className="adapt-default">
+        <span>Default stack, when there’s nothing to fit into</span>
+        <ul className="stackline">
+          {defaults.map((d) => (
+            <li key={d}>{d}</li>
+          ))}
+        </ul>
+      </div>
+      <StackMap />
+    </>
+  );
+}
+
 export function StackMap() {
   return (
     <>
       <p>
-        TypeScript end to end by default. These are deployment mappings, not claims that all three clouds have been
-        deployed. Identity is always the first migration question, and a BullMQ worker doesn’t automatically consume
+        Every default piece has an equivalent in each cloud. These are deployment mappings, not claims that all three
+        clouds have been deployed. Identity is always the first migration question, and a BullMQ worker doesn’t automatically consume
         SQS, Cloud Tasks or Service Bus: crash and duplicate-delivery tests re-run on the new transport.
       </p>
       <DataTable

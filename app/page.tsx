@@ -103,6 +103,10 @@ export default function Home() {
                     Brought YouTube instructional videos into Google Help Search, built Help and Support Search, and led
                     accessibility reviews for Help products.
                   </p>
+                  <p className="card-text">
+                    Also on the team: analytics integration, the Support database migration, and moving backend services
+                    from C++ to Java.
+                  </p>
                 </div>
                 <div className="card-visual">
                   <span className="visual-tag">Illustrative</span>

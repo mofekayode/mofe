@@ -9,7 +9,7 @@ import { FlowChart } from "@/components/case/FlowChart";
 import { KillSwitch } from "@/components/case/KillSwitch";
 import { Checklist } from "@/components/case/Checklist";
 import { StatusLabel } from "@/components/case/StatusLabel";
-import { Failures, Measures, PermissionMatrix, SharedControls, StackMap } from "@/components/case/Shared";
+import { CloudFit, Failures, Measures, PermissionMatrix, SharedControls } from "@/components/case/Shared";
 import { Disclosure } from "@/components/motion/Disclosure";
 import { CountingNumber } from "@/components/motion/CountingNumber";
 import { Reveal } from "@/components/motion/Reveal";
@@ -300,6 +300,15 @@ function Technical() {
       </Wide>
 
       <Wide
+        kicker="Your stack"
+        title="Runs in the cloud you already have."
+        lead="Most teams already have a cloud, an identity provider, an ERP and a mail system. The design fits into those. The default stack is only where I start when there’s nothing to fit into."
+        labels={["reference"]}
+      >
+        <CloudFit defaults={["TypeScript", "LangGraph JS orchestration", "Postgres with a transactional outbox", "BullMQ workers on Redis"]} />
+      </Wide>
+
+      <Wide
         alt
         kicker="State transitions"
         title="Every path is explicit."
@@ -460,9 +469,6 @@ outbox             delivery_attempts
         <Disclosure title="When dependencies fail">
           <Failures />
         </Disclosure>
-        <Disclosure title="Default stack and how it maps to a client cloud">
-          <StackMap />
-        </Disclosure>
       </Block>
     </>
   );
@@ -484,7 +490,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ["Buyer", "Sales operations director with reps retyping requests"],
             ["Deliverable", "Event-driven workflow, specialist agents, ERP integration, reviewer inbox, delivery ledger"],
             ["The demo shows", "Ambiguity caught, priced from the ERP, one quote sent even after a restart"],
-            ["Default stack", "TypeScript · LangGraph JS · Postgres outbox · BullMQ"],
+            ["Runs on", "Your AWS, Azure or Google Cloud, wired into your ERP, CRM and email"],
           ]}
         />
       }

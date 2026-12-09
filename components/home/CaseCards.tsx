@@ -5,6 +5,7 @@ import { Reveal } from "@/components/motion/Reveal";
 const SOURCES = [
   { k: "pdf", label: "PDF", t: "Procedure · rev 4", cite: 1 },
   { k: "vid", label: "Video", t: "Frame · 02:14", cite: 2 },
+  { k: "scan", label: "Scan", t: "Request form · OCR" },
   { k: "sheet", label: "Sheet", t: "Site list · W17" },
   { k: "chat", label: "Chat", t: "#west-ops" },
   { k: "deck", label: "Slides", t: "Old deck", old: true },
@@ -21,7 +22,7 @@ function KnowledgeMini() {
           <p>I’m covering a West site. Where do I send a label reprint, and which tile do I use?</p>
         </div>
         <div className="mini-srcs" style={{ "--i": 1 } as React.CSSProperties}>
-          <small>Searched 5 sources, 5 formats</small>
+          <small>Searched {SOURCES.length} sources, {SOURCES.length} formats</small>
           <ul>
             {SOURCES.map((s) => (
               <li key={s.k} className={`msrc msrc--${s.k}${s.cite ? " is-cited" : ""}${s.old ? " is-old" : ""}`}>
@@ -97,6 +98,7 @@ export function CaseCards() {
                   {c.card}
                 </Link>
               </h3>
+              <p className="case-card-sub">{c.sub}</p>
               <p className="card-text">{c.blurb}</p>
               <div className="case-card-links">
                 <span className="link-arrow">Business walkthrough</span>

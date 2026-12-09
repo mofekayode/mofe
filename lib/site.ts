@@ -22,8 +22,9 @@ export type CaseMeta = {
   title: string;
   short: string;
   headline: string;
-  /** Home-page card title and summary. */
+  /** Home-page card title, subheading and summary. */
   card: string;
+  sub: string;
   blurb: string;
   c1: string;
   c2: string;
@@ -36,9 +37,10 @@ export const cases: CaseMeta[] = [
     title: "Company knowledge with evidence",
     short: "Company knowledge",
     headline: "Find the current procedure, the exact screen, and the person who owns it.",
-    card: "Multimodal RAG for company knowledge",
+    card: "Company knowledge base",
+    sub: "Multimodal RAG",
     blurb:
-      "One question, searched across PDFs, slides, spreadsheets, chat and training video. The answer cites the exact paragraph, row or frame, respects who is asking, and drops a policy the moment it is superseded.",
+      "One question, searched across PDFs, scanned documents, slides, spreadsheets, chat and training video. The answer cites the exact paragraph, row or frame, respects who is asking, and drops a policy the moment it is superseded.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },
@@ -48,9 +50,10 @@ export const cases: CaseMeta[] = [
     title: "A quote desk for messy inbound requests",
     short: "Quote desk",
     headline: "Turn an emailed request into a quote a sales rep can approve.",
-    card: "A multi-agent quote desk",
+    card: "Sales quote desk",
+    sub: "Multi-agent workflow",
     blurb:
-      "A requirements agent reads the email and spreadsheet; a catalog agent matches the product. When “12 rolls” meets “12 cases” ($144 or $576), the workflow stops to ask, prices from the ERP, and waits for a rep to approve.",
+      "A customer emails an order. One agent reads the email and attached spreadsheet, another finds the product in the catalog. If they disagree (the email says 12 rolls, the sheet says 12 cases: $144 or $576), it asks the customer first. Prices come from the ERP, and a rep approves every quote before it’s sent.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },

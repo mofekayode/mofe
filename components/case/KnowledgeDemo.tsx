@@ -252,7 +252,7 @@ export function KnowledgeDemo({ trace = false }: { trace?: boolean }) {
               )}
             </AnimatePresence>
             <p className="ev-role">
-              Establishes <b>where</b> the request goes.
+              Answers <b>where to send it</b>. The procedure is the only source allowed to decide routing.
             </p>
           </article>
 
@@ -273,8 +273,8 @@ export function KnowledgeDemo({ trace = false }: { trace?: boolean }) {
                     <VideoIcon />
                   </span>
                   <div>
-                    <b>Reprint Walkthrough</b>
-                    <small>02:11–02:19 · still at {mmss(playing ? t : STILL)}</small>
+                    <b>Training video · Reprint walkthrough</b>
+                    <small>{playing ? `Playing the cited clip · ${mmss(t)}` : "Cited clip 02:11–02:19 · frame at 02:14"}</small>
                   </div>
                   <span className="ev-n">2</span>
                 </header>
@@ -318,7 +318,10 @@ export function KnowledgeDemo({ trace = false }: { trace?: boolean }) {
                   </div>
                 </div>
                 <p className="ev-role">
-                  Establishes <b>which tile</b>. Its older narration can’t override the procedure.
+                  Answers <b>which button to press</b>: at 02:14 the video shows the Reprint tile.{" "}
+                  {rev === "5"
+                    ? "The narrator still says “Site Support”, which is out of date, so the answer takes only the button from the video and the routing from the procedure."
+                    : "Press play to watch the eight seconds it cites."}
                 </p>
               </motion.article>
             ) : (

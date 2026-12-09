@@ -27,6 +27,8 @@ const ICON = {
   card: "M3 6h18v12H3zM3 10h18M7 15h3",
   star: "M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
   doc: "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4",
+  code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16",
+  pulse: "M3 12h4l3-7 4 14 3-7h4",
 };
 
 type Item = {
@@ -74,6 +76,20 @@ const ITEMS: Item[] = [
     icon: "db",
     title: "Support database migration",
     text: "Helped migrate and scale the relational database and backend behind Google Support.",
+  },
+  {
+    co: "google",
+    org: "Google",
+    icon: "code",
+    title: "Backend migration, C++ to Java",
+    text: "Worked on moving Support backend services from C++ to Java.",
+  },
+  {
+    co: "google",
+    org: "Google",
+    icon: "pulse",
+    title: "Analytics integration",
+    text: "Integrated analytics into Help products to measure how people find and use support content.",
   },
   {
     co: "google",

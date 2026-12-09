@@ -3,13 +3,14 @@ import { cases } from "@/lib/site";
 import { CaseShell } from "@/components/case/CaseShell";
 import { Block, CaseHero, Code, DataTable, Invite, NextCase, Wide } from "@/components/case/CaseParts";
 import { KnowledgeDemo } from "@/components/case/KnowledgeDemo";
+import { RetrievalLab } from "@/components/case/RetrievalLab";
 import { Picker } from "@/components/case/Picker";
 import { Calculator } from "@/components/case/Calculator";
 import { Pipeline } from "@/components/case/Pipeline";
 import { ChangeSim } from "@/components/case/ChangeSim";
 import { Checklist } from "@/components/case/Checklist";
 import { StatusLabel } from "@/components/case/StatusLabel";
-import { Failures, Measures, SharedControls, StackLine, StackMap } from "@/components/case/Shared";
+import { CloudFit, Failures, Measures, SharedControls } from "@/components/case/Shared";
 import { Disclosure } from "@/components/motion/Disclosure";
 
 const meta = cases[0];
@@ -83,6 +84,16 @@ function Business() {
             </ol>
           </Disclosure>
         </div>
+      </Wide>
+
+      <Wide
+        id="lab"
+        kicker="Retrieval lab"
+        title="Watch it find the answer."
+        lead="Type a question or pick one. Each stage runs in your browser on a small synthetic corpus: filters, three searches, fusion, rerank, a cited answer, and a check on every citation."
+        labels={["illustrative", "reference"]}
+      >
+        <RetrievalLab />
       </Wide>
 
       <Wide alt kicker="What changes" title="What a person asks. What they get." lead="Pick a question.">
@@ -219,26 +230,42 @@ function Technical() {
   return (
     <>
       <Wide
+        id="lab"
+        kicker="Retrieval lab"
+        title="Watch it find the answer."
+        lead="Type a question or pick one. Each stage runs in your browser on a small synthetic corpus: filters, three searches, fusion, rerank, a cited answer, and a check on every citation."
+        labels={["illustrative", "reference"]}
+      >
+        <RetrievalLab />
+      </Wide>
+
+      <Wide
         kicker="Architecture"
         title="Two paths, different rules."
         lead="Indexing optimizes for correctness and freshness. Answering optimizes for permission and evidence. Click any step."
         labels={["reference"]}
       >
         <Pipeline />
-        <StackLine
-          items={[
+        <p className="wide-note">
+          A fixed retrieval path handles most questions. A bounded query-planning step is added only if evaluations
+          show multi-part questions fail without it.
+        </p>
+      </Wide>
+
+      <Wide
+        kicker="Your stack"
+        title="Runs in the cloud you already have."
+        lead="Most teams already have a cloud, an identity provider and a database. The design fits into those. The default stack is only where I start when there’s nothing to fit into."
+        labels={["reference"]}
+      >
+        <CloudFit defaults={[
             "TypeScript API on Render",
             "Render workers for ingestion and media",
             "Supabase Auth, Postgres, Storage",
             "pgvector + Postgres full-text",
             "Redis / BullMQ dispatch",
             "LangChain JS where typed adapters help",
-          ]}
-        />
-        <p className="wide-note">
-          A fixed retrieval path handles most questions. A bounded query-planning step is added only if evaluations
-          show multi-part questions fail without it.
-        </p>
+          ]} />
       </Wide>
 
       <Block kicker="Decision 01" title="Why the video frame was needed.">
@@ -445,9 +472,6 @@ function Technical() {
         <Disclosure title="When dependencies fail">
           <Failures />
         </Disclosure>
-        <Disclosure title="Default stack and how it maps to a client cloud">
-          <StackMap />
-        </Disclosure>
       </Block>
     </>
   );
@@ -469,7 +493,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ["Buyer", "Operations director rolling out procedures across sites"],
             ["Deliverable", "Permission-aware retrieval, connectors, ontology, citation viewer, test suite"],
             ["The demo shows", "The right policy and screen for this site; revoked evidence stops appearing"],
-            ["Default stack", "TypeScript · Supabase + pgvector · Render workers"],
+            ["Runs on", "Your AWS, Azure or Google Cloud, with your sign-in and data stores"],
           ]}
         />
       }
