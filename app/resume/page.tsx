@@ -306,7 +306,7 @@ export default function Resume() {
         <Reveal as="section" className="resume-sec" aria-labelledby="r-outside">
           <h2 id="r-outside">Outside work</h2>
           <div className="resume-body">
-            <p>Jazz piano, classical music (Bach and Debussy most of all), film, and chess (1700 Elo in bullet, 1400 Elo on Chess.com).</p>
+            <p>Jazz piano, classical music (Bach and Debussy most of all), film, and chess (1700 in bullet and 1400 in rapid on Chess.com).</p>
           </div>
         </Reveal>
       </div>

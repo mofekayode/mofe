@@ -196,8 +196,8 @@ export function Chess() {
     <div className="card card--pad card--small">
       <div>
         <p className="eyebrow">Chess</p>
-        <h3>1700 Elo in bullet.</h3>
-        <p>1400 Elo on Chess.com.</p>
+        <h3>1700 in bullet.</h3>
+        <p>1400 in rapid. Both on Chess.com.</p>
       </div>
       <div className="beyond-visual chess">
         <div
