@@ -368,7 +368,7 @@ mark row ── only if the sheet version still matches; else re-find by content
         <Code label="One row’s trace, shape only">{`{
   "run": "sweep-2026-11-18",
   "row": { "hash": "9f3c…", "client": "Corner Burger", "note": "please add store 4127 …" },
-  "classify": { "intent": "add_stores", "apps": ["doordash", "ubereats"], "confidence": 0.94 },
+  "classify": { "model": "small", "intent": "add_stores", "apps": ["doordash", "ubereats"], "confidence": 0.94 },
   "worker": "add_stores",
   "tools": [
     { "name": "locationPreflight", "result": "exists" },
@@ -378,7 +378,7 @@ mark row ── only if the sheet version still matches; else re-find by content
     { "name": "mapStore", "result": "committed", "outbox": 5 }
   ],
   "verify": { "mappings": 3, "expected": 3 },
-  "tokens": { "in": "…", "out": "…", "cost": "…" },
+  "tokens": { "in": "…", "cached": "…", "out": "…", "cost": "…", "underBudget": true },
   "outcome": "done"
 }`}</Code>
         <ul className="plain-list">
@@ -403,15 +403,15 @@ mark row ── only if the sheet version still matches; else re-find by content
           and every check are code, so they cost no tokens. That split is most of the cost control.
         </p>
         <DataTable
-          head={["Lever", "Effect", "Status"]}
+          head={["Lever", "Effect"]}
           caption="How cost is kept down"
           rows={[
-            ["No vision in the browser loop", "Selectors over replayed sessions: a login costs no image tokens and finished in 46 seconds", "In production"],
-            ["Code for checks and writes", "Only the note and the lookups it needs reach a model", "In production"],
-            ["Small model first", "A fast model reads routine notes; only unsure or contradictory ones go to a larger model", "Design"],
-            ["Cached prompt prefix", "The runbook and tool definitions are cached across rows, so each row pays for its own note", "Design"],
-            ["Budgets", "A token cap per row and a cost cap per sweep; a row that hits its cap goes to review instead of retrying", "Design"],
-            ["Cost next to value", "Tokens and cost per row in every trace, reported per client next to the money recovered", "Design"],
+            ["No vision in the browser loop", "Selectors over replayed sessions: a login costs no image tokens and finished in 46 seconds"],
+            ["Code for checks and writes", "Only the note and the lookups it needs reach a model"],
+            ["Small model first", "A fast model reads routine notes; only unsure or contradictory ones go to a larger model"],
+            ["Cached prompt prefix", "The runbook and tool definitions are cached across rows, so each row pays for its own note"],
+            ["Budgets", "A token cap per row and a cost cap per sweep; a row that hits its cap goes to review instead of retrying"],
+            ["Cost next to value", "Tokens and cost per row in every trace, reported per client next to the money recovered"],
           ]}
         />
       </Block>
