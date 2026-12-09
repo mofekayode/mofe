@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Hero } from "@/components/home/Hero";
 import { CaseCards } from "@/components/home/CaseCards";
 import { DisputeFlow } from "@/components/home/DisputeFlow";
+import { WorkRail } from "@/components/home/WorkRail";
 import { Keys } from "@/components/home/Keys";
 import { Classical } from "@/components/home/Classical";
 import { Chess } from "@/components/home/Chess";
@@ -61,18 +62,30 @@ export default function Home() {
             <Reveal className="bento-item span-12">
               <article className="card card--feature card--lead">
                 <div className="card-copy">
-                  <p className="eyebrow">PrepProof · Co-founder & CTO</p>
-                  <h3 className="card-title">Recovering revenue from delivery disputes.</h3>
+                  <p className="eyebrow">PrepProof · Co-founder & CTO · 2023 to now</p>
+                  <h3 className="card-title">Recovering the revenue restaurants lose to delivery apps.</h3>
                   <p className="card-text">
-                    When a delivery platform flags an order, a restaurant operator has to find the order, gather
-                    supporting evidence, and track the dispute through a decision. Multiply that across locations and
-                    platforms, and even figuring out which cases need attention becomes work of its own.
+                    I built PrepProof from the MVP into a platform for hundreds of franchise operators across thousands of
+                    locations, and stayed on as CTO and sole engineer through two acquisitions.
                   </p>
-                  <p className="card-text">
-                    As co-founder and CTO, I built the integrations, processing pipelines, and operator dashboard behind
-                    PrepProof. The platform brings disputes, evidence, and outcomes into one place and serves thousands
-                    of restaurant locations across the US.
-                  </p>
+                  <dl className="pp-stats">
+                    <div>
+                      <dt>$800K</dt>
+                      <dd>co-raised in angel financing</dd>
+                    </div>
+                    <div>
+                      <dt>2</dt>
+                      <dd>acquisitions, retained as CTO</dd>
+                    </div>
+                    <div>
+                      <dt>$1.03M</dt>
+                      <dd>through Stripe, Sep 2025 to Aug 2026</dd>
+                    </div>
+                    <div>
+                      <dt>+30.2%</dt>
+                      <dd>year over year</dd>
+                    </div>
+                  </dl>
                 </div>
                 <div className="card-visual">
                   <DisputeFlow />
@@ -83,9 +96,12 @@ export default function Home() {
             <Reveal className="bento-item span-7">
               <article className="card card--stack">
                 <div className="card-copy">
-                  <p className="eyebrow">Google · Software Engineer</p>
+                  <p className="eyebrow">Google · Software Engineer, Support Platform</p>
                   <h3 className="card-title">Help that finds you first.</h3>
-                  <p className="card-text">Shipped features that boosted customer-support efficiency across Help Centers.</p>
+                  <p className="card-text">
+                    Built Google Help and Support Search, brought instructional video into results, and led accessibility
+                    reviews for Help products.
+                  </p>
                 </div>
                 <div className="card-visual">
                   <span className="visual-tag">Illustrative</span>
@@ -127,9 +143,12 @@ export default function Home() {
             <Reveal className="bento-item span-5" delay={1}>
               <article className="card card--stack">
                 <div className="card-copy">
-                  <p className="eyebrow">Zeta · Full-stack Engineer</p>
+                  <p className="eyebrow">Zeta · Frontend Lead</p>
                   <h3 className="card-title">Money, together.</h3>
-                  <p className="card-text">Payment and budgeting features that simplify shared finances for couples.</p>
+                  <p className="card-text">
+                    Led mobile A/B tests associated with a 30% lift in account funding and revenue for a fintech app built
+                    for couples.
+                  </p>
                 </div>
                 <div className="card-visual">
                   <span className="visual-tag">Illustrative</span>
@@ -182,7 +201,11 @@ export default function Home() {
               </article>
             </Reveal>
           </div>
+        </div>
 
+        <WorkRail />
+
+        <div className="container">
           <Reveal className="work-more">
             <Link href="/resume" className="link-arrow">
               Full history on my résumé

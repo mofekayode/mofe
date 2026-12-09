@@ -8,7 +8,7 @@ import { cases, site } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Résumé",
   description:
-    "Mofe Kayode, software engineer and co-founder of PrepProof. Experience at PrepProof, Google and Zeta; available for independent projects.",
+    "Mofe Kayode: former Google engineer and co-founder and CTO of PrepProof. Experience at PrepProof, Google, Zeta and CleavePay; available for independent projects.",
   alternates: { canonical: "/resume" },
 };
 
@@ -16,36 +16,86 @@ const experience = [
   {
     org: "PrepProof",
     role: "Co-founder & CTO",
-    when: "Current",
-    about: "Revenue recovery from delivery disputes for US restaurants.",
+    when: "May 2023 to now",
+    about: "Revenue recovery, reconciliation and uptime software for restaurant operators on DoorDash, Uber Eats, Grubhub and SkipTheDishes.",
     points: [
-      "Built the integrations, processing pipelines and operator dashboard behind the platform.",
-      "Brought disputes, supporting evidence and outcomes into one place for restaurant operators, now serving thousands of locations across the US.",
+      "Grew from no customers to hundreds of franchise operators across thousands of locations; built the MVP and most of the original code.",
+      "Co-raised $800,000 in angel financing. Led technology through acquisitions in 2024 and 2026 and stayed on as CTO and sole engineer.",
+      "Built automated dispute recovery, Always-On uptime monitoring and accounting reconciliation, helping operators recover millions of dollars in delivery revenue.",
+      "Added driver wait-time recovery, cancellation recovery and reputation management. Architected marketplace ingestion with browser-session management and multi-organization accounts.",
+      "Scaled technology supporting $1.03M in gross payments through Stripe (Sep 2025 to Aug 2026), up 30.2% year over year.",
     ],
   },
   {
     org: "Google",
-    role: "Software Engineer",
-    when: "Previously",
-    about: "Google Help Centers.",
-    points: ["Shipped features that improved customer-support efficiency across Help Centers."],
+    role: "Software Engineer, Support Platform",
+    when: "Jun 2022 to Sep 2023",
+    about: "Search, accessibility and backend scale across Google Help.",
+    points: [
+      "Built and improved Google Help and Support Search; started video-based Help and brought instructional videos into search.",
+      "Lead accessibility reviewer for Help and Support work; co-developed the Help feedback mechanism.",
+      "Contributed to the relational-database migration and backend scaling behind Google Support.",
+      "Built an AI help chatbot as a 20% project and mentored junior engineers.",
+    ],
   },
   {
     org: "Zeta",
-    role: "Full-stack Engineer",
-    when: "Before Google",
-    about: "Shared finances for couples.",
-    points: ["Built payment and budgeting features that simplify shared finances for couples."],
+    role: "Software Engineer, Frontend Lead",
+    when: "Aug 2021 to Apr 2022",
+    about: "Consumer fintech for couples and households.",
+    points: [
+      "Led mobile A/B tests associated with a 30% increase in account funding and revenue.",
+      "Built rapid marketing prototypes to test customer interest before full product builds.",
+      "Led the migration from Expo to React Native CLI; improved CI/CD and reduced technical debt.",
+    ],
+  },
+  {
+    org: "CleavePay",
+    role: "Lead Software Engineer",
+    when: "2019 to 2021",
+    about: "Shared payments.",
+    points: ["Built payment-splitting APIs across cards and customers, gift-card payments, and Firebase authentication, storage and hosting."],
+  },
+  {
+    org: "Earnz",
+    role: "Frontend Lead, contract",
+    when: "Apr to Aug 2021",
+    about: "Restaurant rewards app, later known as Find.",
+    points: ["Led the frontend team and built most of the React Native app’s features."],
+  },
+  {
+    org: "Techstep",
+    role: "Full-Stack Lead, contract",
+    when: "Feb to Apr 2021",
+    about: "Web platform with content, search and backend services.",
+    points: ["Built the React and Gatsby front end on a headless CMS, with GraphQL, Node.js services and Elasticsearch search."],
   },
 ];
 
 const service = [
-  { org: "Forbes Technology Council", role: "Member", text: "Writes on AI automation and vertical SaaS." },
-  { org: "MassChallenge", role: "Judge and mentor", text: "Evaluates startups and guides founders on product strategy." },
-  { org: "Mentoring", role: "Early-career engineers", text: "Passing it forward." },
+  {
+    org: "Forbes Technology Council",
+    role: "Member and author, 2025",
+    text: "Wrote “AI Is Transforming Entrepreneurship: What’s Changing And What Comes Next” and contributed to expert panels on agentic AI and smart patching.",
+  },
+  {
+    org: "MassChallenge",
+    role: "Judge and mentor, since 2023",
+    text: "Judged the U.S. Early Stage Healthcare panel in 2025 and mentored a startup cohort.",
+  },
 ];
 
-const focus = ["Integrations", "Workflow automation", "Browser automation", "AI applications", "Search and retrieval", "Human review and approvals"];
+const press = [
+  { org: "ThisDay", role: "Interview, Nov 2024", text: "On applying AI to reduce cognitive and operational burdens in complex workflows." },
+  { org: "Vanguard", role: "Profile, Jul 2025", text: "On engineering leadership and revenue-recovery automation at PrepProof." },
+];
+
+const skills = [
+  { k: "Build", v: ["TypeScript", "Python", "SQL", "React", "Next.js", "React Native", "Node.js", "GraphQL"] },
+  { k: "Data and infra", v: ["Supabase", "Redis", "AWS", "Docker", "Elasticsearch", "Vercel", "Stripe", "CI/CD"] },
+  { k: "AI and automation", v: ["LLM applications", "Browser automation", "Marketplace integrations", "Classification", "Anomaly detection", "Data pipelines"] },
+  { k: "Languages", v: ["English, fluent", "French, professional", "Mandarin, limited"] },
+];
 
 export default function Resume() {
   return (
@@ -68,7 +118,7 @@ export default function Resume() {
                 linkedin.com/in/mofekayode
               </a>
             </li>
-            <li>United States · Remote, US hours</li>
+            <li>Oakland, CA · Remote, US hours</li>
           </ul>
           <PrintButton />
         </Reveal>
@@ -79,9 +129,9 @@ export default function Resume() {
           <h2 id="r-summary">Summary</h2>
           <div className="resume-body">
             <p className="resume-lede">
-              I built the technology behind PrepProof, which helps thousands of US restaurant locations recover revenue
-              from delivery disputes. Before that, I worked on Google’s Help Centers and built payments and budgeting
-              features at Zeta.
+              Former Google engineer and hands-on CTO. I built PrepProof from its MVP into a platform for hundreds of
+              restaurant operators across thousands of locations, co-raised $800,000, and led its technology through two
+              acquisitions.
             </p>
             <p>
               I’m available for independent projects with agencies, fractional CTOs, and product teams: integrations,
@@ -132,14 +182,19 @@ export default function Resume() {
           </div>
         </Reveal>
 
-        <Reveal as="section" className="resume-sec" aria-labelledby="r-focus">
-          <h2 id="r-focus">Focus</h2>
-          <div className="resume-body">
-            <ul className="resume-tags">
-              {focus.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
+        <Reveal as="section" className="resume-sec" aria-labelledby="r-skills">
+          <h2 id="r-skills">Skills</h2>
+          <div className="resume-body resume-skills">
+            {skills.map((g) => (
+              <div key={g.k} className="resume-skill">
+                <h3>{g.k}</h3>
+                <ul className="resume-tags">
+                  {g.v.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </Reveal>
 
@@ -149,9 +204,11 @@ export default function Resume() {
             <article className="resume-entry">
               <header>
                 <h3>
-                  Northeastern University<span>Mechanical Engineering</span>
+                  Northeastern University<span>B.S. Mechanical Engineering, Mathematics minor</span>
                 </h3>
+                <span className="resume-when">2020</span>
               </header>
+              <p className="resume-about">Dean’s List. Husky Startup Challenge winner (2019) for a cancer-imaging software capstone.</p>
             </article>
           </div>
         </Reveal>
@@ -173,10 +230,27 @@ export default function Resume() {
           </div>
         </Reveal>
 
+        <Reveal as="section" className="resume-sec" aria-labelledby="r-press">
+          <h2 id="r-press">Press</h2>
+          <div className="resume-body">
+            {press.map((s) => (
+              <article key={s.org} className="resume-entry">
+                <header>
+                  <h3>
+                    {s.org}
+                    <span>{s.role}</span>
+                  </h3>
+                </header>
+                <p className="resume-about">{s.text}</p>
+              </article>
+            ))}
+          </div>
+        </Reveal>
+
         <Reveal as="section" className="resume-sec" aria-labelledby="r-outside">
           <h2 id="r-outside">Outside work</h2>
           <div className="resume-body">
-            <p>Jazz piano, classical music (Bach and Debussy most of all), film, and chess (1700 in bullet on Chess.com).</p>
+            <p>Jazz piano, classical music (Bach and Debussy most of all), film, and chess (1700 Elo in bullet, 1400 Elo on Chess.com).</p>
           </div>
         </Reveal>
       </div>

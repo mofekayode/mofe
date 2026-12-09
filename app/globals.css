@@ -62,6 +62,7 @@ html[data-theme="dark"],
   --viz-pink: #ff375f;
   --viz-yellow: #ffd60a;
   --viz-red: #ff453a;
+  --viz-purple: #bf5af2;
   color-scheme: dark;
 }
 
@@ -98,6 +99,7 @@ html[data-theme="light"] {
   --viz-pink: #ff2d55;
   --viz-yellow: #f5c400;
   --viz-red: #ff3b30;
+  --viz-purple: #a64fd6;
   color-scheme: light;
 }
 
