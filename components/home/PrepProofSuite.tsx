@@ -38,26 +38,100 @@ const Pop = ({ children, k, className }: { children: ReactNode; k: string | numb
 );
 
 /* ---------- Disputes ---------- */
-const D_STEPS = [
-  ["Flagged", "Missing item reported on a delivery order"],
-  ["Evidence", "Order details and supporting proof attached"],
-  ["Submitted", "Filed with the platform, awaiting review"],
-  ["Decided", "Outcome recorded"],
+const ORDER = [
+  { n: "Double burger", p: "$8.99" },
+  { n: "Large fries", p: "$4.29", miss: true },
+  { n: "Cola", p: "$2.19" },
 ];
-function Disputes() {
-  const at = useTicker(D_STEPS.length, 1400, false);
+const D_STEPS = [
+  { k: "Charged", v: "−$4.29 error charge", tone: "bad" },
+  { k: "Evidence", v: "Ticket, pickup 12:06" },
+  { k: "Disputed", v: "Filed with DoorDash" },
+  { k: "Won", v: "+$4.29 back", tone: "good" },
+];
+const DRIVE = 1.6;
+const SHOP = "M4 10v10h16V10M3 4.5h18l.8 3.6a2.6 2.6 0 0 1-5.1.9 2.6 2.6 0 0 1-5.2 0 2.6 2.6 0 0 1-5.2 0 2.6 2.6 0 0 1-5.1-.9zM10 20v-5h4v5";
+const HOME = "M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5M10 20v-5.5h4V20";
+
+function Car() {
   return (
-    <ol className="ps-steps" style={{ "--p": at / (D_STEPS.length - 1) } as React.CSSProperties}>
-      {D_STEPS.map(([k, d], i) => (
-        <li key={k} className={cx(i < at && "is-done", i === at && "is-on")}>
-          <span className="ps-n">{i < at ? "✓" : i + 1}</span>
-          <span>
-            <b>{k}</b>
-            <small>{d}</small>
-          </span>
-        </li>
+    <svg viewBox="0 0 34 17" aria-hidden>
+      <path fill="#FF3008" d="M2 12.5V9.8c0-.9.6-1.6 1.4-1.8L8.6 7l3.6-3.6c.6-.6 1.3-.9 2.1-.9h7.3c.9 0 1.7.4 2.2 1.1L26.8 7l3.4.7c1.5.3 2.6 1.6 2.6 3.1v1.7c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1z" />
+      <path fill="#d7e6ff" d="M12.9 4.4h4.3V7h-6.9zM18.7 4.4h2.9c.4 0 .7.2.9.4L24.6 7h-5.9z" />
+      <path fill="#ffd60a" d="M31.3 9.2h1.3v1.4h-1.3z" />
+      {[9, 25].map((x) => (
+        <g key={x} className="dsp-wheel">
+          <circle cx={x} cy="13.6" r="2.9" fill="#121214" />
+          <circle cx={x} cy="13.6" r="1.3" fill="#c8c8cc" />
+          <path d={`M${x} 12.3v2.6M${x - 1.3} 13.6h2.6`} stroke="#121214" strokeWidth=".7" />
+        </g>
       ))}
-    </ol>
+    </svg>
+  );
+}
+
+function Disputes() {
+  const reduce = useReducedMotion();
+  const at = useTicker(8, 750, false);
+  const arrived = reduce || at >= 2;
+  const flagged = at >= 3;
+  const from = reduce ? "100%" : "0%";
+  return (
+    <div className="dsp">
+      <div className="dsp-order">
+        <div className="dsp-h">
+          <AppLogo app="DoorDash" />
+          <span className="dsp-who">
+            <b>Order #5512</b>
+            <small>Corner Burger · Store 103</small>
+          </span>
+          <span className={cx("dsp-status", arrived && "is-done")}>{arrived ? "Delivered 12:31" : "Dasher on the way"}</span>
+        </div>
+        <div className="dsp-road">
+          <span className="dsp-pin is-on">
+            <svg viewBox="0 0 24 24">
+              <path d={SHOP} />
+            </svg>
+          </span>
+          <span className="dsp-track">
+            <motion.i className="dsp-trail" initial={{ width: from }} animate={{ width: "100%" }} transition={{ duration: DRIVE, ease: "easeInOut" }} />
+            <motion.span className={cx("dsp-car", !arrived && "is-moving")} initial={{ left: from }} animate={{ left: "100%" }} transition={{ duration: DRIVE, ease: "easeInOut" }}>
+              <Car />
+            </motion.span>
+          </span>
+          <span className={cx("dsp-pin", arrived && "is-on")}>
+            <svg viewBox="0 0 24 24">
+              <path d={HOME} />
+            </svg>
+          </span>
+        </div>
+        <ul className="dsp-items">
+          {ORDER.map((o) => (
+            <li key={o.n} className={cx(o.miss && flagged && "is-miss")}>
+              <span className="dsp-q">1×</span>
+              <span className="dsp-n">{o.n}</span>
+              <AnimatePresence>
+                {o.miss && flagged && (
+                  <Pop k="m" className="ps-chip is-bad">
+                    Customer says missing
+                  </Pop>
+                )}
+              </AnimatePresence>
+              <span className="dsp-p num">{o.p}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <ol className="dsp-steps" style={{ "--p": Math.max(0, Math.min(1, (at - 3) / 3)) } as React.CSSProperties}>
+        {D_STEPS.map((s, i) => (
+          <li key={s.k} className={cx(at >= 3 + i && "is-on", s.tone && `is-${s.tone}`)}>
+            <i>{at >= 3 + i ? (s.tone === "bad" ? "!" : "✓") : ""}</i>
+            <b>{s.k}</b>
+            <small>{s.v}</small>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 
@@ -190,69 +264,162 @@ function Reputation() {
 }
 
 /* ---------- AI marketing ---------- */
-const CAMPAIGNS = [
-  { t: "Free delivery", where: "Store 101 · DoorDash", r: 5.2, l: "Raise budget", tone: "ok" },
-  { t: "20% off first order", where: "Store 103 · Uber Eats", r: 1.1, l: "Pause", tone: "warn" },
-  { t: "Sponsored listing", where: "Store 104 · Grubhub", r: 3.4, l: "Keep running", tone: "label" },
-] as const;
-const R_MAX = 6;
-function Marketing() {
-  const at = useTicker(CAMPAIGNS.length + 5, 650, false);
+const CAMPAIGNS: Array<{ app: AppName; t: string; where: string; r: number; pts: number[]; l: string; tone: "ok" | "warn" | "label"; b0: number; b1: number }> = [
+  { app: "DoorDash", t: "Free delivery", where: "Store 101", r: 5.2, pts: [3, 4, 4, 5, 5, 7, 8], l: "Raise budget", tone: "ok", b0: 200, b1: 340 },
+  { app: "Uber Eats", t: "20% off first order", where: "Store 103", r: 1.1, pts: [4, 4, 3, 3, 3, 2, 2], l: "Pause", tone: "warn", b0: 200, b1: 0 },
+  { app: "Grubhub", t: "Sponsored listing", where: "Store 104", r: 3.4, pts: [2, 3, 3, 4, 4, 4, 5], l: "Keep running", tone: "label", b0: 200, b1: 260 },
+];
+const BUDGET = 600;
+
+function Spark({ pts, on, tone }: { pts: number[]; on: boolean; tone: string }) {
+  const d = pts.map((p, i) => `${i ? "L" : "M"}${(i / (pts.length - 1)) * 58 + 1} ${19 - (p / 8) * 17}`).join(" ");
   return (
-    <ul className="ps-mkt">
-      {CAMPAIGNS.map((c, i) => (
-        <motion.li key={c.t} className={`is-${c.tone}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: at >= i ? 1 : 0, y: at >= i ? 0 : 8 }} transition={{ duration: 0.4, ease }}>
-          <span className="ps-mkt-t">
-            <b>{c.t}</b>
-            <small>{c.where}</small>
-          </span>
-          <span className="ps-mkt-c">
-            <AnimatePresence mode="wait">
-              {at >= 5 + i ? (
-                <Pop k="l" className={`ps-chip is-${c.tone}`}>
-                  {c.l}
-                </Pop>
-              ) : (
-                at >= 4 && (
-                  <motion.span key="s" className="ps-scan" exit={{ opacity: 0 }}>
-                    Analyzing…
-                  </motion.span>
-                )
-              )}
-            </AnimatePresence>
-          </span>
-          <span className="ps-mkt-b">
-            <span className="ps-mkt-track">
-              <motion.i initial={{ width: "0%" }} animate={{ width: at >= 3 ? `${(c.r / R_MAX) * 100}%` : "0%" }} transition={{ duration: 0.9, ease }} />
-            </span>
-            <small className="num">{at >= 3 ? `$${c.r.toFixed(2)} in sales per $1` : " "}</small>
-          </span>
-        </motion.li>
-      ))}
-    </ul>
+    <svg className={`mk-spark is-${tone}`} viewBox="0 0 60 20" aria-hidden>
+      <motion.path d={d} initial={{ pathLength: 0 }} animate={{ pathLength: on ? 1 : 0 }} transition={{ duration: 0.9, ease }} />
+    </svg>
   );
 }
 
-/* ---------- Onboarding agent ---------- */
-const O_STEPS = ["Operator signed up", "Delivery app accounts connected", "Stores matched across apps", "Locations grouped by franchise", "First report scheduled"];
-function Onboard() {
-  const at = useTicker(O_STEPS.length + 1, 900, false);
+function Marketing() {
+  const at = useTicker(9, 600, false);
+  const moved = at >= 7;
   return (
-    <div className="ps-onb">
-      <div className="ps-agent">
-        <span className="ps-agent-av" aria-hidden>
-          <motion.i animate={{ scale: [1, 1.25, 1] }} transition={{ duration: 1.6, repeat: Infinity }} />
-        </span>
-        <p>{at > O_STEPS.length - 1 ? "You’re set up. Your first report is on the way." : "Let’s get your stores into PrepProof."}</p>
-      </div>
-      <ul className="ps-check">
-        {O_STEPS.map((s, i) => (
-          <li key={s} className={cx(i < at && "is-done", i === at && "is-on")}>
-            <span className="ps-tick">{i < at ? "✓" : ""}</span>
-            {s}
-          </li>
+    <div className="mk">
+      <ul className="mk-list">
+        {CAMPAIGNS.map((c, i) => (
+          <motion.li key={c.t} className={`is-${c.tone}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: at >= i ? 1 : 0, y: at >= i ? 0 : 8 }} transition={{ duration: 0.4, ease }}>
+            <AppLogo app={c.app} />
+            <span className="mk-body">
+              <span className="mk-r1">
+                <b>{c.t}</b>
+                <AnimatePresence mode="wait">
+                  {at >= 4 + i ? (
+                    <Pop k="l" className={`ps-chip is-${c.tone}`}>
+                      {c.l}
+                    </Pop>
+                  ) : (
+                    at >= 3 && (
+                      <motion.span key="s" className="ps-scan" exit={{ opacity: 0 }}>
+                        Analyzing…
+                      </motion.span>
+                    )
+                  )}
+                </AnimatePresence>
+              </span>
+              <span className="mk-r2">
+                <small>
+                  {c.where} · {c.app}
+                </small>
+                <Spark pts={c.pts} on={at >= 3} tone={c.tone} />
+                <span className="mk-ret num">{at >= 3 ? `$${c.r.toFixed(2)} per $1` : " "}</span>
+              </span>
+            </span>
+          </motion.li>
         ))}
       </ul>
+      <div className="mk-budget">
+        <div className="mk-bh">
+          <span>Weekly ad budget · ${BUDGET}</span>
+          <AnimatePresence>
+            {moved && (
+              <Pop k="mv" className="ps-chip is-ok">
+                $200 moved off the paused offer
+              </Pop>
+            )}
+          </AnimatePresence>
+        </div>
+        <div className="mk-bar">
+          {CAMPAIGNS.map((c) => {
+            const b = moved ? c.b1 : c.b0;
+            return (
+              <motion.span key={c.t} className={`mk-seg is-${c.tone}`} initial={false} animate={{ width: `${(b / BUDGET) * 100}%` }} transition={{ duration: 0.9, ease }}>
+                <span className="mk-seg-in">
+                  <AppLogo app={c.app} />
+                  <em className="num">${b}</em>
+                </span>
+              </motion.span>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- Onboarding agent (internal) ---------- */
+function Onboard() {
+  const at = useTicker(8, 800, false);
+  const done = at >= 6;
+  const step = (i: number) => cx("ob-step", at === i && "is-on", at > i && "is-done");
+  return (
+    <div className="ob">
+      <div className="ob-sheet">
+        <div className="ob-sh">
+          <span className="ob-sico" aria-hidden />
+          <b>Client onboarding</b>
+          <small>Sheet</small>
+        </div>
+        <div className="ob-grid">
+          <span className="ob-th">Client</span>
+          <span className="ob-th">Note</span>
+          <span className="ob-th">Status</span>
+          <span>Corner Burger</span>
+          <span className="ob-note">“please add store 7781 for DoorDash and Uber Eats”</span>
+          <span className={cx("ob-state", done && "is-done")}>{done ? "✓ Done" : at >= 1 ? "Working" : "Pending"}</span>
+        </div>
+      </div>
+      <ol className="ob-steps">
+        <li className={step(1)}>
+          <i />
+          <span>Reads the note</span>
+          {at >= 1 && (
+            <Pop k="a" className="ps-chip is-label">
+              Add store 7781 · 2 apps
+            </Pop>
+          )}
+        </li>
+        <li className={step(2)}>
+          <i />
+          <span>Checks what already exists</span>
+          {at >= 2 && (
+            <Pop k="b" className="ob-apps">
+              <span>
+                <AppLogo app="DoorDash" /> on file
+              </span>
+              <span className="is-miss">
+                <AppLogo app="Uber Eats" /> missing
+              </span>
+            </Pop>
+          )}
+        </li>
+        <li className={step(3)}>
+          <i />
+          <span>Skips the duplicate, checks Uber Eats</span>
+          {at >= 3 && (
+            <Pop k="c" className="ps-chip is-ok">
+              Live on Uber Eats
+            </Pop>
+          )}
+        </li>
+        <li className={step(4)}>
+          <i />
+          <span>Pauses for the 2FA code</span>
+          {at >= 4 && (
+            <Pop k="d" className={cx("ps-chip", at >= 5 ? "is-ok" : "is-warn")}>
+              {at >= 5 ? "Ops entered it" : "Waiting on ops"}
+            </Pop>
+          )}
+        </li>
+        <li className={step(5)}>
+          <i />
+          <span>Maps the store and marks the row</span>
+          {at >= 6 && (
+            <Pop k="e" className="ps-chip is-ok">
+              Verified
+            </Pop>
+          )}
+        </li>
+      </ol>
     </div>
   );
 }
@@ -295,46 +462,76 @@ function Ingest() {
 }
 
 /* ---------- AI in operations ---------- */
-const AI_ITEMS = [
-  { t: "Missing fries · order 5512", l: "Dispute", tone: "ok" },
-  { t: "Store 103 paused on Uber Eats", l: "Store monitoring", tone: "ok" },
-  { t: "Deposit lower than report", l: "Reconciliation", tone: "ok" },
-  { t: "Refund spike at Store 211", l: "Anomaly", tone: "warn" },
+const REFUNDS = [3, 4, 3, 5, 4, 3, 4, 5, 4, 3, 4, 4, 4, 12];
+const EVENTS: Array<{ app: AppName; t: string; l: string }> = [
+  { app: "DoorDash", t: "“Missing fries” on order 5512", l: "Dispute" },
+  { app: "Uber Eats", t: "Store 103 stopped taking orders", l: "Store monitoring" },
+  { app: "Grubhub", t: "Payout $168 below the report", l: "Reconciliation" },
 ];
 function AiOps() {
-  const at = useTicker(AI_ITEMS.length * 2 + 1, 650, false);
+  const at = useTicker(9, 600, false);
+  const spike = at >= 7;
   return (
-    <ul className="ps-ai">
-      {AI_ITEMS.map((it, i) => (
-        <motion.li key={it.t} initial={{ opacity: 0, x: -10 }} animate={{ opacity: at >= i * 2 ? 1 : 0, x: at >= i * 2 ? 0 : -10 }} transition={{ duration: 0.35, ease }}>
-          <span>{it.t}</span>
+    <div className="ao">
+      <div className={cx("ao-chart", spike && "is-alert")}>
+        <div className="ao-ch">
+          <span>
+            <b>Refunds</b> · Store 211 · last 14 days
+          </span>
           <AnimatePresence>
-            {at >= i * 2 + 1 ? (
-              <Pop k="l" className={cx("ps-chip", it.tone === "warn" ? "is-warn" : "is-label")}>
-                {it.l}
+            {spike && (
+              <Pop k="x" className="ps-chip is-bad">
+                Anomaly · 3× usual
               </Pop>
-            ) : (
-              at >= i * 2 && (
-                <motion.span key="s" className="ps-scan" exit={{ opacity: 0 }}>
-                  Classifying…
-                </motion.span>
-              )
             )}
           </AnimatePresence>
-        </motion.li>
-      ))}
-    </ul>
+        </div>
+        <div className="ao-bars">
+          <span className="ao-norm" />
+          {REFUNDS.map((v, i) => (
+            <motion.i
+              key={i}
+              className={cx(i === REFUNDS.length - 1 && spike && "is-spike")}
+              initial={{ height: "0%" }}
+              animate={{ height: `${(v / 12) * 100}%` }}
+              transition={{ duration: 0.5, ease, delay: i * 0.03 }}
+            />
+          ))}
+        </div>
+      </div>
+      <ul className="ao-feed">
+        {EVENTS.map((e, i) => (
+          <motion.li key={e.t} initial={{ opacity: 0, x: -10 }} animate={{ opacity: at >= 1 + i * 2 ? 1 : 0, x: at >= 1 + i * 2 ? 0 : -10 }} transition={{ duration: 0.35, ease }}>
+            <AppLogo app={e.app} />
+            <span className="ao-t">{e.t}</span>
+            <AnimatePresence mode="wait">
+              {at >= 2 + i * 2 ? (
+                <Pop k="l" className="ps-chip is-label">
+                  → {e.l}
+                </Pop>
+              ) : (
+                at >= 1 + i * 2 && (
+                  <motion.span key="s" className="ps-scan" exit={{ opacity: 0 }}>
+                    Classifying…
+                  </motion.span>
+                )
+              )}
+            </AnimatePresence>
+          </motion.li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
 const PRODUCTS: Array<{ id: string; tab: string; title: string; text: string; View: () => ReactNode }> = [
-  { id: "disputes", tab: "Disputes", title: "Automated dispute recovery", text: "Finds disputed charges, assembles the evidence, files the dispute, and reports what came back.", View: Disputes },
+  { id: "disputes", tab: "Disputes", title: "Automated dispute recovery", text: "When a delivery app charges a restaurant for a missing item, PrepProof gathers the evidence, files the dispute and gets the money back.", View: Disputes },
   { id: "monitor", tab: "Store monitoring", title: "Always-On store monitoring", text: "Watches client storefronts across delivery apps and helps keep restaurants taking orders.", View: Monitor },
   { id: "recon", tab: "Reconciliation", title: "Accounting reconciliation", text: "Puts delivery-app reports and deposits side by side, across every location.", View: Recon },
   { id: "wait", tab: "Wait & cancels", title: "Wait-time and cancellation recovery", text: "Recovers revenue from avoidable driver waits and cancelled orders.", View: Wait },
   { id: "rep", tab: "Reputation", title: "Reputation management", text: "Keeps track of reviews across locations and surfaces the ones that need attention.", View: Reputation },
   { id: "mkt", tab: "AI marketing", title: "AI marketing", text: "Uses AI to optimize restaurants’ marketing campaigns, so the budget goes to the offers that actually bring in orders.", View: Marketing },
-  { id: "onboard", tab: "Onboarding agent", title: "Onboarding agent", text: "Walks new operators through setup and brings their stores into PrepProof.", View: Onboard },
+  { id: "onboard", tab: "Onboarding agent", title: "Onboarding agent", text: "An internal agent that does the onboarding legwork, so neither the client nor the PrepProof team has to.", View: Onboard },
   { id: "ingest", tab: "Ingestion", title: "Marketplace ingestion", text: "Connects the delivery apps, with browser sessions, transaction processing, and multi-org accounts for franchise groups.", View: Ingest },
   { id: "ai", tab: "AI ops", title: "AI in operations", text: "Classification, anomaly detection, and decision support across the workflow.", View: AiOps },
 ];
