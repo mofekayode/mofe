@@ -29,12 +29,12 @@ const experience = [
     org: "Google",
     role: "Software Engineer, Support Platform",
     when: "Jun 2022 to Sep 2023",
-    about: "Search, analytics, accessibility and backend work across Google Help.",
+    about: "Search, AI, analytics, accessibility and backend work across Google Help.",
     points: [
       "Built and improved Google Help and Support Search; started video-based Help and brought instructional videos into search.",
       "Lead accessibility reviewer for Help and Support work; co-developed the Help feedback mechanism and worked on analytics integration.",
       "Contributed to the relational-database migration, a backend migration from C++ to Java, and backend scaling behind Google Support.",
-      "Built an AI help chatbot as a 20% project and mentored junior engineers.",
+      "Worked on an early Gemini integration for Help resources; built an AI help chatbot as a 20% project and mentored junior engineers.",
     ],
   },
   {

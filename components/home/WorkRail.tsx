@@ -29,6 +29,7 @@ const ICON = {
   doc: "M6 3h9l3 3v15H6zM9 10h6M9 14h6M9 18h4",
   code: "M8 7l-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16",
   pulse: "M3 12h4l3-7 4 14 3-7h4",
+  spark: "M12 3.5c.7 4.6 3.9 7.8 8.5 8.5-4.6.7-7.8 3.9-8.5 8.5-.7-4.6-3.9-7.8-8.5-8.5 4.6-.7 7.8-3.9 8.5-8.5z",
 };
 
 type Item = {
@@ -90,6 +91,13 @@ const ITEMS: Item[] = [
     icon: "pulse",
     title: "Analytics integration",
     text: "Integrated analytics into Help products to measure how people find and use support content.",
+  },
+  {
+    co: "google",
+    org: "Google",
+    icon: "spark",
+    title: "Early Gemini integration",
+    text: "Worked on an early Gemini integration for Google Help resources.",
   },
   {
     co: "google",

@@ -1254,6 +1254,19 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 .ps-ai li { display: flex; align-items: center; justify-content: space-between; gap: .8em; padding: .65em .9em; border-radius: .8em; font-size: .88em; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .ps-scan { font-size: .82em; color: var(--text-3); animation: ps-blink 1s infinite; }
 
+.ps-mkt { list-style: none; margin: 0; padding: 0; display: grid; gap: .55em; }
+.ps-mkt li { --c: var(--viz-blue); display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "t c" "b b"; align-items: center; gap: .55em .8em; padding: .7em .9em; border-radius: .8em; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
+.ps-mkt li.is-ok { --c: var(--viz-green); }
+.ps-mkt li.is-warn { --c: var(--warn); }
+.ps-mkt-t { grid-area: t; min-width: 0; }
+.ps-mkt-t b { display: block; font-size: .9em; font-weight: 600; }
+.ps-mkt-t small { display: block; margin-top: .1em; font-size: .78em; color: var(--text-3); }
+.ps-mkt-c { grid-area: c; }
+.ps-mkt-b { grid-area: b; display: flex; align-items: center; gap: .7em; }
+.ps-mkt-track { position: relative; flex: 1; height: .45em; overflow: hidden; border-radius: 1em; background: var(--line); }
+.ps-mkt-track i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: color-mix(in srgb, var(--c) 75%, transparent); }
+.ps-mkt-b small { flex: none; min-width: 9.5em; font-size: .76em; color: var(--text-2); text-align: right; }
+
 @media (max-width: 640px) {
   .ps-body { grid-template-columns: 1fr; min-height: 0; }
   .ps-nav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); }

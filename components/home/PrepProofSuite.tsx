@@ -184,6 +184,50 @@ function Reputation() {
   );
 }
 
+/* ---------- AI marketing ---------- */
+const CAMPAIGNS = [
+  { t: "Free delivery", where: "Store 101 · DoorDash", r: 5.2, l: "Raise budget", tone: "ok" },
+  { t: "20% off first order", where: "Store 103 · Uber Eats", r: 1.1, l: "Pause", tone: "warn" },
+  { t: "Sponsored listing", where: "Store 104 · Grubhub", r: 3.4, l: "Keep running", tone: "label" },
+] as const;
+const R_MAX = 6;
+function Marketing() {
+  const at = useTicker(CAMPAIGNS.length + 5, 650, false);
+  return (
+    <ul className="ps-mkt">
+      {CAMPAIGNS.map((c, i) => (
+        <motion.li key={c.t} className={`is-${c.tone}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: at >= i ? 1 : 0, y: at >= i ? 0 : 8 }} transition={{ duration: 0.4, ease }}>
+          <span className="ps-mkt-t">
+            <b>{c.t}</b>
+            <small>{c.where}</small>
+          </span>
+          <span className="ps-mkt-c">
+            <AnimatePresence mode="wait">
+              {at >= 5 + i ? (
+                <Pop k="l" className={`ps-chip is-${c.tone}`}>
+                  {c.l}
+                </Pop>
+              ) : (
+                at >= 4 && (
+                  <motion.span key="s" className="ps-scan" exit={{ opacity: 0 }}>
+                    Analyzing…
+                  </motion.span>
+                )
+              )}
+            </AnimatePresence>
+          </span>
+          <span className="ps-mkt-b">
+            <span className="ps-mkt-track">
+              <motion.i initial={{ width: "0%" }} animate={{ width: at >= 3 ? `${(c.r / R_MAX) * 100}%` : "0%" }} transition={{ duration: 0.9, ease }} />
+            </span>
+            <small className="num">{at >= 3 ? `$${c.r.toFixed(2)} in sales per $1` : " "}</small>
+          </span>
+        </motion.li>
+      ))}
+    </ul>
+  );
+}
+
 /* ---------- Onboarding agent ---------- */
 const O_STEPS = ["Operator signed up", "Delivery app accounts connected", "Stores matched across apps", "Locations grouped by franchise", "First report scheduled"];
 function Onboard() {
@@ -281,6 +325,7 @@ const PRODUCTS: Array<{ id: string; tab: string; title: string; text: string; Vi
   { id: "recon", tab: "Reconciliation", title: "Accounting reconciliation", text: "Puts delivery-app reports and deposits side by side, across every location.", View: Recon },
   { id: "wait", tab: "Wait & cancels", title: "Wait-time and cancellation recovery", text: "Recovers revenue from avoidable driver waits and cancelled orders.", View: Wait },
   { id: "rep", tab: "Reputation", title: "Reputation management", text: "Keeps track of reviews across locations and surfaces the ones that need attention.", View: Reputation },
+  { id: "mkt", tab: "AI marketing", title: "AI marketing", text: "Uses AI to optimize restaurants’ marketing campaigns, so the budget goes to the offers that actually bring in orders.", View: Marketing },
   { id: "onboard", tab: "Onboarding agent", title: "Onboarding agent", text: "Walks new operators through setup and brings their stores into PrepProof.", View: Onboard },
   { id: "ingest", tab: "Ingestion", title: "Marketplace ingestion", text: "Connects the delivery apps, with browser sessions, transaction processing, and multi-org accounts for franchise groups.", View: Ingest },
   { id: "ai", tab: "AI ops", title: "AI in operations", text: "Classification, anomaly detection, and decision support across the workflow.", View: AiOps },
