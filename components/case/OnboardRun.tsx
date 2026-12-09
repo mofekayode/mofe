@@ -29,8 +29,7 @@ const STEPS: Step[] = [
     title: "Read the row",
     owner: "Supervisor",
     does: "Reads the whole sheet and keeps the rows still pending. It remembers each row by what it says, not where it sits, because people keep editing and re-sorting the sheet while it works.",
-    until: "The row’s content and the sheet’s version are recorded.",
-    later: "Today I start each run. Next, a supervisor picks up every pending row on a schedule.",
+    until: "The row is recorded by its content.",
     screen: (
       <div className="obr-sheet">
         <div className="obr-sheet-h">
@@ -45,7 +44,7 @@ const STEPS: Step[] = [
           <span>4127</span>
           <span className="obr-pend">Pending</span>
         </div>
-        <p className="obr-cap">Saved: row content 9f3c… · sheet version 1182</p>
+        <p className="obr-cap">Matched by content, not by row number</p>
       </div>
     ),
   },
@@ -134,9 +133,8 @@ const STEPS: Step[] = [
     key: "handoff",
     title: "Hand the login to a person",
     owner: "Credentials agent, then you",
-    does: "The code goes to a phone, so no agent can finish this login. It opens a browser window and holds it, saves the run and tells the team. Had the code gone to an inbox the system is connected to, it would have finished alone: one measured refresh took 46 seconds with no human steps.",
-    until: "A person enters the code and resumes. If nobody does within 30 minutes, it asks again.",
-    later: "Today the run waits in a live session. Next, a saved checkpoint lets the wait survive a restart or a redeploy.",
+    does: "The code goes to a phone, so no agent can finish this login. It decides that from the login’s email domain, opens a browser window, holds it and asks a person for the code. Had the code gone to an inbox the system is connected to, it would have finished alone: one measured refresh took 46 seconds with no human steps.",
+    until: "A person enters the code in the held window.",
     screen: (
       <div className="obr-wait">
         <div className="obr-notif">
@@ -146,9 +144,9 @@ const STEPS: Step[] = [
         <div className="obr-states">
           <span className="is-done">Running</span>
           <span aria-hidden>→</span>
-          <span className="is-on">Paused, saved</span>
+          <span className="is-on">Waiting on a person</span>
           <span aria-hidden>→</span>
-          <span>Reminder at 30:00</span>
+          <span>Resumes in the same window</span>
         </div>
       </div>
     ),
@@ -172,9 +170,8 @@ const STEPS: Step[] = [
     key: "map",
     title: "Map the store, queue its reports",
     owner: "Add-stores agent",
-    does: "Adds one Uber Eats mapping to the existing location and turns Uber Eats on for it, in one database transaction that also queues the five Uber Eats reports. It only queues them; the existing scraper picks them up on its own. The write is refused if the location changed since the agent read it.",
-    until: "The transaction commits.",
-    later: "Today I approve this write before it runs. Next, the queued work goes through an outbox, so a crash can’t leave it half done.",
+    does: "Adds one Uber Eats mapping to the existing location and turns Uber Eats on for it in one database transaction, then queues the five Uber Eats reports. It only queues them; the existing scraper picks them up on its own. A person approves the write before it runs.",
+    until: "The transaction commits and all five reports are queued.",
     screen: (
       <div className="obr-txn">
         <p className="obr-cap">One transaction</p>
@@ -183,9 +180,9 @@ const STEPS: Step[] = [
             <AppLogo app="Uber Eats" /> Mapping added to location 4127
           </li>
           <li>Uber Eats turned on for this location</li>
-          <li>5 Uber Eats reports queued</li>
         </ul>
-        <p className="obr-commit">Committed together</p>
+        <p className="obr-commit">Approved and committed</p>
+        <p className="obr-cap">Then: 5 Uber Eats reports queued for the scraper</p>
       </div>
     ),
   },
@@ -193,7 +190,7 @@ const STEPS: Step[] = [
     key: "verify",
     title: "Verify, then mark the row",
     owner: "Supervisor",
-    does: "Re-checks every write it claims to have made, then marks the row done, finding it by its content. If someone re-sorted the sheet meanwhile, it finds the row again first.",
+    does: "Re-checks every write it claims to have made, then marks the row done. It finds the row by its content, so a sheet someone re-sorted meanwhile can’t make it mark the wrong row.",
     until: "Every check passes. Otherwise the row goes to a review queue and the sheet is left alone.",
     screen: (
       <ul className="obr-checks">
@@ -207,7 +204,7 @@ const STEPS: Step[] = [
           <Ok /> 5 reports queued
         </li>
         <li>
-          <Ok /> Row unchanged since it was read
+          <Ok /> Row found by its content
         </li>
         <li className="obr-done">Row marked done</li>
       </ul>
@@ -295,7 +292,7 @@ export function OnboardRun() {
         </div>
       </div>
       <p className="demo-foot">
-        Today these agents run as Claude Code skills and a person approves every production write. Client name and store
+        These agents run as Claude Code skills, and a person approves every production write. Client name and store
         number are changed.
       </p>
     </div>

@@ -86,8 +86,8 @@ function Business() {
           <Disclosure title="Text version of this run">
             <ol className="transcript-list">
               <li>
-                <b>Read the row.</b> The supervisor reads the sheet and saves the row by its content: Corner Burger, “please
-                add store 4127 for DoorDash and Uber Eats”.
+                <b>Read the row.</b> The supervisor reads the sheet and records the row by its content: Corner Burger,
+                “please add store 4127 for DoorDash and Uber Eats”.
               </li>
               <li>
                 <b>Work out the note.</b> Intent: add stores. Store 4127. Apps: DoorDash and Uber Eats. Confidence 0.94, so
@@ -102,20 +102,20 @@ function Business() {
                 saved Uber Eats session fails: it has expired and the login code goes to a phone.
               </li>
               <li>
-                <b>Hand over the login.</b> The run holds a browser window, saves itself and notifies the team, with a
-                reminder after 30 minutes.
+                <b>Hand over the login.</b> The code goes to a phone, so the agent holds a browser window and asks a
+                person for the code.
               </li>
               <li>
-                <b>Resume.</b> After the code is entered, the run continues from step 6. The portal returns 14 stores,
-                including 4127.
+                <b>Resume.</b> After the code is entered, the run continues from step 6 without repeating anything. The
+                portal returns 14 stores, including 4127.
               </li>
               <li>
-                <b>Map and queue.</b> One transaction adds the mapping, turns Uber Eats on for the location and queues five
-                reports.
+                <b>Map and queue.</b> After approval, one transaction adds the mapping and turns Uber Eats on for the
+                location; then five reports are queued.
               </li>
               <li>
-                <b>Verify and mark.</b> Three mappings for one store on three apps, the session works, the reports are
-                queued and the row hasn’t changed. The row is marked done.
+                <b>Verify and mark.</b> Three mappings for one store on three apps, the session works and the reports are
+                queued. The row, found by its content, is marked done.
               </li>
             </ol>
           </Disclosure>
@@ -157,7 +157,7 @@ function Business() {
             ["Report requested", "The report’s folder appears in storage"],
             ["Password changed", "The vault reads the new password back"],
             ["Store mapped", "Mappings equal stores × apps"],
-            ["Row marked", "The sheet hasn’t changed since it was read; if it has, the row is found again by its content"],
+            ["Row marked", "The row is found by its content, not its position, so a re-sorted sheet can’t cause a wrong mark"],
           ]}
         />
         <p>
@@ -187,8 +187,8 @@ function Business() {
       <Block kicker="Whose day gets better" title="People review the hard rows and skip the routine ones.">
         <ul className="plain-list">
           <li>
-            <b>The founder, me.</b> I stop hand-driving twenty skills a sweep. I review a queue of genuinely unclear rows
-            and a list of caught leaks, and approve the writes that matter.
+            <b>The founder, me.</b> I review what each agent proposes and approve the writes, instead of doing every
+            lookup and cross-check by hand. Unclear rows come to me as a question, not a guess.
           </li>
           <li>
             <b>The operations team.</b> The sheet they keep becomes the interface. They stop re-explaining scope, and the
@@ -206,29 +206,6 @@ function Business() {
         </p>
       </Block>
 
-      <Block alt kicker="Built and proposed" title="What runs today, and what comes next.">
-        <p>
-          <StatusLabel kind="production" />
-        </p>
-        <p>
-          The eight agents above, as Claude Code skills, onboarding paying clients every week. A person approves every
-          production write. Every leak on this page is one these skills catch, or one they were written after.
-        </p>
-        <p>
-          <StatusLabel kind="proposed" />
-        </p>
-        <p>
-          A supervisor that works the whole sheet on its own; saved checkpoints so a paused run survives a restart; an
-          outbox so writes across systems can’t half-apply; a rate limit shared with the scrapers; and the test set as a
-          gate before every merge.
-        </p>
-        <p>
-          <strong>
-            The first step isn’t the supervisor. It’s making the credentials agent fully durable while a person still
-            approves each write: it runs often, it already knows when to ask, and the worst case is one login.
-          </strong>
-        </p>
-      </Block>
     </>
   );
 }
@@ -239,8 +216,7 @@ function Technical() {
       <Wide
         kicker="Architecture"
         title="A supervisor routes. Workers act. The order lives in the graph."
-        lead="The autonomous version: a LangGraph supervisor with one worker per skill, people at the gates, and every step saved to Postgres."
-        labels={["proposed"]}
+        lead="Each skill is a worker with its own tools, and people sit at the gates. The graph below is how the workers fit together; running it unattended on a schedule, with every step checkpointed in Postgres, is the next stage."
       >
         <Code label="Supervisor graph">{`schedule or manual start
         │
@@ -346,8 +322,7 @@ mark row ── only if the sheet version still matches; else re-find by content
         alt
         kicker="Crash safety"
         title="Kill it mid-onboard. It resumes without redoing anything."
-        lead="Every node writes a checkpoint, and every write is idempotent, so re-entering a half-run node is safe."
-        labels={["proposed"]}
+        lead="Every write is idempotent today, so re-running a row is safe. For the unattended version, every node also writes a checkpoint, so a crash or a redeploy loses nothing."
       >
         <Code label="A new-client onboard, killed at the worst moment">{`t0  resolve client              ✓ checkpoint
 t1  duplicate check             ✓ checkpoint
@@ -410,15 +385,15 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
           lifecycle state, and when the store exists it returns that location, so the caller adds a mapping instead of a
           location. Row 2 of the test set below replays the exact case on every change.
         </p>
-        <Disclosure title="Debugging a misrouted row">
+        <Disclosure title="How I’d debug a misrouted row">
           <ol className="transcript-list">
             <li>
-              <b>Open the trace.</b> Every run is one LangSmith trace: the supervisor at the root, one span per row, one per
-              worker. Find the row by its content hash.
+              <b>Open the trace.</b> Suppose a sweep stopped work on a store it should have added. Every run is one
+              trace: the supervisor at the root, one span per row, one per worker. Find the row by its content hash.
             </li>
             <li>
-              <b>Read the classifier span.</b> It returned offboard, per store, DoorDash, confidence 0.71. The note said
-              “please pause adding store 6271, add 6272”, and “pause” pulled it toward offboarding.
+              <b>Read the classifier span.</b> Say it returned offboard, per store, DoorDash, confidence 0.71, for the note
+              “please pause adding store 6271, add 6272”: “pause” pulled it toward offboarding.
             </li>
             <li>
               <b>Check the gate.</b> 0.71 cleared the threshold, but the scope contradicted itself. The test set had no
@@ -457,7 +432,8 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
         />
         <p className="wide-note">
           Metrics: routing accuracy, refusal recall (rows 5, 6, 10), entity resolution (2, 8, 9), gate correctness, and
-          zero new writes on replay (11). Routing and replay are proposed CI gates against a Supabase branch. The honest
+          zero new writes on replay (11). Routing and replay become CI gates against a Supabase branch before any worker
+          runs unattended. The honest
           caveat: the set is retrospective, so review-by-default covers what it doesn’t.
         </p>
       </Wide>
@@ -560,11 +536,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           meta={meta}
           title="Client onboarding agents"
           lead="Onboarding at PrepProof runs off a shared spreadsheet with a free-text note column. Agents read the note, check what already exists, work the delivery-app portals in a real browser and hand the login to a person when a code goes to their phone. Then they resume where they stopped and check every write."
-          labels={["production", "measured-prod", "proposed"]}
+          labels={["production", "measured-prod"]}
           facts={[
             ["Runs today", "Eight agents as Claude Code skills; a person approves every production write"],
             ["Measured", "A credential refresh in 46 seconds with no human steps"],
-            ["Proposed", "An autonomous supervisor with saved checkpoints, an outbox and a test gate in CI"],
+            ["Catches", "Six kinds of revenue leak, checked on every row"],
             ["Runs on", "Supabase Postgres, S3, 1Password, Chrome for Testing, the DoorDash, Uber Eats and Grubhub merchant portals, Google Sheets"],
           ]}
         />
