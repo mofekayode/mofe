@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 const experience = [
   {
     org: "PrepProof",
-    role: "Co-founder & CTO",
+    role: "Co-founder & CTO, now on contract",
     when: "May 2023 to now",
     about: "Revenue recovery, reconciliation and uptime software for restaurant operators on DoorDash, Uber Eats, Grubhub and SkipTheDishes.",
     points: [
@@ -182,8 +182,9 @@ export default function Resume() {
               acquisitions.
             </p>
             <p>
-              I’m available for independent projects with agencies, fractional CTOs, and product teams: integrations,
-              browser and workflow automation, and AI applications.
+              Since the acquisition I work with PrepProof on contract, so I take on independent projects alongside it:
+              agencies, fractional CTOs, and product teams, on integrations, browser and workflow automation, and AI
+              applications.
             </p>
           </div>
         </Reveal>
