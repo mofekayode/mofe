@@ -165,7 +165,7 @@ export function Hero() {
         </h1>
 
         <p className="lead hero-lead" data-hero style={{ "--i": 2 } as React.CSSProperties}>
-          Previously at Google and Zeta. Now I automate the work teams still do by hand: integrations, browser automation, and AI.
+          Previously at Google. Now I automate the work teams still do by hand: integrations, browser automation, and AI.
         </p>
 
         <div className="hero-cta" data-hero style={{ "--i": 3 } as React.CSSProperties}>
