@@ -1,11 +1,10 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { cases, invite, site, type CaseMeta } from "@/lib/site";
+import { cases, invite, type CaseMeta } from "@/lib/site";
 import { Reveal } from "@/components/motion/Reveal";
-import { Magnetic } from "@/components/motion/Magnetic";
-import { CopyEmail } from "@/components/site/CopyEmail";
-import { ArrowRight, MailIcon } from "@/components/site/Icons";
+import { ArrowRight } from "@/components/site/Icons";
 import { StatusLabel, type LabelKind } from "./StatusLabel";
+import { WorkflowForm } from "./WorkflowForm";
 
 const v = (o: Record<string, string | number>) => o as React.CSSProperties;
 
@@ -215,15 +214,7 @@ export function Invite({ subject }: { subject: string }) {
         <p className="eyebrow">Work with me</p>
         <h2 className="display-2">{q}?</h2>
         <p className="lead">{rest.join("? ")}</p>
-        <div className="contact-actions">
-          <Magnetic>
-            <a className="btn btn--lg" href={`mailto:${site.email}?subject=${encodeURIComponent(subject)}`}>
-              <MailIcon />
-              Send me the workflow
-            </a>
-          </Magnetic>
-        </div>
-        <CopyEmail />
+        <WorkflowForm subject={subject} />
       </Reveal>
     </section>
   );
