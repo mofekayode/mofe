@@ -288,26 +288,28 @@ const PRODUCTS: Array<{ id: string; tab: string; title: string; text: string; Vi
 
 export function PrepProofSuite() {
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { amount: 0.45 });
-  const reduce = useReducedMotion();
+  const inView = useInView(ref, { amount: 0.3 });
   const [at, setAt] = useState(0);
-  const [held, setHeld] = useState(false);
-  const auto = inView && !held && !reduce;
+  const [hover, setHover] = useState(false);
+  const [picked, setPicked] = useState(0);
+  const auto = inView && !hover;
 
+  // Loops through every product. Hovering pauses it; a click holds the chosen tab a little longer.
   useEffect(() => {
     if (!auto) return;
-    const t = window.setTimeout(() => setAt((a) => (a + 1) % PRODUCTS.length), DWELL);
+    const t = window.setTimeout(() => setAt((a) => (a + 1) % PRODUCTS.length), picked ? DWELL * 2 : DWELL);
     return () => window.clearTimeout(t);
-  }, [auto, at]);
+  }, [auto, at, picked]);
 
   const pick = (i: number) => {
-    setHeld(true);
+    setPicked((n) => n + 1);
     setAt(i);
   };
+  const dwell = picked ? DWELL * 2 : DWELL;
   const p = PRODUCTS[at];
 
   return (
-    <div ref={ref} className="glass-panel ps">
+    <div ref={ref} className="glass-panel ps" onPointerEnter={(e) => e.pointerType === "mouse" && setHover(true)} onPointerLeave={() => setHover(false)}>
       <div className="mock-bar">
         <i />
         <i />
@@ -339,7 +341,7 @@ export function PrepProofSuite() {
             >
               {i === at && <motion.span layoutId="ps-pill" className="ps-pill" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
               <span className="ps-tab-l">{x.tab}</span>
-              {i === at && auto && <span key={`p${at}`} className="ps-prog" style={{ animationDuration: `${DWELL}ms` }} />}
+              {i === at && auto && <span key={`p${at}-${picked}`} className="ps-prog" style={{ animationDuration: `${dwell}ms` }} />}
             </button>
           ))}
         </div>

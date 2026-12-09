@@ -15,7 +15,6 @@ import { CopyEmail } from "@/components/site/CopyEmail";
 import { LinkedInIcon, MailIcon } from "@/components/site/Icons";
 import { site } from "@/lib/site";
 
-const v = (o: Record<string, string | number>) => o as React.CSSProperties;
 
 const takeOn = [
   {
@@ -95,8 +94,8 @@ export default function Home() {
               </article>
             </Reveal>
 
-            <Reveal className="bento-item span-7">
-              <article className="card card--stack">
+            <Reveal className="bento-item span-12">
+              <article className="card card--feature card--lead is-rev">
                 <div className="card-copy">
                   <p className="eyebrow">Google · Software Engineer, Support Platform</p>
                   <h3 className="card-title">Help you can watch.</h3>
@@ -108,67 +107,6 @@ export default function Home() {
                 <div className="card-visual">
                   <span className="visual-tag">Illustrative</span>
                   <HelpVideo />
-                </div>
-              </article>
-            </Reveal>
-
-            <Reveal className="bento-item span-5" delay={1}>
-              <article className="card card--stack">
-                <div className="card-copy">
-                  <p className="eyebrow">Zeta · Frontend Lead</p>
-                  <h3 className="card-title">Money, together.</h3>
-                  <p className="card-text">
-                    Led mobile A/B tests associated with a 30% lift in account funding and revenue for a fintech app built
-                    for couples.
-                  </p>
-                </div>
-                <div className="card-visual">
-                  <span className="visual-tag">Illustrative</span>
-                  <div className="mock mock-rings">
-                    <div className="rings-wrap">
-                      <svg className="rings" viewBox="0 0 160 160" aria-hidden>
-                        {[70, 52, 34].map((r) => (
-                          <circle key={`bg${r}`} className="ring-bg" cx="80" cy="80" r={r} />
-                        ))}
-                        {[
-                          [70, 22, "var(--viz-blue)"],
-                          [52, 38, "var(--viz-green)"],
-                          [34, 12, "var(--viz-pink)"],
-                        ].map(([r, off, c], i) => (
-                          <circle
-                            key={`r${r}`}
-                            className="ring"
-                            cx="80"
-                            cy="80"
-                            r={r}
-                            pathLength={100}
-                            stroke="currentColor"
-                            style={v({ "--off": off, "--i": i, color: c })}
-                          />
-                        ))}
-                      </svg>
-                      <div className="rings-center">
-                        <div className="duo" aria-hidden>
-                          <span>A</span>
-                          <span>J</span>
-                        </div>
-                      </div>
-                    </div>
-                    <ul className="rings-legend">
-                      <li style={v({ "--c": "var(--viz-blue)" })}>
-                        <i />
-                        Rent<small>78% funded</small>
-                      </li>
-                      <li style={v({ "--c": "var(--viz-green)" })}>
-                        <i />
-                        Groceries<small>62% funded</small>
-                      </li>
-                      <li style={v({ "--c": "var(--viz-pink)" })}>
-                        <i />
-                        Date night<small>88% funded</small>
-                      </li>
-                    </ul>
-                  </div>
                 </div>
               </article>
             </Reveal>

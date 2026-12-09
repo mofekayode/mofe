@@ -610,32 +610,6 @@ a.card:hover { box-shadow: inset 0 0 0 1px var(--line-2), var(--shadow); }
 .mh-card b { display: block; font-size: .95em; font-weight: 600; }
 .mh-card small { display: block; margin-top: .15em; font-size: .8em; color: var(--text-3); }
 
-/* Rings (Zeta) */
-.mock-rings { display: flex; align-items: center; justify-content: center; gap: 2.2em; flex-wrap: wrap; }
-.rings-wrap { position: relative; width: 13.5em; height: 13.5em; flex: none; }
-.rings { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
-.rings circle { fill: none; stroke-width: 15; stroke-linecap: round; }
-.rings .ring-bg { stroke: var(--line); }
-.rings .ring {
-  stroke-dasharray: 100; stroke-dashoffset: 100;
-  transition: stroke-dashoffset 1.8s var(--ease);
-  transition-delay: calc(var(--i, 0) * 180ms + 300ms);
-}
-.is-in .rings .ring { stroke-dashoffset: var(--off); }
-.rings-center { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: .35em; text-align: center; }
-.duo { display: flex; }
-.duo span {
-  width: 2.1em; height: 2.1em; border-radius: 50%;
-  display: grid; place-items: center; font-size: .85em; font-weight: 700; color: #fff;
-  background: var(--viz-blue);
-  box-shadow: 0 0 0 .2em var(--card);
-}
-.duo span + span { margin-left: -.55em; background: var(--viz-pink); }
-.rings-center b { font-size: .85em; font-weight: 600; color: var(--text-2); }
-.rings-legend { display: grid; gap: .8em; }
-.rings-legend li { display: grid; grid-template-columns: .8em auto; align-items: center; gap: .7em; font-size: 1em; font-weight: 600; }
-.rings-legend li i { width: .8em; height: .8em; border-radius: 50%; background: var(--c); }
-.rings-legend li small { grid-column: 2; display: block; margin-top: -.5em; font-size: .8em; font-weight: 400; color: var(--text-3); }
 
 /* ---------- Projects ---------- */
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
