@@ -53,7 +53,7 @@ export const cases: CaseMeta[] = [
     card: "Sales quote desk",
     sub: "Multi-agent workflow",
     blurb:
-      "A customer emails an order. One agent reads the email and attached spreadsheet, another finds the product in the catalog. If they disagree (the email says 12 rolls, the sheet says 12 cases: $144 or $576), it asks the customer first. Prices come from the ERP, and a rep approves every quote before it’s sent.",
+      "Customers email orders in their own words. AI agents turn each email into a draft quote and check anything unclear with the customer. A sales rep approves every quote before it goes out.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },

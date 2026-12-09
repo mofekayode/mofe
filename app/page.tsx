@@ -37,14 +37,15 @@ const takeOn = [
 
 const films = [
   { t: "Interstellar", y: "2014", d: "Christopher Nolan", img: "interstellar" },
+  { t: "Silo", y: "2023", d: "Graham Yost", img: "silo", series: true },
   { t: "Inception", y: "2010", d: "Christopher Nolan", img: "inception" },
+  { t: "How I Met Your Mother", y: "2005", d: "Carter Bays and Craig Thomas", img: "himym", series: true },
   { t: "The Prestige", y: "2006", d: "Christopher Nolan", img: "prestige" },
-  { t: "mother!", y: "2017", d: "Darren Aronofsky", img: "mother" },
+  { t: "The Originals", y: "2013", d: "Julie Plec", img: "originals", series: true },
+  { t: "Predestination", y: "2014", d: "The Spierig Brothers", img: "predestination" },
   { t: "Iron Man", y: "2008", d: "Jon Favreau", img: "iron-man" },
-  { t: "2001: A Space Odyssey", y: "1968", d: "Stanley Kubrick", img: "2001" },
+  { t: "mother!", y: "2017", d: "Darren Aronofsky", img: "mother" },
   { t: "Avengers: Infinity War", y: "2018", d: "Anthony and Joe Russo", img: "infinity-war" },
-  { t: "Parasite", y: "2019", d: "Bong Joon-ho", img: "parasite" },
-  { t: "Avengers: Endgame", y: "2019", d: "Anthony and Joe Russo", img: "endgame" },
 ];
 
 export default function Home() {
@@ -211,20 +212,20 @@ export default function Home() {
             <Reveal className="bento-item span-12">
               <div className="card card--pad card--small card--film">
                 <div>
-                  <p className="eyebrow">Film</p>
-                  <h3>Study and critique.</h3>
-                  <p>Every frame is a decision.</p>
+                  <p className="eyebrow">Films & series</p>
+                  <h3>Love watching films and series.</h3>
+                  <p>A few I keep coming back to.</p>
                 </div>
                 <div className="beyond-visual">
                   <div className="film">
-                    <ul className="film-track" aria-label="Favourite films">
+                    <ul className="film-track" aria-label="Favourite films and series">
                       {[...films, ...films].map((f, i) => {
                         const dup = i >= films.length;
                         return (
                           <li key={i} className="poster" aria-hidden={dup || undefined}>
                             <Image
                               src={`/films/${f.img}.jpg`}
-                              alt={dup ? "" : `${f.t} (${f.y}), directed by ${f.d}`}
+                              alt={dup ? "" : `${f.t} (${f.y}), ${f.series ? "series created" : "directed"} by ${f.d}`}
                               width={112}
                               height={166}
                               sizes="112px"
@@ -232,7 +233,7 @@ export default function Home() {
                             <span className="poster-cap">
                               <b>{f.t}</b>
                               <small>
-                                {f.y} · {f.d}
+                                {f.series ? `Series · ${f.y}` : `${f.y} · ${f.d}`}
                               </small>
                             </span>
                           </li>

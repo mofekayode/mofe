@@ -3,6 +3,7 @@ import { cases } from "@/lib/site";
 import { CaseShell } from "@/components/case/CaseShell";
 import { Block, CaseHero, Code, DataTable, Invite, NextCase, Wide } from "@/components/case/CaseParts";
 import { QuoteDemo } from "@/components/case/QuoteDemo";
+import { AgentLab } from "@/components/case/AgentLab";
 import { Picker } from "@/components/case/Picker";
 import { Calculator } from "@/components/case/Calculator";
 import { FlowChart } from "@/components/case/FlowChart";
@@ -73,6 +74,16 @@ function Business() {
             </ol>
           </Disclosure>
         </div>
+      </Wide>
+
+      <Wide
+        id="lab"
+        kicker="Agent lab"
+        title="Run an order through the agents."
+        lead="Pick a request or write your own. Watch each agent do its one job, see where plain code takes over, and step in as the rep when the workflow stops for a person."
+        labels={["illustrative", "reference"]}
+      >
+        <AgentLab />
       </Wide>
 
       <section className="case-section">
@@ -214,6 +225,16 @@ function Business() {
 function Technical() {
   return (
     <>
+      <Wide
+        id="lab"
+        kicker="Agent lab"
+        title="Run an order through the agents."
+        lead="Pick a request or write your own. Watch each agent do its one job, see where plain code takes over, and step in as the rep when the workflow stops for a person."
+        labels={["illustrative", "reference"]}
+      >
+        <AgentLab />
+      </Wide>
+
       <Wide
         kicker="Architecture"
         title="Two specialist agents. One durable workflow."
