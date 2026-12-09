@@ -23,7 +23,6 @@ const experience = [
       "Co-raised $800,000 in angel financing. Led technology through acquisitions in 2024 and 2026 and stayed on as CTO and sole engineer.",
       "Built automated dispute recovery, Always-On uptime monitoring and accounting reconciliation, helping operators recover millions of dollars in delivery revenue.",
       "Added driver wait-time recovery, cancellation recovery and reputation management. Architected marketplace ingestion with browser-session management and multi-organization accounts.",
-      "Scaled technology supporting $1.03M in gross payments through Stripe (Sep 2025 to Aug 2026), up 30.2% year over year.",
     ],
   },
   {

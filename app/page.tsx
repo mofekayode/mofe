@@ -78,12 +78,12 @@ export default function Home() {
                       <dd>acquisitions, retained as CTO</dd>
                     </div>
                     <div>
-                      <dt>$1.03M</dt>
-                      <dd>through Stripe, Sep 2025 to Aug 2026</dd>
+                      <dt>Millions</dt>
+                      <dd>recovered in delivery revenue</dd>
                     </div>
                     <div>
-                      <dt>+30.2%</dt>
-                      <dd>year over year</dd>
+                      <dt>4</dt>
+                      <dd>delivery marketplaces connected</dd>
                     </div>
                   </dl>
                 </div>
