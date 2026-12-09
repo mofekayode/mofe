@@ -343,7 +343,7 @@ v2.media_chunks   Postgres + pgvector, HNSW
     text · embedding · location_id NOT NULL · order · platform · event_ts · s3_key · item · issue
     ▲
     │  one SQL statement: scope predicate + similarity order
-CHAT TURN
+CHAT TURN   a LangGraph agent, one node per step; models via LangChain on Amazon Bedrock
     parse ─▶ resolveScope() ─▶ ┬─ order number?  EXACT    resolve order ─▶ media window ─▶ rank inside it
                                └─ otherwise      PATTERN  filter ─▶ vector search ─▶ rerank
                                        │
@@ -354,14 +354,17 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
     complaint spikes · recurring items · stores trending worse
     ─▶ find the clips ─▶ draft the insight ─▶ a person or an opt-in releases it`}</Code>
           <DataTable
-            head={["Capability", "AWS service", "Note"]}
+            head={["Capability", "Service", "Note"]}
             caption="Stack to service"
             rows={[
+              ["Agent orchestration", "LangGraph", "The chat turn is a graph: parse, scope, exact or pattern path, rerank, verify, answer. Multi-hop questions loop through it"],
+              ["Model and retriever interfaces", "LangChain", "Bedrock chat and embedding models, the pgvector retriever and the tools, behind one interface"],
+              ["Tracing and evals", "LangSmith", "One trace per chat turn; the gold set and the groundedness judge run as LangSmith experiments"],
               ["Media storage", "S3", "Separate footage and capture buckets; tighter lifecycle and access on video"],
-              ["Vision", "Bedrock vision model, Rekognition", "Rekognition for cheap labels and segments; Bedrock for captions"],
+              ["Vision", "Amazon Bedrock vision model, Rekognition", "Rekognition for cheap labels and segments; Bedrock for captions"],
               ["Audio", "Transcribe", "Best effort; pickup footage is usually silent"],
-              ["Embeddings", "Bedrock embedding model", "One model family, so text and media captions are comparable"],
-              ["Generation", "Bedrock", "A small routing model gates the large one"],
+              ["Embeddings", "Amazon Bedrock embedding model", "One model family, so text and media captions are comparable"],
+              ["Generation", "Amazon Bedrock", "A small routing model gates the large one"],
               ["Vectors and metadata", "Postgres + pgvector", "Supabase Postgres today; Aurora is the AWS-native target"],
               ["Durable video pipeline", "Step Functions + an ingest ledger", "Execution history is the checkpoint; resume per scene"],
               ["Triggers and schedule", "EventBridge", "A new clip fires ingest; a cron fires the pattern scans"],
@@ -577,7 +580,7 @@ order by embedding <=> $query_embedding        -- HNSW, cosine
 limit $k;`}</Code>
         </Fit>
         <p>
-          The valuable questions are multi-hop, so an agent loop sequences them instead of hoping one search answers
+          The valuable questions are multi-hop, so a LangGraph agent sequences them instead of hoping one search answers
           everything. “Show me proof” routes to evidence retrieval, “why did complaints go up” to analysis, “what did we
           argue last time” to narrative lookup. The fries question is three hops: resolve the order, run the handoff
           question against that window’s frames, then confirm the item in the complaint.
@@ -638,8 +641,8 @@ a requested location list can only narrow the granted set, never widen it`}</Cod
 
       <Block alt kicker="Logging and monitoring" title="The trace is the audit record.">
         <p>
-          For an evidence product, the trace isn’t a debugging luxury. It answers “why did it show this clip for this
-          claim?” completely.
+          For an evidence product, the trace isn’t a debugging luxury. Every chat turn is a LangSmith trace with a span per
+          graph node, and it answers “why did it show this clip for this claim?” completely.
         </p>
         <Fit>
         <Code label="One chat turn’s trace, shape only">{`{
@@ -786,7 +789,7 @@ reconcile(asset_key):                            # when the ledger and the chunk
       <Wide
         kicker="Tests and evals"
         title="Graded on the right clip, not a plausible one."
-        lead="Nothing ships or re-ships without passing the gold set, built from worked historical orders. A sample, with names and numbers changed."
+        lead="Nothing ships or re-ships without passing the gold set, built from worked historical orders and run as LangSmith experiments. A sample, with names and numbers changed."
       >
         <ol className="leaks leaks--4">
           <li className="leak">
@@ -963,7 +966,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ["Runs today", "An evidence chat for associates and clients, and a pattern engine whose notes a person releases"],
             ["Corpus", "Camera clips at pilot stores, capture photos, 2.2M disputes, 225k cancellations, about 3,200 reviews"],
             ["The rule", "A claim is only as good as the clip, photo or complaint it can show"],
-            ["Runs on", "AWS: S3, Bedrock, Rekognition, Transcribe, Step Functions, EventBridge; Postgres with pgvector"],
+            ["Runs on", "LangGraph, LangChain and LangSmith; AWS: Amazon Bedrock, Rekognition, Transcribe, S3, Step Functions, EventBridge; Postgres with pgvector"],
           ]}
         />
       }

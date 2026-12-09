@@ -10,75 +10,96 @@ const meta = caseBySlug("onboarding-orchestrator");
 
 export const metadata: Metadata = {
   title: meta.card,
-  description: `${meta.headline} Agents in production at PrepProof: browser automation, a human login hand-off, and a run that resumes where it stopped.`,
+  description: `${meta.headline} A multi-agent system in production at PrepProof: a coordinator, eight specialist agents, checks on every step, and a hand-off to a person that resumes where it stopped.`,
   alternates: { canonical: `/work/${meta.slug}` },
 };
 
 const LEAKS = [
   {
-    t: "Live on one app, missing on another",
-    leak: "A store earning on DoorDash but never mapped on Uber Eats gets no Uber Eats disputes at all. Store 4127 above is this leak.",
-    fix: "comparing each app’s live store list with what’s mapped.",
+    t: "Set up on one app, missing on another",
+    leak: "A store earning on DoorDash but never set up on Uber Eats gets no money recovered on Uber Eats at all. Store 4127 in the run above is this mistake.",
+    fix: "comparing each app’s live list of stores with what’s set up.",
   },
   {
-    t: "Earning, but not mapped",
-    leak: "A store in the sales report with no mapping can’t have its orders attributed, so its disputes go nowhere.",
-    fix: "mapping it to the right location, turning on products and queueing a scrape.",
+    t: "Earning, but not connected",
+    leak: "A store that shows up in sales but isn’t linked to its client can’t have its orders matched, so the money it’s owed goes unclaimed.",
+    fix: "linking it to the right client and switching on the services it should have.",
   },
   {
     t: "A login quietly lost a store",
-    leak: "Live on the portal, covered by the login, missing from the last scrape: the password changed or the store moved accounts.",
-    fix: "checking the live list, the login’s coverage and the last scrape against each other.",
+    leak: "The store is open, but the last download skipped it: a password changed, or the store moved to another account.",
+    fix: "checking the live store list, what each login covers and the last download against each other.",
   },
   {
-    t: "Missing from a report, actually live",
-    leak: "Reports only list stores with recent orders, so a quiet store looks deleted, and someone stops work on a paying store.",
-    fix: "asking the portal itself before concluding anything.",
+    t: "Missing from a report, actually open",
+    leak: "Reports only list stores with recent orders, so a quiet store looks closed, and someone stops work on a store that’s paying.",
+    fix: "asking the delivery app’s own site before deciding anything.",
   },
   {
     t: "One store, two clients",
     when: "August 2026",
-    leak: "Two stores mapped under two clients split a month of disputes, and recovered money went to the wrong client’s account.",
-    fix: "a hard stop whenever a store is already owned elsewhere.",
+    leak: "A store set up under two clients split a month of claims between them, and recovered money went to the wrong client.",
+    fix: "a hard stop whenever a store already belongs to someone else.",
   },
   {
     t: "Billing that doesn’t match the work",
     when: "October 2026",
-    leak: "Stores added after billing was set up left an invoice 17 lines short, fixed by hand. The reverse bills a store we stopped working.",
-    fix: "comparing active stores with billing and raising a review item. It never changes billing itself.",
+    leak: "Stores added after billing was set up left an invoice 17 lines short. The reverse bills a client for a store we no longer work on.",
+    fix: "comparing active stores with billing and flagging the difference for a person. It never changes billing itself.",
   },
 ];
 
 function Business() {
   return (
     <>
-      <Block kicker="The problem" title="The typing was never the hard part.">
+      <Block kicker="The problem" title="Each step is easy. Getting every step right is not.">
         <p className="big">
-          PrepProof recovers money restaurants lose on delivery apps. Once a client is running, the pipeline is quiet. The
-          expensive part is getting them in, then keeping their stores right as they open, close, change passwords and
-          get added.
+          A lot of work runs on a shared to-do list: a sheet or an inbox of requests, written however people happen to
+          write them. Each request turns into a chain of small jobs across several systems. Look something up, check it
+          isn’t already done, log in somewhere, make the change, confirm it worked.
         </p>
         <p>
-          All of it runs off one shared Google Sheet, and the intent lives in a free-text note. “UE only” limits a store
-          add to Uber Eats. “pause stores 3318 6042” stops work on two stores. “new DoorDash email” is a credential change.
-          “Riverside 2210 Oak Ave” is either a store number or a street address.
+          No single step is hard. The trouble is that there are many of them, they have to happen in the right order, and a
+          missed check doesn’t fail loudly. It just costs money weeks later.
         </p>
         <p>
-          Doing one row well means reading the note, finding the right client (two can have nearly the same name, so you
-          match on the login email), finding the store in three apps whose reports disagree, checking nobody else owns
-          it, writing in the right order, queueing the reports and marking the row. Then the next row, on a sheet that
-          re-sorted itself while you worked.
+          At PrepProof, that work is client onboarding. PrepProof recovers money restaurants lose on delivery apps like
+          DoorDash and Uber Eats. Before it can do that, every one of a client’s stores has to be set up correctly on every
+          app, and kept right as stores open, close and change passwords. The requests arrive as short notes in a shared
+          Google Sheet: “UE only”, “pause stores 3318 6042”, “new DoorDash email”.
         </p>
         <p>
-          <strong>The typing takes minutes. The cross-checks are the job, and they are what these agents do.</strong>
+          <strong>Typing the change takes minutes. Remembering every check is the real job, and that’s the part the
+          agents do.</strong>
         </p>
       </Block>
+
+      <Wide alt kicker="How the team works" title="One coordinator, eight specialists, and a person when it counts.">
+        <ol className="leaks leaks--4">
+          <li className="leak">
+            <h3>A coordinator</h3>
+            <p>Reads each request, works out what it’s asking, and passes it to the one specialist built for that job. It never makes changes itself.</p>
+          </li>
+          <li className="leak">
+            <h3>Specialists with narrow access</h3>
+            <p>Each specialist can reach only the systems its job needs. The one that adds stores can’t see passwords; the one that changes passwords can’t touch stores.</p>
+          </li>
+          <li className="leak">
+            <h3>Proof, not hope</h3>
+            <p>A step only counts as done when the system confirms it: the website lists the store, the password vault shows the new password.</p>
+          </li>
+          <li className="leak">
+            <h3>A person at the right moment</h3>
+            <p>When a step needs a human, like a login code sent to a phone, the team pauses, saves its place and asks. Then it carries on from exactly there.</p>
+          </li>
+        </ol>
+      </Wide>
 
       <Wide
         id="run"
         kicker="One run"
-        title="Store 4127: live on DoorDash, missing on Uber Eats."
-        lead="Step through a real row. At step 5 the login code goes to a phone, so the run waits for a person. That’s you."
+        title="One request: add store 4127 on DoorDash and Uber Eats."
+        lead="Step through what the team does with a real request. At step 5 the delivery app sends a login code to someone’s phone, so the team waits for a person. That person is you."
         labels={["production"]}
       >
         <OnboardRun />
@@ -86,108 +107,84 @@ function Business() {
           <Disclosure title="Text version of this run">
             <ol className="transcript-list">
               <li>
-                <b>Read the row.</b> On its scheduled sweep, the supervisor records the row by its content and the
-                sheet’s version: Corner Burger, “please add store 4127 for DoorDash and Uber Eats”.
+                <b>Pick up the request.</b> On its regular sweep, the coordinator finds a waiting request from Corner Burger:
+                “please add store 4127 for DoorDash and Uber Eats”. It saves the request and a snapshot of the sheet.
               </li>
               <li>
-                <b>Work out the note.</b> Intent: add stores. Store 4127. Apps: DoorDash and Uber Eats. Confidence 0.94, so
-                it goes to the add-stores agent.
+                <b>Work out what it’s asking.</b> Add a store: 4127, on DoorDash and Uber Eats. It’s 94% sure, so it passes
+                the job to the store setup agent.
               </li>
               <li>
-                <b>Check what exists.</b> Store 4127 already exists, mapped on DoorDash and Grubhub. The agent decides to
-                add one Uber Eats mapping to that location instead of creating a duplicate.
+                <b>Check what’s already there.</b> Store 4127 is already set up on DoorDash and Grubhub. So the agent adds
+                Uber Eats to that store instead of creating a duplicate.
               </li>
               <li>
-                <b>Open the portal.</b> The payments export doesn’t list the store, which proves nothing. Replaying the
-                saved Uber Eats session fails: it has expired and the login code goes to a phone.
+                <b>Check Uber Eats directly.</b> Uber Eats’ payments report doesn’t list the store, which proves nothing. The
+                agent goes to the Uber Eats site with the saved login. The login has expired, and the new code goes to a
+                phone.
               </li>
               <li>
-                <b>Hand over the login.</b> The code goes to a phone, so the agent holds a browser window, checkpoints
-                the run and notifies the team, with a reminder after 30 minutes.
+                <b>Hand the login to a person.</b> The agent keeps the browser open, saves its place and messages the team,
+                with a reminder after 30 minutes.
               </li>
               <li>
-                <b>Resume.</b> After the code is entered, the run rehydrates from its checkpoint and continues from step
-                6 without repeating anything. The portal returns 14 stores, including 4127.
+                <b>Carry on.</b> Once the code is typed in, it picks up at step 6 without repeating anything. Uber Eats lists
+                14 stores, including 4127.
               </li>
               <li>
-                <b>Map and queue.</b> One transaction adds the mapping, turns Uber Eats on for the location and writes
-                five report jobs to the outbox.
+                <b>Add the store to Uber Eats.</b> In one save, it connects the store on Uber Eats, switches on PrepProof’s
+                services and requests the five reports PrepProof needs.
               </li>
               <li>
-                <b>Verify and mark.</b> Three mappings for one store on three apps, the session works, the reports are
-                queued and the sheet hasn’t changed. The row is marked done.
+                <b>Double-check, then mark it done.</b> One store on three apps, a working login, five reports requested, and
+                a sheet that hasn’t changed underneath it. The request is marked done.
               </li>
             </ol>
           </Disclosure>
         </div>
       </Wide>
 
-      <Wide alt kicker="Under the hood" title="Agents for judgment. Code for everything else.">
-        <ol className="leaks leaks--4">
-          <li className="leak">
-            <h3>A supervisor and eight agents</h3>
-            <p>A LangGraph supervisor routes every row to one of eight workers, each a Claude Code skill with its own tool allow-list.</p>
-          </li>
-          <li className="leak">
-            <h3>People at the gates</h3>
-            <p>Login codes, password resets and conflicts pause the run, checkpoint it and ask a person. It resumes at the exact step.</p>
-          </li>
-          <li className="leak">
-            <h3>Scripted browser automation</h3>
-            <p>Saved sessions replayed through content scripts on known selectors. No screenshots in the loop, no model guessing clicks.</p>
-          </li>
-          <li className="leak">
-            <h3>Evals gate every change</h3>
-            <p>Real sheet rows, a prompt-injection row and a replay that must write nothing. A prompt change that fails them can’t merge.</p>
-          </li>
-        </ol>
-      </Wide>
-
-      <Block kicker="Who owns what" title="Each agent can touch only its own systems.">
-        <p>
-          Eight agents run in production, each a Claude Code skill wrapped as a worker under a LangGraph supervisor. Each
-          gets only the tools its job needs; anything else is refused by the tool layer, not just discouraged in a prompt.
-        </p>
+      <Block kicker="Who does what" title="Each agent has one job and only the keys for it.">
         <DataTable
-          head={["Agent", "Owns", "Can’t touch"]}
-          caption="What each onboarding agent owns"
+          head={["Agent", "Its job", "Kept away from"]}
+          caption="What each agent does"
           rows={[
-            ["Supervisor", "Reads the sheet, works out each note, sends it to one agent, marks one cell when done", "Any client or store record"],
-            ["Add stores", "New locations and store mappings for an existing client", "Passwords, the browser"],
-            ["New client", "A new client’s records, first login and first browser profile", "Billing, client email"],
-            ["Credentials", "The password vault and the browser session for one login", "Store mappings"],
-            ["Client login", "Dashboard accounts for the client’s own staff", "Store mappings"],
-            ["Uptime and wait time", "Enrolling stores in uptime monitoring and wait-time recovery", "Passwords"],
-            ["Offboard", "Stopping work on stores and the products attached to them", "Logins, passwords"],
-            ["Unmapped stores", "Stores that are earning but not mapped to anything", "Logins, passwords"],
+            ["Coordinator", "Reads the sheet, works out each request, passes it to one specialist, marks it done", "Any client or store record"],
+            ["Store setup", "Adds a client’s stores and connects them on each delivery app", "Passwords, the browser"],
+            ["New client", "Sets up a brand-new client, their first login and their browser", "Billing, emailing the client"],
+            ["Logins", "Keeps each delivery-app login and password working", "Store setup"],
+            ["Client accounts", "Gives the client’s own staff access to PrepProof", "Store setup"],
+            ["Monitoring sign-up", "Signs stores up for outage alerts and wait-time claims", "Passwords"],
+            ["Offboarding", "Stops work on stores a client has closed or moved away", "Logins, passwords"],
+            ["Unlinked stores", "Finds stores that are earning but not connected to anything", "Logins, passwords"],
           ]}
         />
         <p>
-          Three rules hold because the tool simply doesn’t exist. No agent can start a scrape, only queue one for the
-          existing scraper. Only four flows can write store mappings. No agent bills a client or emails one; those sit
-          behind separate approvals.
+          These limits aren’t instructions an agent could ignore. The tools simply aren’t there. No agent can bill a
+          client or email one, and none can start a download, only ask for one.
         </p>
       </Block>
 
-      <Block alt kicker="How it knows it can continue" title="A step is done when the system confirms it, not when a script exits.">
+      <Block alt kicker="How it knows a step is done" title="A step counts when the system says so.">
         <DataTable
-          head={["Step", "Not done until"]}
+          head={["Step", "Counts as done when"]}
           caption="The check that ends each step"
           rows={[
-            ["Browser session refreshed", "The portal returns the client’s store names"],
-            ["Report requested", "The report’s folder appears in storage"],
-            ["Password changed", "The vault reads the new password back"],
-            ["Store mapped", "Mappings equal stores × apps"],
-            ["Row marked", "The sheet’s version still matches; if not, it re-reads the sheet and finds the row by its content"],
+            ["Logged in to the delivery app", "The app’s site lists the client’s stores"],
+            ["Report requested", "The report shows up in storage"],
+            ["Password changed", "The password vault reads the new one back"],
+            ["Store connected", "Exactly one link per store per app, no more and no fewer"],
+            ["Request marked done", "The sheet hasn’t changed underneath it. If it has, it finds the request again first"],
           ]}
         />
         <p>
-          Anything it can’t confirm stays unknown until it checks with the source. Retries are safe because every write
-          has a key: running the same row twice writes nothing new and leaves the sheet marked.
+          If it can’t confirm something, it doesn’t guess. Running the same request twice changes nothing the second time,
+          so a retry is always safe. And before any change to the agents goes live, it’s tested against a set of real past
+          requests, including one written to trick it.
         </p>
       </Block>
 
-      <Wide kicker="What it catches" title="Six leaks a tired person misses." lead="Each one is a real PrepProof failure, checked on every row.">
+      <Wide kicker="What it catches" title="Six mistakes a tired person makes." lead="Each one happened at PrepProof. The agents check for all six on every request.">
         <ol className="leaks">
           {LEAKS.map((l, i) => (
             <li key={l.t} className="leak">
@@ -205,28 +202,57 @@ function Business() {
         </ol>
       </Wide>
 
-      <Block kicker="Whose day gets better" title="People review the hard rows and skip the routine ones.">
+      <Block kicker="Whose day gets better" title="People handle the unclear requests and skip the routine ones.">
         <ul className="plain-list">
           <li>
-            <b>The founder, me.</b> I stopped hand-driving twenty skills a sweep. I review a queue of genuinely unclear
-            rows, each with the question it needs answered, and a list of caught leaks.
+            <b>Me, as founder.</b> I used to run every step by hand, request after request. Now I review a short list of
+            requests that are genuinely unclear, each with the question it needs answered.
           </li>
           <li>
-            <b>The operations team.</b> The sheet they keep becomes the interface. They stop re-explaining scope, and the
-            hand-kept status columns stop mattering because the agents trust the database, not the sheet.
+            <b>The operations team.</b> They keep writing notes in the same sheet. They stop re-explaining what a note
+            meant, and the status columns they used to update by hand no longer matter.
           </li>
           <li>
-            <b>The client.</b> Disputes are filed on every app their stores run on from the first week, and they aren’t
-            billed for stores we stopped working.
+            <b>The client.</b> Money is recovered on every app their stores use from the first week, and they’re never
+            billed for stores we stopped working on.
           </li>
         </ul>
         <p>
-          The honest arithmetic is an estimate, not a measurement: a routine row takes 12 to 25 minutes by hand, so 20 rows
-          a week is about five hours of execution. People still handle the login codes and the hardest rows. The bigger
-          win is the leaks above, each one weeks of a client’s money routed correctly.
+          The time saved is an estimate, not a measurement: a routine request takes 12 to 25 minutes by hand, so 20 a week
+          is about five hours. People still type login codes and handle the hardest requests. The bigger win is the six
+          mistakes above, each one weeks of a client’s money going to the right place.
         </p>
       </Block>
 
+      <Wide
+        alt
+        kicker="Beyond onboarding"
+        title="Built for onboarding. Shaped for any workflow like it."
+        lead="The same team fits work where requests arrive in plain language, each one becomes several steps across several systems, and a missed step is expensive."
+      >
+        <ol className="leaks leaks--4">
+          <li className="leak">
+            <h3>Customer or vendor setup</h3>
+            <p>A new account that has to exist, correctly, in billing, a CRM, a supplier portal and a spreadsheet.</p>
+          </li>
+          <li className="leak">
+            <h3>Account changes</h3>
+            <p>A new address, a new login, a closed location: small requests that touch several systems in a set order.</p>
+          </li>
+          <li className="leak">
+            <h3>Exceptions and mismatches</h3>
+            <p>A payment that doesn’t match, an order that failed: look it up in three places, decide, fix it, confirm it.</p>
+          </li>
+          <li className="leak">
+            <h3>Operations inboxes</h3>
+            <p>Requests written however people write them, which someone has to read and untangle before anyone can act.</p>
+          </li>
+        </ol>
+        <p className="wide-note">
+          What carries over: a coordinator that reads and routes, specialists with only the access their job needs, a check
+          that proves each step worked, and a person exactly where a person is needed.
+        </p>
+      </Wide>
     </>
   );
 }
@@ -236,8 +262,8 @@ function Technical() {
     <>
       <Wide
         kicker="Architecture"
-        title="A supervisor routes. Workers act. The order lives in the graph."
-        lead="A LangGraph supervisor with one worker per skill, people at the gates, and every step checkpointed in Postgres. It runs on a schedule, and a person is needed only where a person genuinely is."
+        title="A coordinator routes. Specialists act. The order lives in the graph."
+        lead="A LangGraph supervisor (the coordinator) with one worker per job, people at the gates, and every step checkpointed in Postgres. It runs on a schedule, and a person is needed only where a person genuinely is."
       >
         <Code label="Supervisor graph">{`schedule or manual start
         │
@@ -264,6 +290,8 @@ verify ── re-read what was written: session 200, mappings = stores × apps
 mark row ── only if the sheet version still matches; else re-find by content`}</Code>
         <p className="wide-note">
           The principle: prompts constrain intent; authorization, ordering and side effects belong to code and graph edges.
+          Nothing in the shape is specific to onboarding. Swap the sheet for an inbox or a ticket queue, and the workers for
+          your systems.
         </p>
       </Wide>
 
@@ -644,13 +672,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       hero={
         <CaseHero
           meta={meta}
-          title="Client onboarding agents"
-          lead="Onboarding at PrepProof runs off a shared spreadsheet with a free-text note column. Agents read the note, check what already exists, work the delivery-app portals in a real browser and hand the login to a person when a code goes to their phone. Then they resume where they stopped and check every write."
+          title="Multi-agent workflows"
+          lead="Many teams work through a queue of requests by hand, each one a chain of small jobs across several systems, and steps get missed. I built a team of AI agents that does this work at PrepProof: a coordinator reads each request and passes it to the right specialist, every step is checked, and a person is asked only when a person is needed. Below, it onboards a client’s store. The same pattern fits any workflow like it."
           labels={["production", "measured-prod"]}
           facts={[
-            ["In production", "A LangGraph supervisor and eight agents, onboarding paying clients every week"],
-            ["Measured", "A credential refresh in 46 seconds with no human steps"],
-            ["Catches", "Six kinds of revenue leak, checked on every row"],
+            ["In production", "A coordinator and eight specialist agents, onboarding paying clients every week"],
+            ["Measured", "A login refreshed in 46 seconds with no person involved"],
+            ["Catches", "Six costly mistakes, checked on every request"],
             ["Runs on", "LangGraph, Bedrock, Supabase Postgres, S3, 1Password, Chrome for Testing, the DoorDash, Uber Eats and Grubhub merchant portals, Google Sheets"],
           ]}
         />
@@ -659,7 +687,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       technical={<Technical />}
       after={
         <>
-          <Invite subject="Onboarding agents: a client workflow" />
+          <Invite
+            subject="Multi-agent workflow: a client request"
+            lead="If a team works through requests like these by hand, across several systems, and things slip through, it’s a workflow-agent problem. Send me the workflow, the systems involved, and what a successful pilot would need to prove."
+          />
           <NextCase current={meta.slug} />
         </>
       }

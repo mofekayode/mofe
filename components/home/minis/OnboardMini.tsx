@@ -67,7 +67,7 @@ export function OnboardMini() {
                 <span className={`${v.rn} ${r.on ? v.on : ""}`}>{r.n}</span>
                 <span className={r.on ? v.on : undefined}>{r.client ?? <i className={v.redact} aria-label="Client hidden" />}</span>
                 <span className={r.on ? `${v.on} ${v.sel}` : undefined}>
-                  {r.on && <em className={v.flag}>Onboarding agent</em>}
+                  {r.on && <em className={v.flag}>Coordinator agent</em>}
                   <span>{r.note}</span>
                 </span>
                 <span className={r.on ? v.on : undefined}>
@@ -79,7 +79,7 @@ export function OnboardMini() {
         </div>
 
         <div className={`${v.panel} ${v.parse}`} style={at(1)}>
-          <p className={v.kicker}>Row 13, read as</p>
+          <p className={v.kicker}>Row 13, understood as</p>
           <dl>
             <div>
               <dt>Ask</dt>
@@ -102,8 +102,8 @@ export function OnboardMini() {
               <dd>Add it</dd>
             </div>
             <div>
-              <dt>Confidence</dt>
-              <dd className={v.mono}>0.94</dd>
+              <dt>How sure</dt>
+              <dd className={v.mono}>94%</dd>
             </div>
           </dl>
         </div>
@@ -122,7 +122,7 @@ export function OnboardMini() {
             </div>
           </div>
           <p className={v.paused}>
-            <Pause /> Run paused at step 5, checkpoint saved
+            <Pause /> Paused at step 5, place saved
           </p>
         </div>
       </div>

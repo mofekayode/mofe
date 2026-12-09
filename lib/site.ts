@@ -33,13 +33,13 @@ export type CaseMeta = {
 export const cases: CaseMeta[] = [
   {
     slug: "onboarding-orchestrator",
-    title: "Onboarding from a messy sheet",
-    short: "Onboarding agents",
-    headline: "Onboard a client from one note in a spreadsheet, without duplicates, double billing or a missed store.",
-    card: "Client onboarding agents",
-    sub: "Resumes after human verification",
+    title: "Client onboarding",
+    short: "Multi-agent workflows",
+    headline: "A team of AI agents that works through a queue of requests, checks its own work, and calls a person only when it has to.",
+    card: "Multi-agent workflow system",
+    sub: "Hands off to a person, then carries on where it stopped",
     blurb:
-      "Agents read a note in the onboarding sheet, check what already exists, and work the delivery-app portals in a real browser. When a login code goes to someone’s phone they hand over to a person, then pick up exactly where they stopped and check every write.",
+      "One agent reads each request and passes it to the right specialist. Each specialist can reach only the systems its job needs, and every step is checked before it counts. Built for client onboarding at PrepProof; shaped for any workflow with many steps across many systems, where people miss things.",
     c1: "var(--accent)",
     c2: "var(--accent)",
   },

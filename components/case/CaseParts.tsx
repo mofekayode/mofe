@@ -206,14 +206,14 @@ export function NextCase({ current }: { current: string }) {
   );
 }
 
-export function Invite({ subject }: { subject: string }) {
+export function Invite({ subject, lead }: { subject: string; lead?: string }) {
   const [q, ...rest] = invite.split("? ");
   return (
     <section className="section contact invite" id="invite">
       <Reveal className="container narrow">
         <p className="eyebrow">Work with me</p>
         <h2 className="display-2">{q}?</h2>
-        <p className="lead">{rest.join("? ")}</p>
+        <p className="lead">{lead ?? rest.join("? ")}</p>
         <WorkflowForm subject={subject} />
       </Reveal>
     </section>

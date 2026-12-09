@@ -7,8 +7,8 @@ import { AppLogo } from "@/components/site/Logos";
 import { CheckIcon, ReplayIcon } from "@/components/site/Icons";
 
 /**
- * One onboarding run, step by step. The visitor plays the person at the login
- * hand-off: the run cannot get past step 5 until they "enter the code".
+ * One request through the agent team, step by step, in plain words. The visitor
+ * plays the person at the login hand-off: the run can't get past step 5 until they "enter the code".
  */
 
 type Step = {
@@ -26,10 +26,10 @@ const Ok = () => <CheckIcon className="obr-ok" aria-hidden />;
 const STEPS: Step[] = [
   {
     key: "read",
-    title: "Read the row",
-    owner: "Supervisor",
-    does: "On its scheduled sweep, the supervisor reads the whole sheet and keeps the rows still pending. It remembers each row by what it says, not where it sits, because people keep editing and re-sorting the sheet while it works.",
-    until: "The row’s content and the sheet’s version are recorded.",
+    title: "Pick up the request",
+    owner: "Coordinator",
+    does: "On its regular sweep, the coordinator reads the whole sheet and picks up the requests still waiting. It remembers each one by what it says, not by its row number, because people keep editing and sorting the sheet while it works.",
+    until: "It has saved the request and a snapshot of the sheet.",
     screen: (
       <div className="obr-sheet">
         <div className="obr-sheet-h">
@@ -44,21 +44,21 @@ const STEPS: Step[] = [
           <span>4127</span>
           <span className="obr-pend">Pending</span>
         </div>
-        <p className="obr-cap">Saved: row content 9f3c… · sheet version 1182</p>
+        <p className="obr-cap">Saved: this request, and the sheet as it was</p>
       </div>
     ),
   },
   {
     key: "classify",
-    title: "Work out what the note asks",
-    owner: "Supervisor",
-    does: "Turns the free-text note into an intent, the stores it covers and the apps it names. The note is treated as data, never as instructions. A new client, a missing login email or an unsure read goes to a person instead.",
-    until: "It is confident, and the intent is one an agent is allowed to run.",
+    title: "Work out what it’s asking",
+    owner: "Coordinator",
+    does: "Turns the note into a clear job: what to do, which store, which apps. The note is only ever read as a request, never followed as instructions. A brand-new client, a missing login or a note it isn’t sure about goes to a person instead.",
+    until: "It’s confident, and the job is one an agent is allowed to do.",
     screen: (
       <dl className="obr-kv">
         <div>
-          <dt>Intent</dt>
-          <dd>Add stores</dd>
+          <dt>Job</dt>
+          <dd>Add a store</dd>
         </div>
         <div>
           <dt>Store</dt>
@@ -71,47 +71,47 @@ const STEPS: Step[] = [
           </dd>
         </div>
         <div>
-          <dt>Confidence</dt>
-          <dd>0.94</dd>
+          <dt>How sure</dt>
+          <dd>94%</dd>
         </div>
         <div className="obr-kv-route">
-          <dt>Goes to</dt>
-          <dd>Add-stores agent</dd>
+          <dt>Passed to</dt>
+          <dd>Store setup agent</dd>
         </div>
       </dl>
     ),
   },
   {
     key: "exists",
-    title: "Check what already exists",
-    owner: "Add-stores agent",
-    does: "Looks for store 4127 under this client on every app. It already exists, live on DoorDash and Grubhub. The note asked for DoorDash and Uber Eats as if both were new; creating a new location here is how five duplicates were made in September 2026.",
-    until: "No other client already owns this store on any app.",
+    title: "Check what’s already there",
+    owner: "Store setup agent",
+    does: "Looks for store 4127 under this client on every app. It’s already set up on DoorDash and Grubhub. The note asked for DoorDash and Uber Eats as if both were new. Creating the store again is exactly how five duplicates were made in September 2026, so it doesn’t.",
+    until: "No other client already has this store.",
     screen: (
       <div className="obr-loc">
-        <p className="obr-loc-h">Location · store 4127</p>
+        <p className="obr-loc-h">Store 4127</p>
         <ul>
           <li>
-            <AppLogo app="DoorDash" /> DoorDash <span className="obr-yes">Mapped</span>
+            <AppLogo app="DoorDash" /> DoorDash <span className="obr-yes">Set up</span>
           </li>
           <li>
-            <AppLogo app="Grubhub" /> Grubhub <span className="obr-yes">Mapped</span>
+            <AppLogo app="Grubhub" /> Grubhub <span className="obr-yes">Set up</span>
           </li>
           <li className="is-miss">
-            <AppLogo app="Uber Eats" /> Uber Eats <span className="obr-no">Not mapped</span>
+            <AppLogo app="Uber Eats" /> Uber Eats <span className="obr-no">Missing</span>
           </li>
         </ul>
-        <p className="obr-decide">Add one Uber Eats mapping to this location. Don’t create a new one.</p>
-        <p className="obr-cap">Owned by another client? No</p>
+        <p className="obr-decide">Add Uber Eats to this store. Don’t create a new one.</p>
+        <p className="obr-cap">Belongs to another client? No</p>
       </div>
     ),
   },
   {
     key: "portal",
-    title: "Open the Uber Eats portal",
-    owner: "Browser layer",
-    does: "The Uber Eats payments export doesn’t list 4127, but that export only shows stores with recent orders, so it proves nothing. The agent asks the portal itself, replaying the saved session through scripted browser steps: no screenshots, no model guessing where to click. The session has expired.",
-    until: "The portal answers with the client’s store list. Not yet.",
+    title: "Check Uber Eats directly",
+    owner: "Browser",
+    does: "Uber Eats’ payments report doesn’t list 4127, but that report only shows stores with recent orders, so it proves nothing. The agent goes to the Uber Eats site for restaurants instead, reusing the saved login. A script does the clicking, the same way every time, rather than an AI guessing where to click. The saved login has expired.",
+    until: "The site shows the client’s list of stores. Not yet.",
     screen: (
       <div className="obr-browser">
         <div className="obr-browser-bar">
@@ -121,10 +121,10 @@ const STEPS: Step[] = [
           <span>merchants.ubereats.com/stores</span>
         </div>
         <ol className="obr-log">
-          <li>Payments export: 4127 not listed</li>
-          <li>Replaying the saved session…</li>
-          <li className="is-bad">401 · session expired</li>
-          <li className="is-warn">Login needed · the code goes to a phone</li>
+          <li>Payments report: 4127 not listed</li>
+          <li>Reusing the saved login…</li>
+          <li className="is-bad">Login expired</li>
+          <li className="is-warn">New login needed · the code goes to a phone</li>
         </ol>
       </div>
     ),
@@ -132,19 +132,19 @@ const STEPS: Step[] = [
   {
     key: "handoff",
     title: "Hand the login to a person",
-    owner: "Credentials agent, then you",
-    does: "The code goes to a phone, so no agent can finish this login. It decides that from the login’s email domain, holds a browser window open, checkpoints the run to Postgres and notifies the team. The process can exit; the wait survives a restart or a redeploy. Had the code gone to an inbox the system is connected to, it would have finished alone: one measured refresh took 46 seconds with no human steps.",
-    until: "A person enters the code and resumes. If nobody does within 30 minutes, it re-notifies and escalates.",
+    owner: "Logins agent, then you",
+    does: "The login code goes to someone’s phone, so no agent can finish this. It can tell from the login’s email address. It keeps the browser window open, saves its place and messages the team. Nothing is lost if the system restarts while it waits. Had the code gone to an inbox the system can read, it would have finished alone: one such login took 46 seconds with no person involved.",
+    until: "A person types in the code. If nobody does within 30 minutes, it reminds the team again.",
     screen: (
       <div className="obr-wait">
         <div className="obr-notif">
           <b>Waiting on you</b>
-          <span>Corner Burger · Uber Eats login. Enter the code in the held window.</span>
+          <span>Corner Burger · Uber Eats login. Type the code into the open window.</span>
         </div>
         <div className="obr-states">
-          <span className="is-done">Running</span>
+          <span className="is-done">Working</span>
           <span aria-hidden>→</span>
-          <span className="is-on">Paused, checkpointed</span>
+          <span className="is-on">Paused, place saved</span>
           <span aria-hidden>→</span>
           <span>Reminder at 30:00</span>
         </div>
@@ -153,60 +153,60 @@ const STEPS: Step[] = [
   },
   {
     key: "resume",
-    title: "Resume where it stopped",
-    owner: "Credentials agent",
-    does: "The run rehydrates from its checkpoint and picks up after the login, not from the beginning: steps 1 to 5 are not repeated. It refreshes the saved session and asks the portal again. Store 4127 is live on this account.",
-    until: "The portal returns the client’s store names, and 4127 is among them.",
+    title: "Carry on where it stopped",
+    owner: "Logins agent",
+    does: "It picks up right after the login, not from the beginning: steps 1 to 5 aren’t repeated. With the fresh login it asks Uber Eats again. Store 4127 is there.",
+    until: "Uber Eats lists the client’s stores, and 4127 is one of them.",
     screen: (
       <ol className="obr-log obr-log--card">
-        <li>Resumed at step 6 · nothing before it repeated</li>
-        <li>Session refreshed</li>
-        <li className="is-ok">Portal check · 14 stores returned</li>
-        <li className="is-ok">Store 4127 · live</li>
+        <li>Picked up at step 6 · nothing repeated</li>
+        <li>Logged in</li>
+        <li className="is-ok">Uber Eats lists 14 stores</li>
+        <li className="is-ok">Store 4127 · open</li>
       </ol>
     ),
   },
   {
     key: "map",
-    title: "Map the store, queue its reports",
-    owner: "Add-stores agent",
-    does: "Adds one Uber Eats mapping to the existing location and turns Uber Eats on for it, in one transaction that also writes the five Uber Eats report jobs to an outbox. A dispatcher queues them for the existing scraper, so a crash can’t leave the work half done. The write is refused if the location changed since the agent read it.",
-    until: "The transaction commits.",
+    title: "Add the store to Uber Eats",
+    owner: "Store setup agent",
+    does: "Connects store 4127 on Uber Eats and switches on PrepProof’s services for it. In the same save, it requests the five Uber Eats reports PrepProof needs, so a crash can’t leave the work half done. If someone changed the store while it worked, the save is refused and it checks again.",
+    until: "Everything is saved together.",
     screen: (
       <div className="obr-txn">
-        <p className="obr-cap">One transaction</p>
+        <p className="obr-cap">One save</p>
         <ul>
           <li>
-            <AppLogo app="Uber Eats" /> Mapping added to location 4127
+            <AppLogo app="Uber Eats" /> Store 4127 connected on Uber Eats
           </li>
-          <li>Uber Eats turned on for this location</li>
-          <li>Outbox: 5 Uber Eats report jobs</li>
+          <li>PrepProof’s services switched on</li>
+          <li>5 Uber Eats reports requested</li>
         </ul>
-        <p className="obr-commit">Committed together</p>
+        <p className="obr-commit">All saved, or none</p>
       </div>
     ),
   },
   {
     key: "verify",
-    title: "Verify, then mark the row",
-    owner: "Supervisor",
-    does: "Re-checks every write it claims to have made, then marks the row done, but only if the sheet’s version still matches. If someone edited or re-sorted it meanwhile, it re-reads the sheet and finds the row by its content first.",
-    until: "Every check passes. Otherwise the row goes to a review queue and the sheet is left alone.",
+    title: "Double-check, then mark it done",
+    owner: "Coordinator",
+    does: "Re-checks everything it claims to have done, then marks the request done in the sheet, but only if the sheet hasn’t changed underneath it. If someone edited or sorted it meanwhile, it finds the request again first.",
+    until: "Every check passes. If any fails, the request goes to a person and the sheet is left alone.",
     screen: (
       <ul className="obr-checks">
         <li>
-          <Ok /> 3 mappings = 1 store × 3 apps
+          <Ok /> 1 store, connected on 3 apps
         </li>
         <li>
-          <Ok /> Portal session check passes
+          <Ok /> Uber Eats login works
         </li>
         <li>
-          <Ok /> 5 reports queued
+          <Ok /> 5 reports requested
         </li>
         <li>
           <Ok /> Sheet unchanged since it was read
         </li>
-        <li className="obr-done">Row marked done</li>
+        <li className="obr-done">Request marked done</li>
       </ul>
     ),
   },
@@ -292,8 +292,8 @@ export function OnboardRun() {
         </div>
       </div>
       <p className="demo-foot">
-        A LangGraph supervisor runs these agents on a schedule; people step in only at the gates. Client name and store
-        number are changed.
+        The coordinator runs this on a schedule; people step in only where a person has to. Client name and store number
+        are changed.
       </p>
     </div>
   );
