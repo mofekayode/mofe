@@ -880,7 +880,7 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 .eq.is-live i { animation: none; background: var(--text); transition: transform 90ms linear, background .4s; }
 
 /* ---------- Film: a slow reel of posters ---------- */
-.film-track { list-style: none; margin: 0; padding: 4px 0 6px; gap: 10px; animation-duration: 52s; }
+.film-track { list-style: none; margin: 0; padding: 4px 0 6px; gap: 10px; animation-duration: 68s; }
 .film:hover .film-track { animation-play-state: paused; }
 .poster {
   position: relative; flex: none; width: 112px; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden;
@@ -1055,8 +1055,6 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 
 /* ---------- Chess ---------- */
 .chess { gap: 12px; }
-.chess-btn { all: unset; cursor: pointer; display: block; border-radius: 9px; }
-.chess-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .chess-board {
   position: relative; display: grid; grid-template-columns: repeat(8, 1fr);
   width: 200px; aspect-ratio: 1; border-radius: 8px; overflow: hidden;
@@ -1068,6 +1066,17 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 .chess-board i.dk.hl { background: #b9ca43; }
 .chess-board i.hit { box-shadow: inset 0 0 0 2.5px #e5484d; background: #f0a3a3; }
 .chess-board i.dk.hit { background: #d36c5c; }
+.chess-board.is-live { cursor: pointer; touch-action: manipulation; }
+.chess-board i.sel { background: #f7ec74; }
+.chess-board i.dk.sel { background: #bbcb2b; }
+.chess-board i.hint { box-shadow: inset 0 0 0 3px #2f80ed; animation: chess-hint 1.1s ease-in-out infinite; }
+@keyframes chess-hint { 50% { box-shadow: inset 0 0 0 1px #2f80ed; } }
+.chess-pc.is-shake { animation: chess-shake .42s ease-in-out; }
+@keyframes chess-shake { 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 2px 0; } }
+.chess-act { margin-top: -4px; padding: 2px 6px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--link); }
+.chess-act:hover:not(:disabled) { text-decoration: underline; }
+.chess-act:disabled { opacity: .45; }
+.chess-act:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .chess-pc {
   position: absolute; width: 12.5%; height: 12.5%; display: grid; place-items: center;
   font-family: "Apple Symbols", "Segoe UI Symbol", "Noto Sans Symbols 2", "DejaVu Sans", sans-serif;

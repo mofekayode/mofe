@@ -39,12 +39,15 @@ const films = [
   { t: "Interstellar", y: "2014", d: "Christopher Nolan", img: "interstellar" },
   { t: "Silo", y: "2023", d: "Graham Yost", img: "silo", series: true },
   { t: "Inception", y: "2010", d: "Christopher Nolan", img: "inception" },
-  { t: "How I Met Your Mother", y: "2005", d: "Carter Bays and Craig Thomas", img: "himym", series: true },
+  { t: "Severance", y: "2022", d: "Dan Erickson", img: "severance", series: true },
   { t: "The Prestige", y: "2006", d: "Christopher Nolan", img: "prestige" },
-  { t: "The Originals", y: "2013", d: "Julie Plec", img: "originals", series: true },
+  { t: "For All Mankind", y: "2019", d: "Ronald D. Moore, Matt Wolpert and Ben Nedivi", img: "for-all-mankind", series: true },
   { t: "Predestination", y: "2014", d: "The Spierig Brothers", img: "predestination" },
+  { t: "How I Met Your Mother", y: "2005", d: "Carter Bays and Craig Thomas", img: "himym", series: true },
   { t: "Iron Man", y: "2008", d: "Jon Favreau", img: "iron-man" },
+  { t: "Dexter", y: "2006", d: "James Manos Jr.", img: "dexter", series: true, credit: "developed" },
   { t: "mother!", y: "2017", d: "Darren Aronofsky", img: "mother" },
+  { t: "The Originals", y: "2013", d: "Julie Plec", img: "originals", series: true },
   { t: "Avengers: Infinity War", y: "2018", d: "Anthony and Joe Russo", img: "infinity-war" },
 ];
 
@@ -224,7 +227,7 @@ export default function Home() {
                           <li key={i} className="poster" aria-hidden={dup || undefined}>
                             <Image
                               src={`/films/${f.img}.jpg`}
-                              alt={dup ? "" : `${f.t} (${f.y}), ${f.series ? "series created" : "directed"} by ${f.d}`}
+                              alt={dup ? "" : `${f.t} (${f.y}), ${f.series ? `series ${"credit" in f ? f.credit : "created"}` : "directed"} by ${f.d}`}
                               width={112}
                               height={166}
                               sizes="112px"
