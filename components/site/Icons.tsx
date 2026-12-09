@@ -84,3 +84,9 @@ export const UserIcon = (p: P) => (
 export const CommandIcon = (p: P) => (
   <svg {...base} {...p}><path d="M9 6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6Z" /></svg>
 );
+export const PauseIcon = (p: P) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden {...p}><rect x="6.5" y="5" width="4" height="14" rx="1.2" /><rect x="13.5" y="5" width="4" height="14" rx="1.2" /></svg>
+);
+export const ChevronIcon = (p: P) => (
+  <svg {...base} {...p}><path d="m9 6 6 6-6 6" /></svg>
+);

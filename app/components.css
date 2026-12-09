@@ -1410,7 +1410,23 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 .rl-step.is-on .rl-step-n { color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); animation: rl-pulse 1.4s var(--ease) infinite; }
 @keyframes rl-pulse { 0%, 100% { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); } 60% { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 6px color-mix(in srgb, var(--accent) 0%, transparent); } }
 
-.rl-canvas { min-width: 0; padding: 20px 22px 24px; }
+.rl-canvas { position: relative; min-width: 0; padding: 20px 22px 24px; }
+.rl-canvas-h { padding-right: 220px; }
+.rl-player { position: absolute; top: 18px; right: 22px; z-index: 2; display: flex; align-items: center; gap: 6px; }
+.rl-pbtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 34px; min-width: 34px; padding: 0 8px;
+  border-radius: 980px; font-size: 13px; font-weight: 600; color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2);
+  transition: background .2s, opacity .2s, transform .3s var(--ease);
+}
+.rl-pbtn svg { width: 15px; height: 15px; }
+.rl-pbtn:not(:disabled):hover { background: var(--spot); }
+.rl-pbtn:active { transform: scale(.95); }
+.rl-pbtn:disabled { opacity: .3; cursor: default; }
+.rl-pbtn--main { min-width: 104px; padding: 0 14px 0 12px; color: var(--bg); background: var(--text); box-shadow: none; }
+.rl-pbtn--main:not(:disabled):hover { background: var(--text); opacity: .88; }
+.rl-pbtn--main svg { width: 13px; height: 13px; }
+.rl-step { position: relative; overflow: hidden; }
+.rl-step-prog { position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px; background: var(--accent); transform-origin: left; animation: ps-prog linear forwards; }
 .rl-canvas-h { margin-bottom: 18px; }
 .rl-canvas-h span { font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .rl-canvas-h b { display: block; margin-top: 4px; font-size: 20px; font-weight: 650; letter-spacing: -.02em; }
@@ -1542,6 +1558,8 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 
 @media (max-width: 860px) {
   .rl-main { grid-template-columns: 1fr; min-height: 0; }
+  .rl-player { position: static; margin-bottom: 14px; }
+  .rl-canvas-h { padding-right: 0; }
   .rl-rail { position: relative; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .rl-rail::-webkit-scrollbar { display: none; }
   .rl-rail li { flex: none; }

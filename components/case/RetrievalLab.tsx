@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Segmented } from "@/components/motion/Segmented";
 import { cx } from "@/lib/cx";
-import { CheckIcon, LockIcon, PrinterIcon, ReplayIcon, SearchIcon } from "@/components/site/Icons";
+import { CheckIcon, ChevronIcon, LockIcon, PauseIcon, PlayIcon, PrinterIcon, ReplayIcon, SearchIcon } from "@/components/site/Icons";
 
 /*
  * A working miniature of the retrieval path, run in the browser on a synthetic corpus.
@@ -264,7 +264,7 @@ const STAGES = [
 ];
 
 const THRESHOLD = 0.38;
-const PACE = [1900, 1900, 2500, 2100, 2500, 2100, 2000];
+const PACE = [4200, 4200, 5600, 4800, 5600, 4800, 4600];
 const RRF_K = 60;
 const MAX_RRF = 3 / (RRF_K + 1);
 const ORDER = ["site", "routing", "ui", "form", "jam", "jam_ui", "holiday", "rates"];
@@ -675,34 +675,52 @@ export function RetrievalLab() {
   const [draft, setDraft] = useState(SAMPLES[0]);
   const [asked, setAsked] = useState(SAMPLES[0]);
   const [run, setRun] = useState(0);
-  const [stage, setStage] = useState(-1);
-  const [view, setView] = useState<number | null>(null);
+  const [at, setAt] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [finished, setFinished] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLOListElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.25 });
+  const seen = useInView(ref, { once: true, amount: 0.25 });
+  const visible = useInView(ref, { amount: 0.15 });
   const reduce = useReducedMotion();
   const res = useMemo(() => runPipeline(asked, role, rev), [asked, role, rev]);
+  const last = STAGES.length - 1;
 
+  // A new question, role or revision starts the walkthrough again from step 1.
   useEffect(() => {
-    if (!inView) return;
-    setView(null);
-    if (reduce) {
-      setStage(STAGES.length);
-      return;
+    setAt(reduce ? last : 0);
+    setFinished(!!reduce);
+    setPlaying(!reduce);
+  }, [res, run, reduce, last]);
+
+  // Autoplay: one step at a time, only while the lab is on screen and not paused.
+  const live = seen && visible && playing;
+  useEffect(() => {
+    if (!live) return;
+    const t = window.setTimeout(() => {
+      if (at < last) setAt(at + 1);
+      else {
+        setPlaying(false);
+        setFinished(true);
+      }
+    }, PACE[at]);
+    return () => window.clearTimeout(t);
+  }, [live, at, last]);
+
+  const go = (n: number) => {
+    const v = Math.max(0, Math.min(last, n));
+    setPlaying(false);
+    setAt(v);
+    if (v === last) setFinished(true);
+  };
+  const toggle = () => {
+    if (playing) return setPlaying(false);
+    if (finished && at === last) {
+      setFinished(false);
+      setAt(0);
     }
-    setStage(0);
-    let n = 0;
-    let id = 0;
-    const next = () => {
-      id = window.setTimeout(() => {
-        n += 1;
-        setStage(n);
-        if (n < STAGES.length) next();
-      }, PACE[n]);
-    };
-    next();
-    return () => window.clearTimeout(id);
-  }, [inView, res, run, reduce]);
+    setPlaying(true);
+  };
 
   const ask = (q: string) => {
     const v = q.trim();
@@ -716,8 +734,9 @@ export function RetrievalLab() {
     ask(draft);
   };
 
-  const shown = view ?? Math.max(0, Math.min(stage, STAGES.length - 1));
-  const done = stage >= STAGES.length;
+  const shown = at;
+  const done = finished;
+  const started = seen;
 
   // On narrow screens the rail scrolls sideways: keep the current step in view without moving the page.
   useEffect(() => {
@@ -770,18 +789,31 @@ export function RetrievalLab() {
             <li key={s.t}>
               <button
                 type="button"
-                className={cx("rl-step", stage > n && "is-done", stage === n && "is-on", shown === n && "is-shown")}
-                disabled={stage < n}
-                onClick={() => setView(n)}
+                className={cx("rl-step", (n < at || (done && n === at)) && "is-done", n === at && !done && "is-on", shown === n && "is-shown")}
+                onClick={() => go(n)}
                 aria-current={shown === n ? "step" : undefined}
               >
-                <span className="rl-step-n">{stage > n ? <CheckIcon /> : n + 1}</span>
+                <span className="rl-step-n">{n < at || (done && n === at) ? <CheckIcon /> : n + 1}</span>
                 <span className="rl-step-t">{s.t}</span>
+                {n === at && live && <span key={`${at}-${run}-${asked}-${role}-${rev}`} className="rl-step-prog" style={{ animationDuration: `${PACE[at]}ms` }} />}
               </button>
             </li>
           ))}
         </ol>
-        <div className="rl-canvas" aria-live="polite">
+        <div className="rl-canvas">
+          <div className="rl-player" role="group" aria-label="Walkthrough controls">
+            <button type="button" className="rl-pbtn" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous step">
+              <ChevronIcon style={{ transform: "scaleX(-1)" }} />
+            </button>
+            <button type="button" className="rl-pbtn rl-pbtn--main" onClick={toggle} aria-label={playing ? "Pause" : "Play"}>
+              {playing ? <PauseIcon /> : <PlayIcon />}
+              <span>{playing ? "Pause" : finished && at === last ? "Play again" : "Play"}</span>
+            </button>
+            <button type="button" className="rl-pbtn" onClick={() => go(at + 1)} disabled={at === last} aria-label="Next step">
+              <ChevronIcon />
+            </button>
+          </div>
+          <div aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${shown}-${run}-${asked}-${role}-${rev}`}
@@ -795,9 +827,10 @@ export function RetrievalLab() {
                 <b>{STAGES[shown].t}</b>
                 <p>{STAGES[shown].d}</p>
               </div>
-              {stage >= 0 && <StageView i={shown} res={res} role={role} />}
+              {started && <StageView i={shown} res={res} role={role} />}
             </motion.div>
           </AnimatePresence>
+          </div>
         </div>
       </div>
 
