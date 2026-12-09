@@ -13,10 +13,15 @@ import { cx } from "@/lib/cx";
 const QUERY = "reset my password";
 const CHAPTERS = ["Open settings", "Choose Security", "Set a new password"];
 const LENGTH = 90; // seconds in the example video
-const T_TYPE = 1700;
-const T_RESULTS = 3500;
-const T_CLICK = 4300;
-const T_END = 11500;
+const ARTICLES = [
+  { t: "Change or reset your password", d: "Account · Sign-in" },
+  { t: "If you can’t sign in to your account", d: "Account · Recovery" },
+  { t: "Add a recovery email or phone", d: "Account · Security" },
+];
+// The loop opens on a full results page, picks the video, then plays it beside the written steps.
+const T_PICK = 2300;
+const T_CLICK = 3100;
+const T_END = 10900;
 const ease = [0.22, 1, 0.36, 1] as const;
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -44,20 +49,19 @@ export function HelpVideo() {
     return () => cancelAnimationFrame(raf);
   }, [inView, reduce]);
 
-  const typed = QUERY.slice(0, Math.round(Math.min(1, t / T_TYPE) * QUERY.length));
   const watching = t >= T_CLICK;
-  const progress = watching ? Math.min(1, (t - T_CLICK) / (T_END - T_CLICK - 600)) : 0;
+  const progress = watching ? Math.min(1, (t - T_CLICK) / (T_END - T_CLICK - 1500)) : 0;
   const chapter = Math.min(CHAPTERS.length - 1, Math.floor(progress * CHAPTERS.length));
 
   return (
     <div ref={ref} className="glass-panel hv" aria-hidden>
       <div className="hv-bar">
         <b>Help Center</b>
-        <span className={cx("hv-search", !watching && t < T_RESULTS && "is-focus")}>
+        <span className={cx("hv-search", !watching && "is-focus")}>
           <SearchIcon />
           <span className="hv-q">
-            {watching ? QUERY : typed || <em>Describe your issue</em>}
-            {!watching && t < T_TYPE + 300 && <i className="hv-caret" />}
+            {QUERY}
+            {!watching && <i className="hv-caret" />}
           </span>
         </span>
       </div>
@@ -66,36 +70,42 @@ export function HelpVideo() {
         <AnimatePresence mode="wait" initial={false}>
           {!watching ? (
             <motion.div key="results" className="hv-results" exit={{ opacity: 0, scale: 0.98, filter: "blur(4px)", transition: { duration: 0.2 } }}>
-              {t >= T_TYPE + 200 && (
-                <>
-                  <motion.div
-                    className={cx("hv-vres", t >= T_RESULTS && "is-picked")}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.45, ease }}
-                  >
-                    <span className="hv-thumb">
-                      <span className="hv-play" />
-                      <small>1:30</small>
-                    </span>
-                    <span className="hv-vtxt">
-                      <span className="hv-kind">Video</span>
-                      <b>Reset your password in three steps</b>
-                      <small>3 chapters · with written steps</small>
-                    </span>
-                    {t >= T_RESULTS && (
-                      <motion.span className="hv-cursor" initial={{ opacity: 0, x: 40, y: 30 }} animate={{ opacity: 1, x: 0, y: 0 }} transition={{ duration: 0.5, ease }} />
-                    )}
-                  </motion.div>
-                  {[0, 1].map((i) => (
-                    <motion.div key={i} className="hv-ares" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease, delay: 0.12 + i * 0.1 }}>
-                      <span className="hv-kind">Article</span>
-                      <span className="hv-line w1" />
-                      <span className="hv-line w2" />
-                    </motion.div>
-                  ))}
-                </>
-              )}
+              <motion.div className="hv-rhead" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.35 }}>
+                <span className="hv-tabs">
+                  <span className="is-on">All</span>
+                  <span>Videos</span>
+                  <span>Articles</span>
+                </span>
+                <small>4 results</small>
+              </motion.div>
+              <motion.div
+                className={cx("hv-vres", t >= T_PICK && "is-picked")}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.45, ease, delay: 0.08 }}
+              >
+                <span className="hv-thumb">
+                  <span className="hv-play" />
+                  <small>1:30</small>
+                </span>
+                <span className="hv-vtxt">
+                  <span className="hv-kind">Video</span>
+                  <b>Reset your password in three steps</b>
+                  <small>3 chapters · with written steps</small>
+                </span>
+                {t >= T_PICK && (
+                  <motion.span className="hv-cursor" initial={{ opacity: 0, x: 40, y: 30 }} animate={{ opacity: 1, x: 0, y: 0 }} transition={{ duration: 0.5, ease }} />
+                )}
+              </motion.div>
+              {ARTICLES.map((r, i) => (
+                <motion.div key={r.t} className="hv-ares" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease, delay: 0.18 + i * 0.09 }}>
+                  <span className="hv-adoc" />
+                  <span className="hv-atxt">
+                    <b>{r.t}</b>
+                    <small>{r.d}</small>
+                  </span>
+                </motion.div>
+              ))}
             </motion.div>
           ) : (
             <motion.div
@@ -144,14 +154,21 @@ export function HelpVideo() {
                     </span>
                   </div>
                 </div>
-                <ol className="hv-steps">
-                  {CHAPTERS.map((c, i) => (
-                    <li key={c} className={cx(i < chapter && "is-done", i === chapter && "is-on")}>
-                      <span>{i + 1}</span>
-                      {c}
-                    </li>
-                  ))}
-                </ol>
+                <div className="hv-side">
+                  <ol className="hv-steps">
+                    {CHAPTERS.map((c, i) => (
+                      <li key={c} className={cx(i < chapter && "is-done", i === chapter && "is-on")}>
+                        <span>{i + 1}</span>
+                        {c}
+                      </li>
+                    ))}
+                  </ol>
+                  <div className={cx("hv-help", progress >= 1 && "is-ask")}>
+                    <small>Was this helpful?</small>
+                    <span className={cx(progress >= 1 && "is-yes")}>Yes</span>
+                    <span>No</span>
+                  </div>
+                </div>
               </div>
             </motion.div>
           )}
