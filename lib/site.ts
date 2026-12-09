@@ -43,6 +43,54 @@ export const cases: CaseMeta[] = [
     c1: "var(--accent)",
     c2: "var(--accent)",
   },
+  {
+    slug: "always-on",
+    title: "Store outages, caught in minutes",
+    short: "Always-on monitoring",
+    headline: "Notice a store going dark before the owner does, prove it, and keep at it until it’s back.",
+    card: "Always-on store monitoring",
+    sub: "In production at PrepProof",
+    blurb:
+      "When a delivery-app store is paused or switched off, orders stop and nobody is told. This agent checks every store on DoorDash and Uber Eats every 15 minutes, turns clean pauses back on in a scripted browser, hands anything unclear to a person, and checks every fix a minute later.",
+    c1: "var(--accent)",
+    c2: "var(--accent)",
+  },
+  {
+    slug: "fleet-health",
+    title: "Stores that go quiet, caught and proven",
+    short: "Fleet health agent",
+    headline: "Catch the store that quietly stopped earning, prove why with a screenshot, and hand the team one thing to do.",
+    card: "Fleet health agent",
+    sub: "In production at PrepProof",
+    blurb:
+      "Every Monday a sweep checks each store’s sales and disputes against its own history. When one goes quiet, an agent opens the merchant portal with the saved session, reads a screenshot and hands the team a receipt: the proof, the cause and one thing to do.",
+    c1: "var(--accent)",
+    c2: "var(--accent)",
+  },
+  {
+    slug: "agent-retrieval",
+    title: "Retrieval agents can trust",
+    short: "Agent retrieval layer",
+    headline: "Give every agent exact, client-scoped, grounded data, or nothing at all.",
+    card: "Agent retrieval layer",
+    sub: "In production at PrepProof",
+    blurb:
+      "Every PrepProof agent looks things up through one layer. Dollar figures come from tools that add up the ledger, never from text. Proof comes from a search over dispute messages and recaps. A check stops any number it can’t trace, and another client’s data comes back empty.",
+    c1: "var(--accent)",
+    c2: "var(--accent)",
+  },
+  {
+    slug: "multimodal-intelligence",
+    title: "Answers you can see",
+    short: "Multimodal intelligence",
+    headline: "Answer questions about disputed orders by showing the clip, the photo and the complaint.",
+    card: "Multimodal intelligence",
+    sub: "In production at PrepProof",
+    blurb:
+      "PrepProof already holds the proof for most disputed delivery orders: camera clips, photos, complaints and app reports. This system joins them on order, store and time, answers with the clip, the photo and the complaint themselves, and says plainly when the evidence doesn’t show it.",
+    c1: "var(--accent)",
+    c2: "var(--accent)",
+  },
 ];
 
 export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug)!;
