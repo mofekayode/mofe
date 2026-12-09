@@ -28,7 +28,7 @@ const takeOn = [
   },
   {
     say: "Our team spends hours moving information between tools.",
-    own: "Connect the APIs, automate browser steps where needed, and give operators a way to see and resolve failures.",
+    own: "Connect the APIs, automate browser steps where needed, and give your team a simple way to see and fix anything that fails.",
   },
 ];
 
