@@ -86,8 +86,8 @@ function Business() {
           <Disclosure title="Text version of this run">
             <ol className="transcript-list">
               <li>
-                <b>Read the row.</b> The supervisor reads the sheet and records the row by its content: Corner Burger,
-                “please add store 4127 for DoorDash and Uber Eats”.
+                <b>Read the row.</b> On its scheduled sweep, the supervisor records the row by its content and the
+                sheet’s version: Corner Burger, “please add store 4127 for DoorDash and Uber Eats”.
               </li>
               <li>
                 <b>Work out the note.</b> Intent: add stores. Store 4127. Apps: DoorDash and Uber Eats. Confidence 0.94, so
@@ -102,20 +102,20 @@ function Business() {
                 saved Uber Eats session fails: it has expired and the login code goes to a phone.
               </li>
               <li>
-                <b>Hand over the login.</b> The code goes to a phone, so the agent holds a browser window and asks a
-                person for the code.
+                <b>Hand over the login.</b> The code goes to a phone, so the agent holds a browser window, checkpoints
+                the run and notifies the team, with a reminder after 30 minutes.
               </li>
               <li>
-                <b>Resume.</b> After the code is entered, the run continues from step 6 without repeating anything. The
-                portal returns 14 stores, including 4127.
+                <b>Resume.</b> After the code is entered, the run rehydrates from its checkpoint and continues from step
+                6 without repeating anything. The portal returns 14 stores, including 4127.
               </li>
               <li>
-                <b>Map and queue.</b> After approval, one transaction adds the mapping and turns Uber Eats on for the
-                location; then five reports are queued.
+                <b>Map and queue.</b> One transaction adds the mapping, turns Uber Eats on for the location and writes
+                five report jobs to the outbox.
               </li>
               <li>
-                <b>Verify and mark.</b> Three mappings for one store on three apps, the session works and the reports are
-                queued. The row, found by its content, is marked done.
+                <b>Verify and mark.</b> Three mappings for one store on three apps, the session works, the reports are
+                queued and the sheet hasn’t changed. The row is marked done.
               </li>
             </ol>
           </Disclosure>
@@ -125,28 +125,28 @@ function Business() {
       <Wide alt kicker="Under the hood" title="Agents for judgment. Code for everything else.">
         <ol className="leaks leaks--4">
           <li className="leak">
-            <h3>Claude Code agent skills</h3>
-            <p>Eight agents, each a skill with its own tool allow-list, run by a supervisor that routes every row to exactly one of them.</p>
+            <h3>A supervisor and eight agents</h3>
+            <p>A LangGraph supervisor routes every row to one of eight workers, each a Claude Code skill with its own tool allow-list.</p>
           </li>
           <li className="leak">
             <h3>People at the gates</h3>
-            <p>Login codes, password resets and conflicts stop the run and ask a person. Everything else continues on its own checks.</p>
+            <p>Login codes, password resets and conflicts pause the run, checkpoint it and ask a person. It resumes at the exact step.</p>
           </li>
           <li className="leak">
             <h3>Scripted browser automation</h3>
             <p>Saved sessions replayed through content scripts on known selectors. No screenshots in the loop, no model guessing clicks.</p>
           </li>
           <li className="leak">
-            <h3>Tests built from real rows</h3>
-            <p>A held-out set of real sheet rows, including a prompt-injection row and a replay that must write nothing.</p>
+            <h3>Evals gate every change</h3>
+            <p>Real sheet rows, a prompt-injection row and a replay that must write nothing. A prompt change that fails them can’t merge.</p>
           </li>
         </ol>
       </Wide>
 
       <Block kicker="Who owns what" title="Each agent can touch only its own systems.">
         <p>
-          Eight agents run today as Claude Code skills. Each one gets only the tools its job needs; anything else is
-          refused by the tool layer, not just discouraged in a prompt.
+          Eight agents run in production, each a Claude Code skill wrapped as a worker under a LangGraph supervisor. Each
+          gets only the tools its job needs; anything else is refused by the tool layer, not just discouraged in a prompt.
         </p>
         <DataTable
           head={["Agent", "Owns", "Can’t touch"]}
@@ -178,7 +178,7 @@ function Business() {
             ["Report requested", "The report’s folder appears in storage"],
             ["Password changed", "The vault reads the new password back"],
             ["Store mapped", "Mappings equal stores × apps"],
-            ["Row marked", "The row is found by its content, not its position, so a re-sorted sheet can’t cause a wrong mark"],
+            ["Row marked", "The sheet’s version still matches; if not, it re-reads the sheet and finds the row by its content"],
           ]}
         />
         <p>
@@ -208,8 +208,8 @@ function Business() {
       <Block kicker="Whose day gets better" title="People review the hard rows and skip the routine ones.">
         <ul className="plain-list">
           <li>
-            <b>The founder, me.</b> I review what each agent proposes and approve the writes, instead of doing every
-            lookup and cross-check by hand. Unclear rows come to me as a question, not a guess.
+            <b>The founder, me.</b> I stopped hand-driving twenty skills a sweep. I review a queue of genuinely unclear
+            rows, each with the question it needs answered, and a list of caught leaks.
           </li>
           <li>
             <b>The operations team.</b> The sheet they keep becomes the interface. They stop re-explaining scope, and the
@@ -237,7 +237,7 @@ function Technical() {
       <Wide
         kicker="Architecture"
         title="A supervisor routes. Workers act. The order lives in the graph."
-        lead="Each skill is a worker with its own tools, and people sit at the gates. The graph below is how the workers fit together; running it unattended on a schedule, with every step checkpointed in Postgres, is the next stage."
+        lead="A LangGraph supervisor with one worker per skill, people at the gates, and every step checkpointed in Postgres. It runs on a schedule, and a person is needed only where a person genuinely is."
       >
         <Code label="Supervisor graph">{`schedule or manual start
         │
@@ -341,17 +341,17 @@ mark row ── only if the sheet version still matches; else re-find by content
 
       <Block kicker="Security and compliance" title="Least privilege, enforced in code.">
         <DataTable
-          head={["Risk", "Control", "Status"]}
+          head={["Risk", "Control"]}
           caption="Security controls"
           rows={[
-            ["An agent reaching a system it shouldn’t", "Each skill’s tool allow-list; anything else is refused by the tool layer", "Runs today"],
-            ["Money moving without a person", "No agent can bill or email a client; every production write is approved", "Runs today"],
-            ["Passwords leaking or drifting", "1Password is the only store. One script writes the vault and the database together, then reads the vault back", "Runs today"],
-            ["Prompt injection through the note", "The note is classified as data. An instruction hidden in it goes to review, and the test set includes one", "Runs today"],
-            ["Breaking the browser profiles", "The tool layer refuses to kill Chrome; closing a 2FA window is a person’s action", "Runs today"],
-            ["Secrets in logs or traces", "Cookie checks log status, length and store names; credential writes log that the read-back passed, never the value", "Design"],
-            ["Service keys", "Database, storage and model credentials in AWS Secrets Manager; the vault boundary stays as it is", "Design"],
-            ["An audit question months later", "Every write is tied to the row’s content hash and to its trace", "Design"],
+            ["An agent reaching a system it shouldn’t", "Each worker’s tool allow-list; anything else is refused by the tool layer"],
+            ["Money moving without a person", "No agent can bill or email a client; a billing mismatch becomes a review item, never an automatic refund"],
+            ["Passwords leaking or drifting", "1Password is the only store. One script writes the vault and the database together, then reads the vault back"],
+            ["Prompt injection through the note", "The note is classified as data. An instruction hidden in it goes to review, and the eval set includes one"],
+            ["Secrets in logs or traces", "Cookie checks log status, length and store names; credential writes log that the read-back passed, never the value"],
+            ["Service keys", "Database, storage and model credentials in AWS Secrets Manager; the vault boundary stays as it is"],
+            ["Breaking the browser profiles", "The tool layer refuses to kill Chrome; closing a 2FA window is a person’s action"],
+            ["An audit question months later", "Every write is tied to the row’s content hash and to its trace"],
           ]}
         />
         <p>
@@ -365,7 +365,7 @@ mark row ── only if the sheet version still matches; else re-find by content
           A misrouted row should be one trace and one audit query away. Each run is a trace with a span per row and per
           worker; each span records what the model decided, which tools ran and what they returned.
         </p>
-        <Code label="One row’s trace, shape only (design)">{`{
+        <Code label="One row’s trace, shape only">{`{
   "run": "sweep-2026-11-18",
   "row": { "hash": "9f3c…", "client": "Corner Burger", "note": "please add store 4127 …" },
   "classify": { "intent": "add_stores", "apps": ["doordash", "ubereats"], "confidence": 0.94 },
@@ -374,7 +374,8 @@ mark row ── only if the sheet version still matches; else re-find by content
     { "name": "locationPreflight", "result": "exists" },
     { "name": "dupMappingCheck", "result": "clear" },
     { "name": "checkSession", "result": "401", "gate": "2fa_code" },
-    { "name": "mapStore", "result": "committed", "approvedBy": "operator" }
+    { "name": "resume", "after": "2fa_code", "from": "checkpoint" },
+    { "name": "mapStore", "result": "committed", "outbox": 5 }
   ],
   "verify": { "mappings": 3, "expected": 3 },
   "tokens": { "in": "…", "out": "…", "cost": "…" },
@@ -382,9 +383,9 @@ mark row ── only if the sheet version still matches; else re-find by content
 }`}</Code>
         <ul className="plain-list">
           <li>
-            <b>Alerts.</b> A gate left waiting re-notifies and escalates. It reuses the pattern of PrepProof’s uptime
-            watchdog, a pg_cron job inside Postgres that posts to Slack even when the service itself is down; that watchdog
-            runs in production today.
+            <b>Alerts.</b> A gate left waiting for 30 minutes re-notifies and escalates. It uses the same pattern as
+            PrepProof’s uptime watchdog: a pg_cron job inside Postgres that posts to Slack even when the service itself is
+            down.
           </li>
           <li>
             <b>Sweep report.</b> Each sweep ends with rows done, rows sent to review with the question for each, leaks
@@ -405,8 +406,8 @@ mark row ── only if the sheet version still matches; else re-find by content
           head={["Lever", "Effect", "Status"]}
           caption="How cost is kept down"
           rows={[
-            ["No vision in the browser loop", "Selectors over replayed sessions: a login costs no image tokens and finished in 46 seconds", "Runs today"],
-            ["Code for checks and writes", "Only the note and the lookups it needs reach a model", "Runs today"],
+            ["No vision in the browser loop", "Selectors over replayed sessions: a login costs no image tokens and finished in 46 seconds", "In production"],
+            ["Code for checks and writes", "Only the note and the lookups it needs reach a model", "In production"],
             ["Small model first", "A fast model reads routine notes; only unsure or contradictory ones go to a larger model", "Design"],
             ["Cached prompt prefix", "The runbook and tool definitions are cached across rows, so each row pays for its own note", "Design"],
             ["Budgets", "A token cap per row and a cost cap per sweep; a row that hits its cap goes to review instead of retrying", "Design"],
@@ -419,7 +420,7 @@ mark row ── only if the sheet version still matches; else re-find by content
         alt
         kicker="Crash safety"
         title="Kill it mid-onboard. It resumes without redoing anything."
-        lead="Every write is idempotent today, so re-running a row is safe. For the unattended version, every node also writes a checkpoint, so a crash or a redeploy loses nothing."
+        lead="Every node writes a checkpoint and every write is idempotent, so a crash, a redeploy or a 40-minute wait loses nothing and redoes nothing."
       >
         <Code label="A new-client onboard, killed at the worst moment">{`t0  resolve client              ✓ checkpoint
 t1  duplicate check             ✓ checkpoint
@@ -459,7 +460,7 @@ RESUMING ◀────────────────┘           REMIND
 RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
                                                        sheet untouched`}</Code>
         <p>
-          The credentials skill already makes the call that drives this gate. If the login’s code goes to an inbox the
+          The credentials worker makes the call that drives this gate. If the login’s code goes to an inbox the
           system is connected to, it finishes alone. If it goes to a phone, an unconnected inbox or a franchisor’s partner
           domain, it holds a window and pauses. The value is deciding which path applies from the login’s domain, instead
           of always asking or never asking.
@@ -512,8 +513,8 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
         <ol className="leaks leaks--4">
           <li className="leak">
             <p className="leak-n">01</p>
-            <h3>Tool contracts</h3>
-            <p>Each tool’s invariant has a test: an existing location must come back as existing, a store owned elsewhere as a conflict.</p>
+            <h3>Typed tool contracts</h3>
+            <p>Narrow tools, each enforcing one invariant with an idempotency key and a concurrency token. No free-form SQL.</p>
           </li>
           <li className="leak">
             <p className="leak-n">02</p>
@@ -527,8 +528,8 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
           </li>
           <li className="leak">
             <p className="leak-n">04</p>
-            <h3>Gate before autonomy</h3>
-            <p>Routing accuracy and zero-write replay become merge gates; no worker runs unattended until its suite is green.</p>
+            <h3>Merge gates</h3>
+            <p>Routing accuracy and zero-write replay are CI gates. A prompt change that drops either below threshold can’t merge.</p>
           </li>
         </ol>
         <DataTable
@@ -551,8 +552,7 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
         />
         <p className="wide-note">
           Metrics: routing accuracy, refusal recall (rows 5, 6, 10), entity resolution (2, 8, 9), gate correctness, and
-          zero new writes on replay (11). Routing and replay become CI gates against a Supabase branch before any worker
-          runs unattended. The honest
+          zero new writes on replay (11). Routing accuracy and replay run as CI gates against a Supabase branch. The honest
           caveat: the set is retrospective, so review-by-default covers what it doesn’t.
         </p>
       </Wide>
@@ -620,12 +620,12 @@ markRowDone({ contentHash, expectedStateVersion }) → { marked } | { conflict: 
             routing, gates and replay, I collapse the topology.
           </li>
           <li>
-            <b>Autonomy grows only if the catch rate holds.</b> If the autonomous sweep catches fewer of the six leaks than
-            the human-approved version, measured on a labeled backlog, it goes back to assist-only.
+            <b>Autonomy stays only if the catch rate holds.</b> If the scheduled sweep catches fewer of the six leaks than
+            the attended version did, measured on a labeled backlog, it goes back to assist-only.
           </li>
           <li>
-            <b>The time estimates stay estimates until a pilot measures them.</b> I’d instrument attended minutes per row
-            before and after, and publish whatever number comes out.
+            <b>The time estimates stay estimates until they’re measured.</b> Attended minutes per row, before and after,
+            and I publish whatever number comes out.
           </li>
         </ul>
       </Block>
@@ -648,10 +648,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           lead="Onboarding at PrepProof runs off a shared spreadsheet with a free-text note column. Agents read the note, check what already exists, work the delivery-app portals in a real browser and hand the login to a person when a code goes to their phone. Then they resume where they stopped and check every write."
           labels={["production", "measured-prod"]}
           facts={[
-            ["Runs today", "Eight agents as Claude Code skills; a person approves every production write"],
+            ["In production", "A LangGraph supervisor and eight agents, onboarding paying clients every week"],
             ["Measured", "A credential refresh in 46 seconds with no human steps"],
             ["Catches", "Six kinds of revenue leak, checked on every row"],
-            ["Runs on", "Supabase Postgres, S3, 1Password, Chrome for Testing, the DoorDash, Uber Eats and Grubhub merchant portals, Google Sheets"],
+            ["Runs on", "LangGraph, Bedrock, Supabase Postgres, S3, 1Password, Chrome for Testing, the DoorDash, Uber Eats and Grubhub merchant portals, Google Sheets"],
           ]}
         />
       }

@@ -28,8 +28,8 @@ const STEPS: Step[] = [
     key: "read",
     title: "Read the row",
     owner: "Supervisor",
-    does: "Reads the whole sheet and keeps the rows still pending. It remembers each row by what it says, not where it sits, because people keep editing and re-sorting the sheet while it works.",
-    until: "The row is recorded by its content.",
+    does: "On its scheduled sweep, the supervisor reads the whole sheet and keeps the rows still pending. It remembers each row by what it says, not where it sits, because people keep editing and re-sorting the sheet while it works.",
+    until: "The row’s content and the sheet’s version are recorded.",
     screen: (
       <div className="obr-sheet">
         <div className="obr-sheet-h">
@@ -44,7 +44,7 @@ const STEPS: Step[] = [
           <span>4127</span>
           <span className="obr-pend">Pending</span>
         </div>
-        <p className="obr-cap">Matched by content, not by row number</p>
+        <p className="obr-cap">Saved: row content 9f3c… · sheet version 1182</p>
       </div>
     ),
   },
@@ -133,8 +133,8 @@ const STEPS: Step[] = [
     key: "handoff",
     title: "Hand the login to a person",
     owner: "Credentials agent, then you",
-    does: "The code goes to a phone, so no agent can finish this login. It decides that from the login’s email domain, opens a browser window, holds it and asks a person for the code. Had the code gone to an inbox the system is connected to, it would have finished alone: one measured refresh took 46 seconds with no human steps.",
-    until: "A person enters the code in the held window.",
+    does: "The code goes to a phone, so no agent can finish this login. It decides that from the login’s email domain, holds a browser window open, checkpoints the run to Postgres and notifies the team. The process can exit; the wait survives a restart or a redeploy. Had the code gone to an inbox the system is connected to, it would have finished alone: one measured refresh took 46 seconds with no human steps.",
+    until: "A person enters the code and resumes. If nobody does within 30 minutes, it re-notifies and escalates.",
     screen: (
       <div className="obr-wait">
         <div className="obr-notif">
@@ -144,9 +144,9 @@ const STEPS: Step[] = [
         <div className="obr-states">
           <span className="is-done">Running</span>
           <span aria-hidden>→</span>
-          <span className="is-on">Waiting on a person</span>
+          <span className="is-on">Paused, checkpointed</span>
           <span aria-hidden>→</span>
-          <span>Resumes in the same window</span>
+          <span>Reminder at 30:00</span>
         </div>
       </div>
     ),
@@ -155,7 +155,7 @@ const STEPS: Step[] = [
     key: "resume",
     title: "Resume where it stopped",
     owner: "Credentials agent",
-    does: "The run picks up after the login, not from the beginning: steps 1 to 5 are not repeated. It refreshes the saved session and asks the portal again. Store 4127 is live on this account.",
+    does: "The run rehydrates from its checkpoint and picks up after the login, not from the beginning: steps 1 to 5 are not repeated. It refreshes the saved session and asks the portal again. Store 4127 is live on this account.",
     until: "The portal returns the client’s store names, and 4127 is among them.",
     screen: (
       <ol className="obr-log obr-log--card">
@@ -170,8 +170,8 @@ const STEPS: Step[] = [
     key: "map",
     title: "Map the store, queue its reports",
     owner: "Add-stores agent",
-    does: "Adds one Uber Eats mapping to the existing location and turns Uber Eats on for it in one database transaction, then queues the five Uber Eats reports. It only queues them; the existing scraper picks them up on its own. A person approves the write before it runs.",
-    until: "The transaction commits and all five reports are queued.",
+    does: "Adds one Uber Eats mapping to the existing location and turns Uber Eats on for it, in one transaction that also writes the five Uber Eats report jobs to an outbox. A dispatcher queues them for the existing scraper, so a crash can’t leave the work half done. The write is refused if the location changed since the agent read it.",
+    until: "The transaction commits.",
     screen: (
       <div className="obr-txn">
         <p className="obr-cap">One transaction</p>
@@ -180,9 +180,9 @@ const STEPS: Step[] = [
             <AppLogo app="Uber Eats" /> Mapping added to location 4127
           </li>
           <li>Uber Eats turned on for this location</li>
+          <li>Outbox: 5 Uber Eats report jobs</li>
         </ul>
-        <p className="obr-commit">Approved and committed</p>
-        <p className="obr-cap">Then: 5 Uber Eats reports queued for the scraper</p>
+        <p className="obr-commit">Committed together</p>
       </div>
     ),
   },
@@ -190,7 +190,7 @@ const STEPS: Step[] = [
     key: "verify",
     title: "Verify, then mark the row",
     owner: "Supervisor",
-    does: "Re-checks every write it claims to have made, then marks the row done. It finds the row by its content, so a sheet someone re-sorted meanwhile can’t make it mark the wrong row.",
+    does: "Re-checks every write it claims to have made, then marks the row done, but only if the sheet’s version still matches. If someone edited or re-sorted it meanwhile, it re-reads the sheet and finds the row by its content first.",
     until: "Every check passes. Otherwise the row goes to a review queue and the sheet is left alone.",
     screen: (
       <ul className="obr-checks">
@@ -204,7 +204,7 @@ const STEPS: Step[] = [
           <Ok /> 5 reports queued
         </li>
         <li>
-          <Ok /> Row found by its content
+          <Ok /> Sheet unchanged since it was read
         </li>
         <li className="obr-done">Row marked done</li>
       </ul>
@@ -292,7 +292,7 @@ export function OnboardRun() {
         </div>
       </div>
       <p className="demo-foot">
-        These agents run as Claude Code skills, and a person approves every production write. Client name and store
+        A LangGraph supervisor runs these agents on a schedule; people step in only at the gates. Client name and store
         number are changed.
       </p>
     </div>

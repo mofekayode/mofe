@@ -6,7 +6,7 @@ const RUN = [
   { n: "1", k: "Read the note", out: "“please add store 4127 for DoorDash and Uber Eats”", chip: "Done", tone: "ok" },
   { n: "2", k: "Check what exists", out: "Already on DoorDash · add Uber Eats only", chip: "Done", tone: "ok" },
   { n: "3", k: "Open the portal", out: "Saved session replayed · login needed", chip: "Done", tone: "ok" },
-  { n: "4", k: "Hand over the login", out: "Code went to a phone · window held for a person", chip: "Waiting on you", tone: "warn" },
+  { n: "4", k: "Hand over the login", out: "Code went to a phone · run checkpointed, paused", chip: "Waiting on you", tone: "warn" },
   { n: "5", k: "Resume and verify", out: "Store live · one mapping added · row marked", chip: "Next", tone: "neutral" },
 ];
 
