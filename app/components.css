@@ -303,6 +303,7 @@ html[data-theme="dark"] .vtab-pill { background: #232327; }
 .codeblock { margin: 0; border-radius: var(--r-md); overflow: hidden; background: #0b0b0d; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
 .codeblock figcaption { padding: 10px 16px; font-size: 12px; font-weight: 600; color: #8e8e93; border-bottom: 1px solid rgba(255, 255, 255, .07); }
 .codeblock pre { margin: 0; padding: 16px; overflow-x: auto; font-family: var(--mono); font-size: 13px; line-height: 1.7; letter-spacing: 0; color: #d1d1d6; }
+.codeblock + .codeblock { margin-top: 16px; }
 
 .transcript { max-width: 860px; margin: 28px auto 0; }
 .transcript-list { display: grid; gap: 12px; padding-left: 1.2em; list-style: decimal; color: var(--text-2); font-size: 16px; }
@@ -1078,7 +1079,7 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 .obr-item.is-wait .obr-n { color: #1d1d1f; background: var(--warn); }
 .obr-t { display: grid; gap: 1px; font-size: 14.5px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
 .obr-t small { font-size: 12px; font-weight: 500; color: var(--text-3); }
-.obr-panel { padding: clamp(20px, 3vw, 34px); min-height: 520px; }
+.obr-panel { padding: clamp(20px, 3vw, 34px); min-height: 520px; min-width: 0; }
 .obr-owner { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
 .obr-title { margin-top: 6px; font-size: clamp(22px, 2.2vw, 28px); font-weight: 700; letter-spacing: -.03em; }
 .obr-screen { margin-top: 18px; padding: 16px; border-radius: 18px; background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; }
@@ -1133,7 +1134,7 @@ html[data-theme="dark"] .ks-pill { background: #2a2a2e; }
 .obr-done { margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); font-weight: 700; color: var(--ok); }
 @media (max-width: 860px) {
   .obr-body { grid-template-columns: 1fr; }
-  .obr-list { grid-template-columns: repeat(8, 1fr); gap: 4px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .obr-list { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 10px; border-right: 0; border-bottom: 1px solid var(--line); }
   .obr-item { grid-template-columns: 1fr; justify-items: center; padding: 6px 0; }
   .obr-t { display: none; }
   .obr-panel { min-height: 0; }

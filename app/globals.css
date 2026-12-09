@@ -888,6 +888,8 @@ a.tile:hover { transform: translateY(-6px); }
 .case-section + .case-section { padding-top: 0; }
 .case-section.section--alt { padding-top: clamp(72px, 10vw, 136px); margin-bottom: clamp(72px, 10vw, 136px); }
 .case-grid { display: grid; grid-template-columns: 4fr 8fr; gap: clamp(28px, 5vw, 80px); }
+.case-grid > * { min-width: 0; }
+.case-body :not(pre) > code { font-family: var(--mono); font-size: .88em; letter-spacing: 0; }
 .case-grid > h2 {
   position: sticky; top: calc(var(--nav-h) + 52px + 36px); align-self: start;
   font-size: clamp(28px, 3vw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -.035em;
