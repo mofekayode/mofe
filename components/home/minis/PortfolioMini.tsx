@@ -1,14 +1,15 @@
 import type { CSSProperties } from "react";
-import { AppLogo } from "@/components/site/Logos";
+import { SiteLogo } from "@/components/site/Logos";
 import v from "./visuals.module.css";
+import p from "./PortfolioMini.module.css";
 
-/** Home-card visual for fleet health: orders kept coming while disputes stopped, and the portal screenshot that says why. */
+/** Home-card visual for portfolio health: nearby homes kept booking while this home's Site B bookings stopped, and the dashboard screenshot that says why. */
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-// 13 weeks. Orders hold steady; disputes run at their usual rate, then stop for the last five weeks.
-const ORDERS = [74, 79, 72, 77, 81, 75, 78, 73, 76, 80, 74, 77, 75];
-const DISPUTES = [2, 1, 2, 2, 1, 2, 1, 2, 0, 0, 0, 0, 0];
+// 13 weeks. Similar homes nearby book steadily on Site B; home 6034 takes about two a week, then none for the last three.
+const NEARBY = [31, 34, 30, 33, 36, 32, 35, 31, 33, 34, 32, 35, 33];
+const HOME = [2, 3, 2, 1, 2, 2, 3, 2, 1, 2, 0, 0, 0];
 
 function Warn() {
   return (
@@ -19,36 +20,36 @@ function Warn() {
   );
 }
 
-export function FleetHealthMini() {
+export function PortfolioMini() {
   return (
     <div className="mock">
       <div className={`${v.stage} stagger`}>
         <div className={`${v.panel} ${v.chart}`} style={at(0)}>
           <div className={v.head}>
             <span>
-              <AppLogo app="DoorDash" />
-              <b>Store 30418</b>
+              <SiteLogo site="Site B" />
+              <b>Home 6034</b>
             </span>
             <span className={v.kicker}>Monday sweep</span>
           </div>
           <div className={v.weeks} aria-hidden>
-            <div className={v.silence}>
-              <span>0 disputes in 5 weeks</span>
+            <div className={p.quiet}>
+              <span>0 in 3 weeks</span>
             </div>
-            {ORDERS.map((o, i) => (
+            {NEARBY.map((n, i) => (
               <div key={i} className={v.week} style={{ gridColumn: i + 1 }}>
-                <span className={v.bar} style={{ "--h": `${(o / 90) * 82}%` } as CSSProperties} />
+                <span className={v.bar} style={{ "--h": `${(n / 40) * 82}%` } as CSSProperties} />
                 <span className={v.disp}>
-                  {DISPUTES[i] === 0 ? <i className={v.zero} /> : Array.from({ length: DISPUTES[i] }, (_, k) => <i key={k} />)}
+                  {HOME[i] === 0 ? <i className={v.zero} /> : Array.from({ length: HOME[i] }, (_, k) => <i key={k} />)}
                 </span>
               </div>
             ))}
           </div>
           <p className={v.axis}>
-            <span>Orders, weekly</span>
-            <span>Disputes</span>
+            <span>Similar homes nearby, weekly</span>
+            <span>Home 6034</span>
           </p>
-          <p className={v.stat}>152 orders in two weeks · ≈8 disputes expected · 0 filed</p>
+          <p className={v.stat}>Nearby homes kept booking · ≈6 expected here · 0 came</p>
         </div>
 
         <div className={v.shot} style={at(1)}>
@@ -56,7 +57,7 @@ export function FleetHealthMini() {
             <i />
             <i />
             <i />
-            <span>Merchant portal · store 30418</span>
+            <span>Site B host dashboard · home 6034</span>
           </div>
           <div className={v.shotBody}>
             <div className={v.side} aria-hidden>
@@ -66,20 +67,26 @@ export function FleetHealthMini() {
               <i />
             </div>
             <div className={v.portal}>
-              <p className={v.portalTitle}>Store 30418</p>
+              <p className={`${v.portalTitle} ${p.titleRow}`}>
+                Home 6034
+                <span className={p.listed}>Listed</span>
+              </p>
               <p className={v.banner}>
-                <Warn /> This store has been deactivated.
+                <Warn /> Calendar sync stopped.
                 <span className={v.vbox} aria-hidden>
                   <span className={v.vtag}>Vision read</span>
                 </span>
               </p>
-              <i className={v.ln} style={{ width: "90%" }} />
-              <i className={v.ln} style={{ width: "70%" }} />
+              <div className={p.cal} aria-hidden>
+                {Array.from({ length: 14 }, (_, i) => (
+                  <i key={i} />
+                ))}
+              </div>
             </div>
           </div>
           <p className={v.read}>
-            <span>Portal status + banner</span>
-            <b>Deactivated by platform</b>
+            <span>Status + screenshot</span>
+            <b>Calendar sync broken</b>
           </p>
         </div>
       </div>

@@ -13,12 +13,23 @@ import { AppLogo, type AppName } from "@/components/site/Logos";
 const ease = [0.22, 1, 0.36, 1] as const;
 const DWELL = 6500;
 
+/** Reduced-motion preference, applied after hydration so the first client render matches the server's. */
+function useReduce() {
+  const pref = useReducedMotion();
+  const [on, setOn] = useState(false);
+  useEffect(() => setOn(!!pref), [pref]);
+  return on;
+}
+
 /** Steps through `n` frames every `ms` while mounted (or stays on the last frame for reduced motion). */
 function useTicker(n: number, ms: number, loop = true) {
-  const reduce = useReducedMotion();
-  const [i, setI] = useState(reduce ? n - 1 : 0);
+  const reduce = useReduce();
+  const [i, setI] = useState(0);
   useEffect(() => {
-    if (reduce) return;
+    if (reduce) {
+      setI(n - 1);
+      return;
+    }
     const t = window.setInterval(() => setI((x) => (x + 1 < n ? x + 1 : loop ? 0 : x)), ms);
     return () => window.clearInterval(t);
   }, [n, ms, loop, reduce]);
@@ -71,7 +82,7 @@ function Car() {
 }
 
 function Disputes() {
-  const reduce = useReducedMotion();
+  const reduce = useReduce();
   const at = useTicker(8, 750, false);
   const arrived = reduce || at >= 2;
   const flagged = at >= 3;
@@ -526,7 +537,7 @@ function AiOps() {
 
 const PRODUCTS: Array<{ id: string; tab: string; title: string; text: string; View: () => ReactNode }> = [
   { id: "disputes", tab: "Dispute chargebacks", title: "Automated dispute recovery", text: "When a delivery app charges a restaurant for a missing item, PrepProof gathers the evidence, files the dispute and gets the money back.", View: Disputes },
-  { id: "monitor", tab: "Store monitoring", title: "Always-On store monitoring", text: "Watches client storefronts across delivery apps and helps keep restaurants taking orders.", View: Monitor },
+  { id: "monitor", tab: "Store monitoring", title: "Store monitoring", text: "Watches client storefronts across delivery apps and helps keep restaurants taking orders.", View: Monitor },
   { id: "recon", tab: "Sales reconciliation", title: "Accounting reconciliation", text: "Puts delivery-app reports and deposits side by side, across every location.", View: Recon },
   { id: "wait", tab: "Wait time & cancelled orders", title: "Wait-time and cancellation recovery", text: "Recovers revenue from avoidable driver waits and cancelled orders.", View: Wait },
   { id: "rep", tab: "Reputation management", title: "Reputation management", text: "Keeps track of reviews across locations and surfaces the ones that need attention.", View: Reputation },

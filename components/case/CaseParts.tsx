@@ -30,7 +30,7 @@ export function CaseHero({
           </Link>
         </div>
         <p className="eyebrow" data-hero style={v({ "--i": 1 })}>
-          PrepProof case study · {meta.title}
+          Case study · {meta.title}
         </p>
         <h1 className="case-title" data-hero style={v({ "--i": 2 })}>
           {title}

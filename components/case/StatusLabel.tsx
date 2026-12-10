@@ -7,8 +7,8 @@ export type LabelKind = "production" | "proposed" | "measured-prod";
 
 const LABELS: Record<LabelKind, { text: string; def: string }> = {
   production: {
-    text: "In production at PrepProof",
-    def: "Running in PrepProof’s systems today. Client names and store numbers are changed.",
+    text: "In production",
+    def: "Running in production today. Client and industry details are changed.",
   },
   proposed: {
     text: "Proposed next step",

@@ -28,7 +28,7 @@ const takeOn = [
     say: "Someone reads every request, checks three systems, and decides what happens next.",
     fix: "AI agents",
     own: "Build agents that read the request, look things up and take the next step, with a person approving anything risky and a record of every decision.",
-    done: "PrepProof’s onboarding agents, in production.",
+    done: "Multi-agent workflow systems, in production.",
   },
   {
     say: "We copy data between tools by hand, and some of them have no API.",

@@ -1,7 +1,11 @@
 import type { CSSProperties } from "react";
+import { SiteLogo } from "@/components/site/Logos";
 import v from "./visuals.module.css";
 
-/** Home-card visual for the retrieval layer: two sources give two figures, the ledger’s is quoted, and every claim is cited. */
+/**
+ * Home-card visual for the retrieval layer: the payout ledger and the owner statement give two figures,
+ * the ledger’s is quoted, and every sentence is cited.
+ */
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
@@ -31,55 +35,55 @@ function Lock() {
   );
 }
 
-export function RetrievalMini() {
+export function LedgerMini() {
   return (
     <div className="mock">
       <div className={`${v.stage} stagger`}>
         <div className={`${v.panel} ${v.q}`} style={at(0)}>
           <span className={v.av} aria-hidden>
-            C
+            O
           </span>
-          <p>“How much did you win back for my Riverton store in October? Show me the proof.”</p>
+          <p>“How much did my Pinecrest cabin earn in October? Show me the proof.”</p>
         </div>
 
         <div className={`${v.panel} ${v.src} ${v.ledger}`} style={at(1)}>
           <p className={v.srcHead}>
-            <Sigma /> Ledger tool
+            <Sigma /> Payout ledger
           </p>
-          <p className={`${v.fn} ${v.mono}`}>get_totals · Riverton · Oct</p>
+          <p className={`${v.fn} ${v.mono}`}>get_totals · Pinecrest · Oct</p>
           <p className={v.big}>$13,980</p>
           <p className={`${v.note} ${v.okT}`}>Exact, to the cent</p>
         </div>
 
         <div className={`${v.panel} ${v.src} ${v.recap}`} style={at(2)}>
           <p className={v.srcHead}>
-            <Doc /> October recap
+            <Doc /> October statement
           </p>
           <div className={v.txt} aria-hidden>
             <i style={{ width: "92%" }} />
             <i style={{ width: "64%" }} />
           </div>
           <p className={`${v.big} ${v.struck}`}>$12,430</p>
-          <p className={`${v.note} ${v.warnT}`}>Written before the late wins</p>
+          <p className={`${v.note} ${v.warnT}`}>Generated before late payouts</p>
         </div>
 
         <div className={`${v.panel} ${v.answer}`} style={at(3)}>
           <p>
-            You won back <b>$13,980</b> at Riverton in October.<sup>1 2 3</sup>
+            Pinecrest earned <b>$13,980</b> in October.<sup>1 2 3</sup>
           </p>
           <div className={v.cites}>
             <span className={v.cite}>
-              <b>1</b> Dispute message · 1A2B3C4D
+              <b>1</b> <SiteLogo site="Site A" /> Payout notice · 3F7B9C25
             </span>
             <span className={v.cite}>
-              <b>2</b> Dispute message · 7KQ2M
+              <b>2</b> <SiteLogo site="Site C" /> Payout notice · H6TQ2
             </span>
             <span className={v.cite}>
-              <b>3</b> Order proof
+              <b>3</b> Guest message
             </span>
           </div>
           <p className={v.scope}>
-            <Lock /> Scoped to this client’s stores. Anyone else’s come back as 0 rows.
+            <Lock /> Scoped to this owner’s homes. Anyone else’s come back as 0 rows.
           </p>
         </div>
       </div>

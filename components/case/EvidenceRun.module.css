@@ -1,4 +1,4 @@
-/* Multimodal run (case study). Shared demo chrome comes from .demo and .obr-* in app/components.css. */
+/* Evidence run (case study): one disputed stay. Shared demo chrome comes from .demo and .obr-* in app/components.css. */
 
 /* ---------- Evidence picker in the demo bar ---------- */
 .pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -45,7 +45,7 @@
 .scope li.on { background: var(--card); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent); }
 .scope li.none b { color: var(--text-2); }
 
-/* ---------- Step 3: the order ---------- */
+/* ---------- Step 3: the booking ---------- */
 .rec { border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .recH { display: flex; justify-content: space-between; gap: 10px; padding: 9px 14px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--text-3); }
 .rec dl { margin: 0; padding: 8px 14px 12px; display: grid; gap: 7px; }
@@ -87,7 +87,7 @@
 .scrub { display: grid; gap: 6px; }
 .track { position: relative; height: 22px; border-radius: 6px; background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
 .win { position: absolute; top: 0; bottom: 0; border-radius: 6px; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
-.pickup { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--warn); }
+.checkin { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 2px; background: var(--warn); }
 .tick { position: absolute; top: 5px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; background: var(--text-3); }
 .tick.tickHit { background: var(--ok); }
 .head { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--text); transition: left .35s cubic-bezier(.22, 1, .36, 1); }
@@ -97,7 +97,7 @@
 .key { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-3); }
 .key i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 3px; vertical-align: -1px; }
 .keyWin { background: color-mix(in srgb, var(--accent) 30%, transparent); }
-.keyPick { background: var(--warn); width: 3px !important; }
+.keyIn { background: var(--warn); width: 3px !important; }
 .keyKf { background: var(--text-3); width: 4px !important; }
 .tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12.5px; color: var(--text-3); }
 .tag { padding: 2px 8px; border-radius: 6px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0; color: var(--text-2); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); }
@@ -110,21 +110,22 @@
 .boxTagHit { fill: #30d158; }
 .boxTxt { font-family: var(--mono); font-size: 8px; fill: #121416; }
 @media (prefers-reduced-motion: no-preference) {
-  .drop { animation: drop 1.6s cubic-bezier(.22, 1, .36, 1) both; }
+  .carry { animation: carry 1.6s cubic-bezier(.22, 1, .36, 1) both; }
   .live { animation: blink 1.4s steps(2, jump-none) infinite; }
 }
-@keyframes drop { from { transform: translateY(-12px); } to { transform: none; } }
+/* The cleaner walks the bag of used linens a step toward the car. */
+@keyframes carry { from { transform: translateX(-14px); } to { transform: none; } }
 @keyframes blink { 50% { opacity: .2; } }
 .dot { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #ff453a; vertical-align: 1px; }
 
 /* ---------- Step 5: the photo ---------- */
 .photoRow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
-.photo { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #6c7379; box-shadow: inset 0 0 0 1px var(--line); }
+.photo { position: relative; aspect-ratio: 4 / 3; border-radius: 12px; overflow: hidden; background: #d8d2c6; box-shadow: inset 0 0 0 1px var(--line); }
 .photo svg { display: block; width: 100%; height: 100%; }
 .photoTag { position: absolute; left: 8px; top: 8px; padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600; color: #fff; background: rgba(0, 0, 0, .5); }
-.ocr { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; color: #fff; background: rgba(0, 0, 0, .58); }
-.ocr b { font-family: var(--mono); letter-spacing: 0; }
-.ocr span { margin-left: auto; color: #5be37d; font-weight: 600; }
+.joinBar { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: 8px; font-size: 11.5px; color: #fff; background: rgba(0, 0, 0, .58); }
+.joinBar b { font-family: var(--mono); letter-spacing: 0; }
+.joinBar span { margin-left: auto; color: #5be37d; font-weight: 600; }
 .empty {
   display: grid; place-content: center; gap: 4px; aspect-ratio: 4 / 3; padding: 16px; border-radius: 12px; text-align: center;
   border: 1.5px dashed var(--line-2); color: var(--text-3); font-size: 13px;

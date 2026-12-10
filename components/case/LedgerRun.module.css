@@ -1,4 +1,4 @@
-/* Retrieval run (case study). Layout and step list come from the shared .demo and .obr-* rules. */
+/* Ledger run (case study): one owner question, retrieved step by step. Layout and step list come from the shared .demo and .obr-* rules. */
 
 /* Let the panel shrink to its column, so wide screens never push the demo past its container. */
 .root :global(.obr-panel) { min-width: 0; }
@@ -36,9 +36,10 @@
 .call b { font-weight: 600; color: var(--text); }
 .call i { font-style: normal; color: var(--ok); }
 .call em { font-style: normal; color: var(--text-3); }
-.store { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-family: var(--font); font-size: 14px; letter-spacing: -.01em; white-space: normal; }
-.store b { font-weight: 600; color: var(--text); }
-.store small { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
+.home { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); font-family: var(--font); font-size: 14px; letter-spacing: -.01em; white-space: normal; }
+.home b { font-weight: 600; color: var(--text); }
+.home small { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); }
+.homeIc { width: 18px; height: 18px; flex: none; margin-right: -4px; color: var(--accent); }
 .logos { display: inline-flex; gap: 6px; margin-left: auto; }
 .zero { padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 9%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ok) 35%, transparent); font-size: 13.5px; line-height: 1.5; color: var(--text); }
 .zero b { color: var(--ok); }

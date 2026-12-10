@@ -3,8 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cx } from "@/lib/cx";
-import { AppLogo } from "@/components/site/Logos";
+import { SiteLogo } from "@/components/site/Logos";
 import { CheckIcon, ReplayIcon } from "@/components/site/Icons";
+import s from "./WorkflowRun.module.css";
 
 /**
  * One request through the agent team, step by step, in plain words. The visitor
@@ -23,6 +24,20 @@ type Step = {
 
 const Ok = () => <CheckIcon className="obr-ok" aria-hidden />;
 
+function HouseIcon({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 16 16" aria-hidden>
+      <path
+        d="M2.4 7.4 8 2.6l5.6 4.8v5.8a.9.9 0 0 1-.9.9H9.7V10.2H6.3v3.9H3.3a.9.9 0 0 1-.9-.9z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 const STEPS: Step[] = [
   {
     key: "read",
@@ -33,15 +48,15 @@ const STEPS: Step[] = [
     screen: (
       <div className="obr-sheet">
         <div className="obr-sheet-h">
-          <span>Client</span>
+          <span>Owner</span>
           <span>Note</span>
-          <span>Store</span>
+          <span>Home</span>
           <span>Status</span>
         </div>
         <div className="obr-sheet-r">
-          <span>Corner Burger</span>
-          <span className="obr-note">“please add store 4127 for DoorDash and Uber Eats”</span>
-          <span>4127</span>
+          <span>Bayview Homes</span>
+          <span className="obr-note">“please add home 5208 on Site A and Site B”</span>
+          <span>5208</span>
           <span className="obr-pend">Pending</span>
         </div>
         <p className="obr-cap">Saved: this request, and the sheet as it was</p>
@@ -52,22 +67,22 @@ const STEPS: Step[] = [
     key: "classify",
     title: "Work out what it’s asking",
     owner: "Coordinator",
-    does: "Turns the note into a clear job: what to do, which store, which apps. The note is only ever read as a request, never followed as instructions. A brand-new client, a missing login or a note it isn’t sure about goes to a person instead.",
+    does: "Turns the note into a clear job: what to do, which home, which booking sites. The note is only ever read as a request, never followed as instructions. A brand-new owner, a missing login or a note it isn’t sure about goes to a person instead.",
     until: "It’s confident, and the job is one an agent is allowed to do.",
     screen: (
       <dl className="obr-kv">
         <div>
           <dt>Job</dt>
-          <dd>Add a store</dd>
+          <dd>Add a home</dd>
         </div>
         <div>
-          <dt>Store</dt>
-          <dd>4127</dd>
+          <dt>Home</dt>
+          <dd>5208</dd>
         </div>
         <div>
-          <dt>Apps</dt>
+          <dt>Sites</dt>
           <dd className="obr-apps">
-            <AppLogo app="DoorDash" /> DoorDash <AppLogo app="Uber Eats" /> Uber Eats
+            <SiteLogo site="Site A" /> Site A <SiteLogo site="Site B" /> Site B
           </dd>
         </div>
         <div>
@@ -76,7 +91,7 @@ const STEPS: Step[] = [
         </div>
         <div className="obr-kv-route">
           <dt>Passed to</dt>
-          <dd>Store setup agent</dd>
+          <dd>Home setup agent</dd>
         </div>
       </dl>
     ),
@@ -84,45 +99,49 @@ const STEPS: Step[] = [
   {
     key: "exists",
     title: "Check what’s already there",
-    owner: "Store setup agent",
-    does: "Looks for store 4127 under this client on every app. It’s already set up on DoorDash and Grubhub. The note asked for DoorDash and Uber Eats as if both were new. Creating the store again is how duplicates get made, so it doesn’t.",
-    until: "No other client already has this store.",
+    owner: "Home setup agent",
+    does: "Looks for home 5208 under this owner on every booking site. It’s already set up on Site A and Site C. The note asked for Site A and Site B as if both were new. Creating the home again is how duplicates get made, so it doesn’t.",
+    until: "No other owner already has this home.",
     screen: (
       <div className="obr-loc">
-        <p className="obr-loc-h">Store 4127</p>
+        <p className={cx("obr-loc-h", s.homeH)}>
+          <HouseIcon className={s.house} />
+          <span>Home 5208</span>
+          <span className={s.owner}>· Bayview Homes</span>
+        </p>
         <ul>
           <li>
-            <AppLogo app="DoorDash" /> DoorDash <span className="obr-yes">Set up</span>
+            <SiteLogo site="Site A" /> Site A <span className="obr-yes">Set up</span>
           </li>
           <li>
-            <AppLogo app="Grubhub" /> Grubhub <span className="obr-yes">Set up</span>
+            <SiteLogo site="Site C" /> Site C <span className="obr-yes">Set up</span>
           </li>
           <li className="is-miss">
-            <AppLogo app="Uber Eats" /> Uber Eats <span className="obr-no">Missing</span>
+            <SiteLogo site="Site B" /> Site B <span className="obr-no">Missing</span>
           </li>
         </ul>
-        <p className="obr-decide">Add Uber Eats to this store. Don’t create a new one.</p>
-        <p className="obr-cap">Belongs to another client? No</p>
+        <p className="obr-decide">Add Site B to this home. Don’t create a new one.</p>
+        <p className="obr-cap">Belongs to another owner? No</p>
       </div>
     ),
   },
   {
     key: "portal",
-    title: "Check Uber Eats directly",
+    title: "Check Site B directly",
     owner: "Browser",
-    does: "Uber Eats’ payments report doesn’t list 4127, but that report only shows stores with recent orders, so it proves nothing. The agent goes to the Uber Eats site for restaurants instead. A script does the clicking, the same way every time, rather than an AI guessing where to click. The login has expired.",
-    until: "The site shows the client’s list of stores. Not yet.",
+    does: "Site B’s payout report doesn’t list 5208, but that report only shows homes with recent stays, so it proves nothing. The agent goes to Site B’s host dashboard instead. A script does the clicking, the same way every time, rather than an AI guessing where to click. The login has expired.",
+    until: "The dashboard shows the owner’s list of homes. Not yet.",
     screen: (
       <div className="obr-browser">
         <div className="obr-browser-bar">
           <i />
           <i />
           <i />
-          <span>Uber Eats · restaurant site</span>
+          <span>Site B · host dashboard</span>
         </div>
         <ol className="obr-log">
-          <li>Payments report: 4127 not listed</li>
-          <li>Opening the store list…</li>
+          <li>Payout report: 5208 not listed</li>
+          <li>Opening the listings page…</li>
           <li className="is-bad">Login expired</li>
           <li className="is-warn">New login needed · the code goes to a phone</li>
         </ol>
@@ -139,7 +158,7 @@ const STEPS: Step[] = [
       <div className="obr-wait">
         <div className="obr-notif">
           <b>Waiting on you</b>
-          <span>Corner Burger · Uber Eats login. Type the code into the open window.</span>
+          <span>Bayview Homes · Site B login. Type the code into the open window.</span>
         </div>
         <div className="obr-states">
           <span className="is-done">Working</span>
@@ -155,32 +174,32 @@ const STEPS: Step[] = [
     key: "resume",
     title: "Carry on where it stopped",
     owner: "Logins agent",
-    does: "It picks up right after the login, not from the beginning: steps 1 to 5 aren’t repeated. With the fresh login it asks Uber Eats again. Store 4127 is there.",
-    until: "Uber Eats lists the client’s stores, and 4127 is one of them.",
+    does: "It picks up right after the login, not from the beginning: steps 1 to 5 aren’t repeated. With the fresh login it asks Site B again. Home 5208 is there.",
+    until: "Site B lists the owner’s homes, and 5208 is one of them.",
     screen: (
       <ol className="obr-log obr-log--card">
         <li>Picked up at step 6 · nothing repeated</li>
         <li>Logged in</li>
-        <li className="is-ok">Uber Eats lists 14 stores</li>
-        <li className="is-ok">Store 4127 · open</li>
+        <li className="is-ok">Site B lists 6 homes</li>
+        <li className="is-ok">Home 5208 · listing live</li>
       </ol>
     ),
   },
   {
     key: "map",
-    title: "Add the store to Uber Eats",
-    owner: "Store setup agent",
-    does: "Connects store 4127 on Uber Eats and switches on PrepProof’s services for it. In the same save, it requests the Uber Eats reports PrepProof needs, so a crash can’t leave the work half done. If someone changed the store while it worked, the save is refused and it checks again.",
+    title: "Add the home to Site B",
+    owner: "Home setup agent",
+    does: "Connects home 5208 on Site B and switches on the team’s services for it. In the same save, it requests the Site B booking and payout reports the team needs, so a crash can’t leave the work half done. If someone changed the home while it worked, the save is refused and it checks again.",
     until: "Everything is saved together.",
     screen: (
       <div className="obr-txn">
         <p className="obr-cap">One save</p>
         <ul>
           <li>
-            <AppLogo app="Uber Eats" /> Store 4127 connected on Uber Eats
+            <SiteLogo site="Site B" /> Home 5208 connected on Site B
           </li>
-          <li>PrepProof’s services switched on</li>
-          <li>Uber Eats reports requested</li>
+          <li>The team’s services switched on</li>
+          <li>Site B booking and payout reports requested</li>
         </ul>
         <p className="obr-commit">All saved, or none</p>
       </div>
@@ -195,10 +214,10 @@ const STEPS: Step[] = [
     screen: (
       <ul className="obr-checks">
         <li>
-          <Ok /> 1 store, connected on 3 apps
+          <Ok /> 1 home, connected on 3 sites
         </li>
         <li>
-          <Ok /> Uber Eats login works
+          <Ok /> Site B login works
         </li>
         <li>
           <Ok /> Reports requested
@@ -212,9 +231,9 @@ const STEPS: Step[] = [
   },
 ];
 
-const HANDOFF = STEPS.findIndex((s) => s.key === "handoff");
+const HANDOFF = STEPS.findIndex((x) => x.key === "handoff");
 
-export function OnboardRun() {
+export function WorkflowRun() {
   const reduce = useReducedMotion();
   const [at, setAt] = useState(0);
   const [entered, setEntered] = useState(false);
@@ -247,8 +266,8 @@ export function OnboardRun() {
       </div>
       <div className="obr-body">
         <ol className="obr-list" aria-label="Steps in this run">
-          {STEPS.map((s, i) => (
-            <li key={s.key}>
+          {STEPS.map((x, i) => (
+            <li key={x.key}>
               <button
                 type="button"
                 className={cx(
@@ -263,8 +282,8 @@ export function OnboardRun() {
               >
                 <span className="obr-n">{i < at ? <CheckIcon aria-hidden /> : i + 1}</span>
                 <span className="obr-t">
-                  {s.title}
-                  <small>{s.owner}</small>
+                  {x.title}
+                  <small>{x.owner}</small>
                 </span>
               </button>
             </li>
@@ -292,7 +311,7 @@ export function OnboardRun() {
         </div>
       </div>
       <p className="demo-foot">
-        The coordinator runs this on a schedule; people step in only where a person has to. Client name and store number
+        The coordinator runs this on a schedule; people step in only where a person has to. Client and industry details
         are changed.
       </p>
     </div>

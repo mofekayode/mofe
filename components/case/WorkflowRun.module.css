@@ -1,0 +1,4 @@
+/* Rental-specific touches on top of the shared .obr-* run styles. */
+.homeH { display: flex; align-items: center; gap: 8px; }
+.house { width: 16px; height: 16px; flex: none; }
+.owner { font-weight: 500; color: var(--text-3); }

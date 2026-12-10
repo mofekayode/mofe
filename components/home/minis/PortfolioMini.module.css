@@ -1,0 +1,19 @@
+/* Portfolio health card visual: what the shared visuals.module.css lacks. Sized in em, like the rest. */
+
+/* The silent stretch: the last three weeks, where no Site B booking came in. */
+.quiet {
+  position: relative; grid-column: 11 / 14; grid-row: 1; z-index: 0;
+  margin: -1.35em -.25em -.3em; border-radius: .6em;
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--warn) 45%, transparent);
+}
+.quiet span { position: absolute; top: .3em; left: 0; right: 0; text-align: center; font-size: .68em; font-weight: 600; color: var(--warn); white-space: nowrap; }
+
+/* The listing header inside the dashboard screenshot: the name, then a green "Listed" pill beside it
+   (kept left so the "Vision read" tag above the banner never covers it). */
+.titleRow { display: flex; align-items: center; gap: .5em; }
+.listed { padding: .08em .5em; border-radius: 980px; font-size: .82em; font-weight: 600; color: #1f7a3d; background: #e3f5e8; }
+
+/* Two weeks of nights, each one hatched the way a host calendar marks a blocked night. */
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: .22em; }
+.cal i { display: block; height: .8em; border-radius: .18em; background: repeating-linear-gradient(135deg, #c7c7cc 0 .12em, #f2f2f4 .12em .34em); }

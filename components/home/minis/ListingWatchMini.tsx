@@ -1,13 +1,19 @@
 import type { CSSProperties } from "react";
-import { AppLogo } from "@/components/site/Logos";
+import { SiteLogo, type BookingSite } from "@/components/site/Logos";
+import { CabinPhoto } from "@/components/case/ListingWatchRun";
 import v from "./visuals.module.css";
+import m from "./ListingWatchMini.module.css";
 
-/** Home-card visual for always-on monitoring: one sweep across the fleet, one store dark, and what happened to it. */
+/** Home-card visual for listing monitoring: one sweep across every home on every booking site, one listing dark, and what happened to it. */
 
 const at = (i: number) => ({ "--i": i }) as CSSProperties;
 
-const HIT = 55;
-const OFF = new Set([7, 23, 31, 48, 62, 66, 79, 84, 93]);
+const SITES: BookingSite[] = ["Site A", "Site B", "Site C"];
+const HOMES = 16;
+// The paused listing: one home, on one site.
+const HIT = { site: "Site B", home: 10 };
+// Homes closed on purpose (an owner stay, the off-season) are grey on every site and left alone.
+const CLOSED = new Set([3, 8, 14]);
 
 function Check() {
   return (
@@ -17,33 +23,43 @@ function Check() {
   );
 }
 
-export function AlwaysOnMini() {
+export function ListingWatchMini() {
   return (
     <div className="mock">
       <div className={`${v.stage} stagger`}>
-        <div className={`${v.panel} ${v.fleet}`} style={at(0)}>
+        <div className={`${v.panel} ${m.sweep}`} style={at(0)}>
           <div className={v.head}>
             <b>Sweep, 2:07 pm</b>
             <span className={v.kicker}>Every 15 minutes</span>
           </div>
-          <div className={v.dots} aria-hidden>
-            {Array.from({ length: 100 }, (_, i) => (
-              <i key={i} className={i === HIT ? v.hit : OFF.has(i) ? v.off : undefined} />
+          <div className={m.grid} aria-hidden>
+            {SITES.map((site) => (
+              <div key={site} className={m.row}>
+                <SiteLogo site={site} />
+                <span className={m.homes}>
+                  {Array.from({ length: HOMES }, (_, i) => (
+                    <i key={i} className={site === HIT.site && i === HIT.home ? m.hit : CLOSED.has(i) ? m.closed : undefined} />
+                  ))}
+                </span>
+              </div>
             ))}
           </div>
-          <p className={v.legend}>
-            <span style={{ "--sw": "color-mix(in srgb, var(--ok) 42%, transparent)" } as CSSProperties}>Taking orders</span>
-            <span style={{ "--sw": "var(--line-2)" } as CSSProperties}>Closed today, left alone</span>
+          <p className={m.legend}>
+            <span style={{ "--sw": "color-mix(in srgb, var(--ok) 42%, transparent)" } as CSSProperties}>Listed</span>
+            <span style={{ "--sw": "var(--line-2)" } as CSSProperties}>Closed on purpose, left alone</span>
             <span style={{ "--sw": "var(--warn)" } as CSSProperties}>Paused</span>
           </p>
         </div>
 
         <div className={`${v.panel} ${v.incident}`} style={at(1)}>
-          <div className={v.incHead}>
-            <AppLogo app="DoorDash" />
+          <div className={`${v.incHead} ${m.incHead}`}>
+            <span className={m.pic}>
+              <CabinPhoto />
+              <SiteLogo site="Site B" />
+            </span>
             <div>
-              <b>Sunset Wings · store 2186</b>
-              <small>“Paused by the merchant.”</small>
+              <b>Juniper Cabin · home 4417</b>
+              <small>“Paused by the host.”</small>
             </div>
             <span className={v.backOn}>Back on</span>
           </div>

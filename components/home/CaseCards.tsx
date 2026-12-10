@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { cases, type CaseMeta } from "@/lib/site";
 import { Reveal } from "@/components/motion/Reveal";
-import { OnboardMini } from "./minis/OnboardMini";
-import { AlwaysOnMini } from "./minis/AlwaysOnMini";
-import { FleetHealthMini } from "./minis/FleetHealthMini";
-import { RetrievalMini } from "./minis/RetrievalMini";
-import { MultimodalMini } from "./minis/MultimodalMini";
+import { WorkflowMini } from "./minis/WorkflowMini";
+import { EvidenceMini } from "./minis/EvidenceMini";
+import { LedgerMini } from "./minis/LedgerMini";
+import { ListingWatchMini } from "./minis/ListingWatchMini";
+import { PortfolioMini } from "./minis/PortfolioMini";
 
 const VISUAL: Record<string, React.ReactNode> = {
-  "onboarding-orchestrator": <OnboardMini />,
-  "always-on": <AlwaysOnMini />,
-  "fleet-health": <FleetHealthMini />,
-  "agent-retrieval": <RetrievalMini />,
-  "multimodal-intelligence": <MultimodalMini />,
+  "multi-agent-workflows": <WorkflowMini />,
+  "multimodal-evidence": <EvidenceMini />,
+  "grounded-retrieval": <LedgerMini />,
+  "listing-monitoring": <ListingWatchMini />,
+  "portfolio-health": <PortfolioMini />,
 };
 
 function CaseCard({ c, wide }: { c: CaseMeta; wide?: boolean }) {

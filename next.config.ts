@@ -12,7 +12,7 @@ const nextConfig: NextConfig = {
       "agent-retrieval",
       "always-on",
       "fleet-health",
-    ].map((slug) => ({ source: `/work/${slug}`, destination: "/", permanent: false }));
+    ].map((slug) => ({ source: `/work/${slug}`, destination: "/#systems", permanent: false }));
   },
 };
 
