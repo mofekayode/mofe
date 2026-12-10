@@ -88,11 +88,11 @@ export default function Home() {
             <Reveal className="bento-item span-12">
               <article className="card card--feature card--lead">
                 <div className="card-copy">
-                  <p className="eyebrow">PrepProof · Co-founder & CTO, now on contract · 2023 to now</p>
+                  <p className="eyebrow">PrepProof · Co-founder & CTO · 2023 to now</p>
                   <h3 className="card-title">How I built PrepProof’s recovery platform for 10,000+ restaurant locations.</h3>
                   <p className="card-text">
                     From the MVP to a platform hundreds of franchise operators use to recover the revenue they lose to
-                    delivery apps. I stayed on as CTO through two acquisitions and now work with them on contract.
+                    delivery apps. I stayed on as CTO through two acquisitions.
                   </p>
                   <dl className="pp-stats">
                     <div>
@@ -284,8 +284,8 @@ export default function Home() {
           <p className="eyebrow">Contact</p>
           <h2 className="contact-title">Have a project that needs someone to own the build?</h2>
           <p className="lead">
-            Since PrepProof’s acquisition I work with them on contract, so I have room for other clients: remote, with
-            US-hours overlap. If you have a client brief, send it over, even if the scope is still rough.
+            I take on a small number of projects: remote, with US-hours overlap. If you have a client brief, send it
+            over, even if the scope is still rough.
           </p>
           <div className="contact-actions">
             <Magnetic>
