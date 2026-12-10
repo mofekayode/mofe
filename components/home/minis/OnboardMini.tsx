@@ -93,7 +93,7 @@ export function OnboardMini() {
               <dt>
                 <AppLogo app="DoorDash" /> DoorDash
               </dt>
-              <dd className={v.okT}>Already mapped</dd>
+              <dd className={v.okT}>Already set up</dd>
             </div>
             <div>
               <dt>

@@ -85,7 +85,7 @@ const STEPS: Step[] = [
     key: "exists",
     title: "Check what’s already there",
     owner: "Store setup agent",
-    does: "Looks for store 4127 under this client on every app. It’s already set up on DoorDash and Grubhub. The note asked for DoorDash and Uber Eats as if both were new. Creating the store again is exactly how five duplicates were made in September 2026, so it doesn’t.",
+    does: "Looks for store 4127 under this client on every app. It’s already set up on DoorDash and Grubhub. The note asked for DoorDash and Uber Eats as if both were new. Creating the store again is how duplicates get made, so it doesn’t.",
     until: "No other client already has this store.",
     screen: (
       <div className="obr-loc">
@@ -110,7 +110,7 @@ const STEPS: Step[] = [
     key: "portal",
     title: "Check Uber Eats directly",
     owner: "Browser",
-    does: "Uber Eats’ payments report doesn’t list 4127, but that report only shows stores with recent orders, so it proves nothing. The agent goes to the Uber Eats site for restaurants instead, reusing the saved login. A script does the clicking, the same way every time, rather than an AI guessing where to click. The saved login has expired.",
+    does: "Uber Eats’ payments report doesn’t list 4127, but that report only shows stores with recent orders, so it proves nothing. The agent goes to the Uber Eats site for restaurants instead. A script does the clicking, the same way every time, rather than an AI guessing where to click. The login has expired.",
     until: "The site shows the client’s list of stores. Not yet.",
     screen: (
       <div className="obr-browser">
@@ -118,11 +118,11 @@ const STEPS: Step[] = [
           <i />
           <i />
           <i />
-          <span>merchants.ubereats.com/stores</span>
+          <span>Uber Eats · restaurant site</span>
         </div>
         <ol className="obr-log">
           <li>Payments report: 4127 not listed</li>
-          <li>Reusing the saved login…</li>
+          <li>Opening the store list…</li>
           <li className="is-bad">Login expired</li>
           <li className="is-warn">New login needed · the code goes to a phone</li>
         </ol>
@@ -170,7 +170,7 @@ const STEPS: Step[] = [
     key: "map",
     title: "Add the store to Uber Eats",
     owner: "Store setup agent",
-    does: "Connects store 4127 on Uber Eats and switches on PrepProof’s services for it. In the same save, it requests the five Uber Eats reports PrepProof needs, so a crash can’t leave the work half done. If someone changed the store while it worked, the save is refused and it checks again.",
+    does: "Connects store 4127 on Uber Eats and switches on PrepProof’s services for it. In the same save, it requests the Uber Eats reports PrepProof needs, so a crash can’t leave the work half done. If someone changed the store while it worked, the save is refused and it checks again.",
     until: "Everything is saved together.",
     screen: (
       <div className="obr-txn">
@@ -180,7 +180,7 @@ const STEPS: Step[] = [
             <AppLogo app="Uber Eats" /> Store 4127 connected on Uber Eats
           </li>
           <li>PrepProof’s services switched on</li>
-          <li>5 Uber Eats reports requested</li>
+          <li>Uber Eats reports requested</li>
         </ul>
         <p className="obr-commit">All saved, or none</p>
       </div>
@@ -201,7 +201,7 @@ const STEPS: Step[] = [
           <Ok /> Uber Eats login works
         </li>
         <li>
-          <Ok /> 5 reports requested
+          <Ok /> Reports requested
         </li>
         <li>
           <Ok /> Sheet unchanged since it was read

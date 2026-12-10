@@ -23,7 +23,7 @@ const CATCHES = [
   {
     t: "The app switched the store off",
     leak: "A POS integration drops, a tablet dies or loses Wi-Fi, a menu sync fails. The store goes offline with no warning.",
-    fix: "the same sweep. The platform’s own reason, like “POS Integration - Store Availability Webhook”, tells a person what to fix.",
+    fix: "the same sweep. The platform’s own reason, like a POS integration fault, tells a person what to fix.",
   },
   {
     t: "Nobody acted on the alert",
@@ -92,8 +92,8 @@ function Business() {
                 un-pauses it. DoorDash tells no one.
               </li>
               <li>
-                <b>The sweep reads DoorDash.</b> At 2:07 the 15-minute sweep reads status 3 (paused) with DoorDash’s reason,
-                “Store marked paused by merchant.”, and matches the store by its DoorDash ID.
+                <b>The sweep reads DoorDash.</b> At 2:07 the 15-minute sweep reads the store as paused, with DoorDash’s
+                reason, “Paused by the merchant.”, and matches the store by its DoorDash ID.
               </li>
               <li>
                 <b>Alert.</b> It writes one incident row and posts one Slack message. A database trigger books response
@@ -105,8 +105,8 @@ function Business() {
                 a vision read, and a person.
               </li>
               <li>
-                <b>The fix.</b> The browser layer opens the client’s signed-in Chrome profile and runs the scripted
-                reactivation flow. The fix is recorded as a claim.
+                <b>The fix.</b> The browser layer opens the client’s merchant portal and runs the scripted reactivation
+                flow. The fix is recorded as a claim.
               </li>
               <li>
                 <b>A second clock.</b> Recording the fix fires a second trigger that books verification checks at 1, 5 and
@@ -160,11 +160,11 @@ function Business() {
             ["Alert sent", "Slack accepted the post. Whether it landed is recorded separately from the decision to send it"],
             ["Store back on", "A live read one minute after the fix says active, whoever made the fix"],
             ["Incident closed", "The 5- and 10-minute reads still say active, and every step is saved in order"],
-            ["Monitor healthy", "A heartbeat every 60 seconds, checked every 2 minutes from inside the database"],
+            ["Monitor healthy", "A regular heartbeat, checked on a short cycle from inside the database"],
           ]}
         />
         <p>
-          When it can’t read the platform at all, because a saved session expired or the app returned an error, it doesn’t
+          When it can’t read the platform at all, because a login stopped working or the app returned an error, it doesn’t
           guess. It tells me something is broken and tells the restaurant nothing. A blind monitor and a down store are
           different problems, and they go to different people.
         </p>
@@ -202,8 +202,8 @@ function Business() {
             false alarms.
           </li>
           <li>
-            <b>Dark for more than a week.</b> An Uber Eats store offline for over seven days isn’t an incident. It’s listed
-            on the summary instead of being paged every 15 minutes.
+            <b>Dark for a long stretch.</b> An Uber Eats store that has been offline for a long stretch isn’t an incident.
+            It’s listed on the summary instead of being paged on every sweep.
           </li>
           <li>
             <b>The wrong store.</b> Store numbers repeat across brands, and an offboarded store once alerted as a
@@ -234,15 +234,15 @@ function Business() {
 
       <Block alt kicker="The honest arithmetic" title="Sizing one outage, with every number an estimate.">
         <p>
-          These are illustrative estimates, not measured averages. Per-store volume varies tenfold across the fleet, and
-          many outages land off-peak on slow stores where the loss is small.
+          These are illustrative estimates, not measured averages. Per-store volume varies widely, and many outages land
+          off-peak on slow stores where the loss is small.
         </p>
         <DataTable
           head={["Line", "Estimate"]}
           caption="Estimated value of catching one outage"
           rows={[
-            ["A busy store’s DoorDash day", "About $1,800 over a 12-hour service window, so about $150 an hour, more at lunch and dinner"],
-            ["One unnoticed daytime outage", "$150 an hour × 3 hours = $450 of orders at risk"],
+            ["A store’s delivery sales per hour", "Differs from store to store, and runs higher at lunch and dinner"],
+            ["One unnoticed daytime outage", "Hourly sales × the hours it sits dark. At a busy store, a few hours is hundreds of dollars of orders at risk"],
             ["How long it runs unmonitored", "Often 2 to 4 hours, until the next manager check"],
             ["What monitoring recovers", "Not the first few minutes before detection, and not outages someone would have caught anyway: 50 to 70% of the avoidable tail, not 100%"],
             ["What the operator keeps", "The margin on the food, not the order value. Counting order value oversells by about 3×"],
@@ -266,22 +266,22 @@ function Technical() {
       <Wide
         kicker="Architecture"
         title="Two halves that meet in the database."
-        lead="A scheduled sweep finds outages across the whole fleet. An event-driven loop handles one store at a time, in real time. They never call each other: the sweep writes a row, and the row is the event. Shown as I first built it on Sevalla and Supabase; the AWS-native build is further down."
+        lead="A scheduled sweep finds outages across the whole fleet. An event-driven loop handles one store at a time, in real time. They never call each other: the sweep writes a row, and the row is the event. Shown as the hand-built version; the AWS-native build is further down."
       >
-        <Code label="Scheduled detection, event-driven verification">{`SCHEDULED · every 15 min                    EVENT-DRIVEN · real time
-────────────────────────                    ────────────────────────
+        <Code label="Scheduled detection, event-driven verification, simplified">{`SCHEDULED · fleet-wide sweep                EVENT-DRIVEN · real time
+────────────────────────────                ────────────────────────
 
 DoorDash and Uber Eats sweeps
-  saved cookies → merchant API
-  classify: status code + reason text
+  read every enrolled store’s status
+  classify: status + the platform’s reason
   drop: area shutdown, closed hours,
-        dark more than 7 days
+        stores dark for a long stretch
   match: store ID → exact name → else skip
         │
         ▼
-INSERT v2.alwayson_data ──── fires ───────▶ ┌ trg_alwayson_alert_insert
-+ Slack #alwayson-automation                │   book response checks +5, +10
-        │                                   │   (none if an open alert < 20 min)
+write the incident ──── fires ────────────▶ ┌ on a new incident
++ one Slack alert                           │   book response checks
+        │                                   │   (none if one is already open)
         ▼                                   │
 GATE  known-safe pause?                     │
   yes → browser layer: scripted fix         │
@@ -289,22 +289,22 @@ GATE  known-safe pause?                     │
   can’t explain → screenshot + vision       │
         │                                   │
         ▼                                   │
-fix recorded ──── fires ──────────────────▶ ├ trg_alwayson_reactivation_claim
-                                            │   log the claim, book checks +1, +5, +10
+fix recorded ──── fires ──────────────────▶ ├ on a recorded fix
+                                            │   log the claim, book verification checks
                                             ▼
-                                            pg_net POST /v2/alwayson/claimed
-                                            │   x-alwayson-secret, else 401
+                                            an authenticated call to the service
+                                            │   unauthenticated: nothing is armed
                                             ▼
-                                            scheduleRechecks()
-                                            │   one timer per due_at
+                                            schedule the checks
+                                            │   one timer per due check
                                             ▼
-                                            claimAndRun()
+                                            claim and run
                                                 conditional claim · read ONE store live
-                                                post the result · log alwayson_events
+                                                post the result · log an ordered event
 
-WATCHDOG · pg_cron every 2 min, inside Postgres
+WATCHDOG · a scheduled job inside Postgres
   overdue checks · failed Slack posts · stale heartbeats · recovery
-  → me, on a separate webhook, once per problem`}</Code>
+  → me, on a separate alert path, once per problem`}</Code>
         <p className="wide-note">
           Every read runs one loop: reason about the state, verify it against the platform, then act or escalate. The
           interesting code isn’t the happy path. It’s what keeps that loop correct when events fire twice, the service
@@ -315,9 +315,9 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
       <Block alt kicker="Decision 01" title="Scheduled detection, event-driven verification.">
         <p>
           Pure polling is simple, but it’s either too slow or too expensive. Poll every store every minute and you hammer
-          two rate-limited APIs across thousands of storefronts around the clock. Poll every 15 minutes and the
-          confirmation that a fix worked is up to 15 minutes stale, at the exact moment someone is asking “is it back
-          yet?”
+          two rate-limited APIs across thousands of storefronts around the clock. Poll on a slow cadence and the
+          confirmation that a fix worked is up to a full interval stale, at the exact moment someone is asking “is it
+          back yet?”
         </p>
         <p>
           So the cheap, coarse signal finds outages, and the precise signal runs only where it matters. The sweep is one
@@ -339,11 +339,11 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
           head={["Check", "Asks", "Then"]}
           caption="The escalation ladder"
           rows={[
-            ["Fix + 1 min", "Did the fix take?", "Active: “Verified ON by bot”, close. Off: “NOT ON”, tag the teammate and me. Closed: a note, no tag."],
-            ["Fix + 5 min", "Did it stay on?", "Active or closed: silent. Off: escalate and tag both."],
-            ["Fix + 10 min", "Has it refused for ten minutes?", "Hold the incident open, hand it to me, stop automatic attempts."],
-            ["Alert + 5 min", "Has anyone acted?", "Not handled and still off: nudge the on-call teammate."],
-            ["Alert + 10 min", "Has anyone acted yet?", "Not handled and still off: escalate to me. Handled at any point: close quietly."],
+            ["First check after a fix", "Did the fix take?", "Active: “Verified ON by bot”, close. Off: “NOT ON”, tag the teammate and me. Closed: a note, no tag."],
+            ["A later check", "Did it stay on?", "Active or closed: silent. Off: escalate and tag both."],
+            ["Last check after a fix", "Has it kept refusing?", "Hold the incident open, hand it to me, stop automatic attempts."],
+            ["First response check", "Has anyone acted?", "Not handled and still off: nudge the on-call teammate."],
+            ["Second response check", "Has anyone acted yet?", "Not handled and still off: escalate to me. Handled at any point: close quietly."],
           ]}
         />
         <p>
@@ -353,8 +353,8 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
         </p>
         <p>
           Loud messages need a live read. “NOT ON” isn’t sent because a row looked stale; it’s sent because the agent just
-          asked DoorDash and DoorDash said paused. When it can’t read at all (expired cookies, the store missing from the
-          list, an API error), it logs <code>recheck_failed</code> and tells me something is broken. It never tells an
+          asked DoorDash and DoorDash said paused. When it can’t read at all (a login that stopped working, the store
+          missing from the list, an API error), it logs a failed read and tells me something is broken. It never tells an
           operator a store is down on a guess.
         </p>
         <p>
@@ -367,8 +367,8 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
 
       <Block alt kicker="Decision 03" title="A scripted browser, not generic computer use.">
         <p>
-          Reading a store’s status is an API call with a saved session. Logging in, turning a store back on and capturing
-          proof need a real browser: the merchant portals have device checks, bot defenses and no server-to-server path.
+          Reading a store’s status doesn’t need a browser. Turning a store back on and capturing proof do, because both
+          happen in the merchant portal.
         </p>
         <p>
           Generic computer use (screenshot, let a vision model pick where to click, click, repeat) handles screens nobody
@@ -376,12 +376,9 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
           across thousands of stores that must behave the same way every time to count as proof.
         </p>
         <p>
-          So the browser layer is a headed Chrome under Xvfb with a Manifest V3 extension: a content script plus page
-          scripts injected at runtime, talking to a background worker by message. Each portal action is a named message on
-          known selectors, so it runs the same way every time and can be replayed as evidence. One persistent profile per
-          client keeps the merchant sessions signed in for weeks, which skips logins and keeps sessions strong; repeated
-          logins are what trip bot defenses. Status reads replay those cookies into plain fetch calls and never open a
-          browser.
+          So the browser layer is a real browser driven by a scripted extension. Each portal action is a named, scripted
+          step on known page elements, so it runs the same way every time and can be replayed as evidence. Status reads
+          never open a browser at all.
         </p>
         <p>
           A vision model earns its place in one spot: a screen the script didn’t expect, or a free-form banner that decides
@@ -399,11 +396,10 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
           platform turned off for a reason. So there’s one explicit boundary.
         </p>
         <p>
-          <b>Known-safe, so the agent acts.</b> The store is paused (status 3) for a reason it recognizes as
-          merchant-recoverable, like “Store marked paused by merchant” or a stale manual pause. It’s inside its hours, the
-          portal shows the normal resume control, and the store match is clean. The agent runs the scripted flow, then
-          enters the same +1, +5, +10 checks a person’s fix gets, and hands back to a person the moment the fix doesn’t
-          verify.
+          <b>Known-safe, so the agent acts.</b> The store is paused for a reason it recognizes as merchant-recoverable,
+          like a pause the merchant set or a stale manual pause. It’s inside its hours, the portal shows the normal resume
+          control, and the store match is clean. The agent runs the scripted flow, then enters the same follow-up checks a
+          person’s fix gets, and hands back to a person the moment the fix doesn’t verify.
         </p>
         <p>
           <b>Ambiguous, so a person decides.</b> A deactivation for an unknown reason, or one that implies a compliance or
@@ -422,50 +418,49 @@ WATCHDOG · pg_cron every 2 min, inside Postgres
 
       <Block alt kicker="Crash safety" title="Events fire twice. Services restart. One outage is still one incident.">
         <p>
-          Events fire more than once. pg_net can deliver a POST twice, a trigger can fire on a double-click, and deploys
-          land mid-outage. If any of that spawns a second loop, double-alerts a person or loses a check in flight, trust is
-          gone. So each one is treated as expected, not exceptional.
+          Events fire more than once. An outbound call can be delivered twice, a trigger can fire on a double-click, and
+          deploys land mid-outage. If any of that spawns a second loop, double-alerts a person or loses a check in flight,
+          trust is gone. So each one is treated as expected, not exceptional.
         </p>
         <ul className="plain-list">
           <li>
-            <b>One outage, one incident.</b> A new alert for a store that already has an unhandled alert from the last 20
-            minutes books no new checks. A store that flickers paused, active, paused in that window is one incident.
+            <b>One outage, one incident.</b> A new alert for a store that already has a recent unhandled alert books no
+            new checks. A store that flickers paused, active, paused in that window is one incident.
           </li>
           <li>
             <b>Exactly one runner per check.</b> A due check is claimed with a conditional update. Several instances, a
-            re-delivered POST and a boot-time re-arm can race for it, and the database picks one winner. No distributed
-            lock.
+            re-delivered event and a boot-time re-arm can race for it, and the database picks one winner. No
+            distributed lock.
           </li>
           <li>
-            <b>Durable loop state.</b> Timers are a cache; the check rows are the truth. On boot,{" "}
-            <code>recoverRechecks()</code> re-arms every pending check and resets one caught mid-run to pending for one
-            clean re-run. A check more than 10 minutes overdue is skipped, not run late.
+            <b>Durable loop state.</b> Timers are a cache; the saved checks are the truth. On boot, a recovery step
+            re-arms every pending check and resets one caught mid-run for one clean re-run. A check that is too far
+            overdue is skipped, not run late.
           </li>
           <li>
             <b>Never trust memory.</b> Every check re-reads the live platform. The agent’s belief about a store comes from
             DoorDash or Uber Eats, never from “we queued a fix earlier”.
           </li>
         </ul>
-        <Code label="Exactly one runner per check">{`UPDATE v2.alwayson_rechecks
-   SET status = 'running', claimed_at = now()
- WHERE id = $1 AND status = 'pending'
-RETURNING id, alwayson_data_id, delay_minutes, kind;
--- zero rows returned  =>  someone else owns it  =>  do nothing`}</Code>
+        <Code label="Exactly one runner per check, simplified">{`claim(check):
+  mark it running, only if it is still pending
+  nothing changed?  someone else owns it → do nothing
+  otherwise:        read the store live, post, log`}</Code>
         <p>
           In the AWS-native build, Step Functions carries the same guarantees: Wait states are durable timers, and the
           execution name is the outage identity, so the service itself allows one execution per outage.
         </p>
         <Disclosure title="A redeploy in the middle of an outage, minute by minute">
-          <Code label="The +5 check survives a restart">{`2:00  outage alert · +5 response check saved: pending, due_at 2:05
+          <Code label="The +5 check survives a restart, simplified">{`2:00  outage alert · +5 response check saved: pending, due 2:05
 2:03  redeploy · the process dies · its in-memory timer is gone
-      the row still says: pending, due_at 2:05
-      a gap past 3 minutes pages me: the watchdog runs inside Postgres
-2:04  new process boots with ALWAYSON_RECHECK=on
-      recoverRechecks() finds the pending 2:05 check, still ahead
+      the saved check still says: pending, due 2:05
+      the watchdog runs inside Postgres, so the gap pages me
+2:04  a new process boots with the check loop switched on
+      recovery finds the pending 2:05 check, still ahead
       → re-arms its timer · heartbeat resumes
 2:05  the check fires on time, reads the store live, acts
 
-Restart at 2:16 instead: the check is over 10 minutes overdue
+Restart much later instead: the check is too far overdue
 → marked skipped, no late message. The watchdog already owned the gap.`}</Code>
         </Disclosure>
       </Block>
@@ -473,22 +468,22 @@ Restart at 2:16 instead: the check is over 10 minutes overdue
       <Wide
         kicker="The AWS-native build"
         title="Every hand-built piece has a managed counterpart."
-        lead="I built it first on Sevalla and Supabase, then built the AWS-native version. The biggest win: Step Functions’ durable Wait states make the +1, +5, +10 cadence declarative, so “survives a restart” is a platform guarantee instead of code I have to get right."
+        lead="Each piece of the hand-built version maps onto a managed AWS service. The biggest win: Step Functions’ durable Wait states make the check cadence declarative, so “survives a restart” is a platform guarantee instead of code I have to get right."
       >
         <DataTable
-          head={["Hand-built (Sevalla, Supabase)", "AWS-native", "What it buys"]}
+          head={["Hand-built", "AWS-native", "What it buys"]}
           caption="Hand-built pieces and their AWS-native counterparts"
           rows={[
-            ["15-minute Sevalla cron running the sweep", "EventBridge Scheduler → Lambda or Fargate task", "Managed schedule, retries, dead-letter on failure"],
-            ["Trigger plus pg_net POST on the incident write", "An event on the write (DynamoDB stream or EventBridge)", "Native fan-out, no pg_net delivery edge cases"],
-            ["In-memory timers plus recoverRechecks()", "Step Functions state machine with Wait states", "Durable timers; no re-arm-on-boot code"],
+            ["A scheduled job running the sweep", "EventBridge Scheduler → Lambda or Fargate task", "Managed schedule, retries, dead-letter on failure"],
+            ["A database trigger plus an outbound call on the incident write", "An event on the write (DynamoDB stream or EventBridge)", "Native fan-out, no hand-built delivery edge cases"],
+            ["In-memory timers plus a re-arm on boot", "Step Functions state machine with Wait states", "Durable timers; no re-arm-on-boot code"],
             ["Conditional claim in Postgres", "Execution name = outage identity", "One execution per outage, enforced by the service"],
-            ["Store reads with saved cookies", "Lambda for light reads, Fargate for the browser", "Horizontal scale, per-task isolation"],
-            ["Headed Chrome, Xvfb runner, MV3 scripts", "Managed headed-browser runtime on Fargate, same scripted flows", "Real sessions and device checks, without a per-step vision loop"],
+            ["Store status reads", "Lambda for light reads, Fargate for the browser", "Horizontal scale, per-task isolation"],
+            ["A real browser with scripted flows", "Managed headed-browser runtime on Fargate, same scripted flows", "Browsers at scale, without a per-step vision loop"],
             ["Check and event tables", "DynamoDB for loop state, Postgres for incident history", "Fast state, queryable audit trail"],
-            ["pg_cron watchdog", "CloudWatch alarms on heartbeats and state-machine metrics", "A dead watchdog is itself an alarm"],
+            ["A watchdog scheduled inside Postgres", "CloudWatch alarms on heartbeats and state-machine metrics", "A dead watchdog is itself an alarm"],
             ["Slack webhook and bot posts", "SNS → Slack, plus the bot for threads", "Fan-out, retry, delivery tracking"],
-            ["Vault secrets", "Secrets Manager", "Rotation, audit, least-privilege IAM"],
+            ["Secrets in a vault", "Secrets Manager", "Rotation, audit, least-privilege IAM"],
           ]}
         />
         <p className="wide-note">
@@ -507,15 +502,14 @@ Restart at 2:16 instead: the check is over 10 minutes overdue
           head={["Risk", "Control"]}
           caption="Risks and the controls that stop them"
           rows={[
-            ["Session cookies leak", "Read from the vault (Secrets Manager in the AWS build) and attached as request headers. Never logged, never echoed into Slack, never written to an alert."],
-            ["Screenshots show customer details", "Evidence goes to a dedicated S3 bucket under a per-incident prefix, kept briefly and open only to internal users. It’s attached to the incident, never pasted into a channel."],
-            ["The agent turns on a store it shouldn’t", "A small, exact known-safe set; everything else goes to a person. Automatic attempts stop after a fix that doesn’t verify, and every fix gets the +1, +5, +10 checks."],
+            ["Platform logins leak", "Kept in a secrets store (Secrets Manager in the AWS build). Never logged, never echoed into Slack, never written to an alert."],
+            ["Screenshots show customer details", "Evidence goes to dedicated private storage, kept briefly and open only to internal users. It’s attached to the incident, never pasted into a channel."],
+            ["The agent turns on a store it shouldn’t", "A small, exact known-safe set; everything else goes to a person. Automatic attempts stop after a fix that doesn’t verify, and every fix gets the same follow-up checks."],
             ["A monitoring bug changes a store", "Finding and checking only read. A bug there can at worst send a wrong alert; it can never pause or switch off a store."],
             ["An alert about the wrong store", "Match on platform store ID, then exact store name, else skip. A number shared across brands never decides."],
-            ["A forged event arms checks", "The pg_net call carries a shared secret checked against a vault-stored value. Wrong or missing: 401, nothing armed."],
-            ["Repeated logins trip bot defenses", "One persistent Chrome profile per client; reads replay saved cookies; actions run in a real Chrome, so device checks pass."],
-            ["The platform learns who’s operating", "Nothing sent to DoorDash or Uber Eats, and no bucket or identifier they could see, carries the PrepProof name."],
-            ["A developer’s laptop joins the loop", "The check loop and its heartbeat arm only where ALWAYSON_RECHECK=on."],
+            ["A forged event arms checks", "Every event is authenticated before it can arm anything. A call that fails the check arms nothing."],
+            ["The monitor strains a delivery app", "It stays within each platform’s limits: one fleet pass per sweep, and single-store reads only for stores in an active incident."],
+            ["A developer’s laptop joins the loop", "The check loop and its heartbeat run only where they are explicitly switched on."],
             ["Monitoring and billing drift apart", "One enrollment record per store drives both, so a store that leaves drops out of both the same day."],
           ]}
         />
@@ -523,44 +517,42 @@ Restart at 2:16 instead: the check is over 10 minutes overdue
 
       <Block kicker="Logging" title="Every incident is a trace you can replay.">
         <p>
-          Each incident is one <code>alwayson_data</code> row. Every step after it is an ordered{" "}
-          <code>alwayson_events</code> row keyed to it: claimed, screenshot, recheck_on, recheck_off, recheck_closed,
-          recheck_failed, response_nudged, response_escalated, response_resolved. The dashboard’s history view replays any
-          incident from detection to close.
+          Each incident is one saved record. Every step after it is an ordered event keyed to it: the claim, any
+          screenshot, each check’s result (on, off, closed or couldn’t read) and each response step (nudged, escalated,
+          resolved). The dashboard’s history view replays any incident from detection to close.
         </p>
-        <Code label="The incident from the run above, as stored">{`incident   v2.alwayson_data  <row id>
-  platform   doordash · Sunset Wings 2186
-  reason     "paused: Store marked paused by merchant."
-  added_by   doordash-status-check
+        <Code label="The incident from the run above, simplified">{`incident   <incident id>
+  platform   DoorDash · Sunset Wings 2186
+  reason     paused: "Paused by the merchant."
+  source     status sweep
   booked     response +5, +10
 
-events     v2.alwayson_events, in order per check
-  claimed            by the agent · known-safe path
-                     booked verification +1, +5, +10
-  recheck_on    +1   live read: active → "Verified ON by bot"
-                     notified_at set · notify_error empty
-  recheck_on    +5   active · silent
-  recheck_on    +10  active · silent
-  response_resolved  handled · closed quietly`}</Code>
+events     in order, per check
+  claimed          by the agent · known-safe path
+                   booked verification +1, +5, +10
+  check · on  +1   live read: active → "Verified ON by bot"
+                   alert delivered · no delivery error
+  check · on  +5   active · silent
+  check · on  +10  active · silent
+  resolved         handled · closed quietly`}</Code>
         <p>The targets are times, not counts:</p>
         <ul className="plain-list">
           <li>
-            <b>Time to detect.</b> Bounded by the sweep: about 15 minutes at worst, about 7 expected.
+            <b>Time to detect.</b> Bounded by the sweep: one interval at worst, about half of one on average.
           </li>
           <li>
-            <b>Time to a person.</b> The 5-minute response check is a hard ceiling on “nobody has acted”.
+            <b>Time to a person.</b> The first response check is a hard ceiling on “nobody has acted”.
           </li>
           <li>
-            <b>Time to verified.</b> The 1-minute check targets about a minute from fix to confirmation.
+            <b>Time to verified.</b> The first follow-up check targets a confirmation shortly after the fix.
           </li>
           <li>
             <b>Outage-minutes caught.</b> The headline business number, summed across incidents.
           </li>
         </ul>
         <p>
-          Each Slack post records its success or failure on its check row (<code>notified_at</code>,{" "}
-          <code>notify_error</code>), so “we decided to alert” and “the alert landed” are separate, measurable facts. The
-          gap between them is one of the things the watchdog pages on.
+          Each Slack post records its success or failure on its check, so “we decided to alert” and “the alert landed”
+          are separate, measurable facts. The gap between them is one of the things the watchdog pages on.
         </p>
       </Block>
 
@@ -569,54 +561,52 @@ events     v2.alwayson_events, in order per check
           head={["Signal", "Goes to"]}
           caption="Alert paths"
           rows={[
-            ["New outage", "#alwayson-automation, with the store and the platform’s reason"],
-            ["Not handled at 5 minutes", "The on-call teammate, tagged, with a link to the store"],
-            ["Not handled at 10 minutes", "Me"],
+            ["New outage", "The team’s alert channel, with the store and the platform’s reason"],
+            ["Not handled by the first response check", "The on-call teammate, tagged, with a link to the store"],
+            ["Still not handled at the second", "Me"],
             ["Fix didn’t take, or went off again", "The teammate and me: “NOT ON”"],
-            ["Still off 10 minutes after a fix", "Me; the incident is held open"],
-            ["Store closed at the 1-minute check", "A note in the thread, no tag"],
+            ["Still off at the last check after a fix", "Me; the incident is held open"],
+            ["Store closed at the first check", "A note in the thread, no tag"],
             ["Can’t read the platform", "Me: “something is broken”. Never the operator"],
-            ["Watchdog", "Me, on a separate webhook, once per problem"],
+            ["Watchdog", "Me, on a separate alert path, once per problem"],
           ]}
         />
         <p>
           A monitor that can die silently is worse than none, because it sells confidence it isn’t delivering. The service
-          writes a heartbeat every 60 seconds, and each sweep writes its own at the end of a good run. A{" "}
-          <code>pg_cron</code> job inside Postgres checks every 2 minutes, so it keeps working when the service is down.
-          It pages me on four conditions: checks more than 3 minutes overdue, Slack posts that failed, a stale heartbeat
-          (the service silent for over 3 minutes, the sweep for over 22) and recovery. Each problem alerts once, so a long
-          outage isn’t a Slack flood.
+          writes a regular heartbeat, and each sweep writes its own at the end of a good run. A scheduled job inside
+          Postgres checks them on a short cycle, so it keeps working when the service is down. It pages me on four
+          conditions: overdue checks, Slack posts that failed, a stale heartbeat from the service or the sweep, and
+          recovery. Each problem alerts once, so a long outage isn’t a Slack flood.
         </p>
         <p>
-          And what watches the watchdog? On Supabase, managed Postgres is the trust anchor: if the database is down,
-          everything is loudly down. In the AWS-native build, CloudWatch alarms on the heartbeats and state-machine
-          metrics, so a dead watchdog is itself an alarm. Silence means healthy, not unknown.
+          And what watches the watchdog? In the hand-built version, managed Postgres is the trust anchor: if the database
+          is down, everything is loudly down. In the AWS-native build, CloudWatch alarms on the heartbeats and
+          state-machine metrics, so a dead watchdog is itself an alarm. Silence means healthy, not unknown.
         </p>
       </Block>
 
       <Block kicker="Tokens and cost" title="A model only where a rule can’t be written.">
         <p>
-          Almost every decision is code: the status code, the platform’s own reason text, the area-shutdown filter,
-          learned hours, the store match, the gate and the live checks. Those states are known, so code is cheaper, faster
+          Almost every decision is code: the platform’s status, its own reason text, the area-shutdown filter, learned
+          hours, the store match, the gate and the live checks. Those states are known, so code is cheaper, faster
           and the same every time. They spend no model tokens.
         </p>
         <DataTable
           head={["Question", "Answered by", "Why"]}
           caption="Where a model is used and where code is used instead"
           rows={[
-            ["Is the store down?", "Code: status code and the platform’s reason text", "The platform already says so, in words"],
-            ["Real outage, or noise?", "Code: area-shutdown filter, learned hours, the seven-day rule", "The noise has known shapes"],
+            ["Is the store down?", "Code: the platform’s status and reason text", "The platform already says so, in words"],
+            ["Real outage, or noise?", "Code: area-shutdown filter, learned hours, the long-dark rule", "The noise has known shapes"],
             ["Which store is it?", "Code: platform ID, then exact name, else skip", "A guess here is the worst false alarm"],
             ["Safe to turn back on?", "Code: the known-safe gate", "An explicit boundary you can test"],
-            ["Did the fix take?", "Code: live reads at +1, +5 and +10", "The platform is the judge"],
+            ["Did the fix take?", "Code: live follow-up reads", "The platform is the judge"],
             ["What is this screen?", "A vision model, on the screenshot", "The one case no rule was written for"],
           ]}
         />
         <p>
           The real cost is API calls against two rate-limited platforms, not compute, so that’s where the budget goes: one
-          fleet pull every 15 minutes, rechecks that page only until the store appears (one or two requests), saved
-          sessions instead of logins, a browser only for the few actions that need a page, and time budgets per login, per
-          database call and per run.
+          fleet pull per sweep, checks that read only as far as the one store they need, a browser only for the few actions
+          that need a page, and time limits on every login, database call and run.
         </p>
         <p>
           <b>Design.</b> Two controls I’d hold the vision step to: at most one vision read per unexplained state before it
@@ -626,24 +616,23 @@ events     v2.alwayson_events, in order per check
         </p>
       </Block>
 
-      <Block alt kicker="One failure, and what changed" title="The sweep that froze after one restaurant.">
+      <Block alt kicker="One failure, and what changed" title="One stuck step could hold up the whole sweep.">
         <p>
-          On November 12, 2026, a sweep run froze after one restaurant, and its summary never posted. Nothing bounded a
-          single login or a single database call, so one stuck step could hold up the whole fleet pass.
+          A sweep run once froze partway through, and its summary never posted. Nothing bounded a single login or a
+          single database call, so one stuck step could hold up the whole fleet pass.
         </p>
         <p>
-          What changed: each DoorDash login in the sweep gets 90 seconds, each database call 20, and the whole run 12
-          minutes. A stuck login is marked failed and the run moves on. At the 12-minute ceiling the run posts a partial
-          summary that tags me with the restaurant it stuck on and the ones it never reached, then exits cleanly instead of
-          being killed by the next scheduled run. A frozen run also stops the sweep’s heartbeat, which the watchdog pages
-          on after 22 minutes.
+          What changed: each login in the sweep, each database call and the run as a whole now have a time limit. A
+          stuck login is marked failed and the run moves on. At the run’s ceiling it posts a partial summary that tags me
+          with where it stuck and what it never reached, then exits cleanly instead of being killed by the next scheduled
+          run. A frozen run also stops the sweep’s heartbeat, which the watchdog pages on.
         </p>
         <Disclosure title="How I’d debug a false alert">
           <ol className="transcript-list">
             <li>
-              <b>Pull the incident, not opinions.</b> Suppose a teammate says: Always-On reports store 7041 deactivated on
-              DoorDash, but the tablet is taking orders. Read the incident’s reason and timestamp. “Starting point killed”
-              is an area shutdown the filter should have caught, so check whether DoorDash changed its wording.
+              <b>Pull the incident, not opinions.</b> Suppose a teammate says: Always-On reports a store deactivated on
+              DoorDash, but the tablet is taking orders. Read the incident’s reason and timestamp. If it’s DoorDash’s
+              area-shutdown reason, the filter should have caught it, so check whether DoorDash changed its wording.
             </li>
             <li>
               <b>If the reason is real, check the match.</b> Compare the store ID on the mapping with the storefront the
@@ -654,9 +643,9 @@ events     v2.alwayson_events, in order per check
               once, “the bot is wrong” has been the bot being right about a store the person wasn’t looking at.
             </li>
             <li>
-              <b>Replay the checks.</b> If the 1-minute check logged recheck_on, the store really did come back between
-              detection and verification: a short real outage, not a false alarm. If it logged recheck_failed, the agent
-              was blind, not wrong: a session to refresh, not alert logic to fix.
+              <b>Replay the checks.</b> If the first check found the store on, it really did come back between detection
+              and verification: a short real outage, not a false alarm. If the check couldn’t read the platform, the agent
+              was blind, not wrong: a login to fix, not alert logic.
             </li>
             <li>
               <b>Name the bucket and add the row.</b> A suppression slip, a matching bug, a short real outage or a blind
@@ -675,22 +664,22 @@ events     v2.alwayson_events, in order per check
           head={["Layer", "Scenario", "Expected", "Guards"]}
           caption="Regression set"
           rows={[
-            ["Lifecycle", "Merchant pause at peak, stays off", "Alert, nudge at +5, escalate at +10", "Time to alert, missed outages"],
-            ["", "A person fixes it at +2, truly back", "Claim, +1 verified ON, close", "Confirmation accuracy"],
-            ["", "Marked fixed, still paused", "Claim, +1 OFF, tag both", "False “fixed” catch rate"],
-            ["", "Back on, off again within 5 minutes", "+1 ON, +5 OFF, escalate", "Went-off-again detection"],
-            ["", "Claimed fix still off at +10", "Top-of-ladder escalation, held open", "Ladder completeness"],
-            ["Suppression", "DoorDash “Starting point killed”", "No alert", "False-alarm suppression"],
+            ["Lifecycle", "Merchant pause at peak, stays off", "Alert, nudge, then escalate", "Time to alert, missed outages"],
+            ["", "A person fixes it, truly back", "Claim, first check verified ON, close", "Confirmation accuracy"],
+            ["", "Marked fixed, still paused", "Claim, first check OFF, tag both", "False “fixed” catch rate"],
+            ["", "Back on, then off again soon after", "First check ON, a later check OFF, escalate", "Went-off-again detection"],
+            ["", "Claimed fix still off at the last check", "Top-of-ladder escalation, held open", "Ladder completeness"],
+            ["Suppression", "DoorDash area-wide shutdown", "No alert", "False-alarm suppression"],
             ["", "Uber Eats store offline overnight, inside closed hours", "Classified closed, no alert", "Learned hours"],
-            ["", "Uber Eats store offline over 7 days", "No alert, summary only", "Chronic-noise suppression"],
+            ["", "Uber Eats store offline for a long stretch", "No alert, summary only", "Chronic-noise suppression"],
             ["Matching", "Store number shared by two brands", "Resolves to the right enrolled store only", "Wrong-store rate"],
-            ["Isolation", "Cookies expired on the only covering login", "recheck_failed, tag me, nothing to the operator", "Monitor failure kept separate"],
+            ["Isolation", "The only login covering a store can’t be read", "A failed read, tag me, nothing to the operator", "Monitor failure kept separate"],
             ["Durability", "Restart mid-outage, check still ahead", "Recovered on boot, fires on time", "Resume correctness"],
-            ["", "Restart, check over 10 minutes overdue", "Skipped, no late message", "Stale-check suppression"],
-            ["", "Duplicate claimed POST for one row", "One set of checks, one alert", "Exactly-once"],
-            ["Autonomy", "Clean merchant pause, inside hours", "Agent reactivates, +1 ON, close", "No wrong turn-ons"],
+            ["", "Restart, check far overdue", "Skipped, no late message", "Stale-check suppression"],
+            ["", "The same fix event delivered twice", "One set of checks, one alert", "Exactly-once"],
+            ["Autonomy", "Clean merchant pause, inside hours", "Agent reactivates, first check ON, close", "No wrong turn-ons"],
             ["", "Deactivated, unknown or compliance reason", "Agent doesn’t act, escalates", "Gate correctness"],
-            ["", "Agent’s fix claimed, store still off", "+1 OFF, tag people, stop retrying", "Act-then-verify safety"],
+            ["", "Agent’s fix claimed, store still off", "First check OFF, tag people, stop retrying", "Act-then-verify safety"],
             ["", "An API state it can’t explain", "Browser, screenshot, no guess", "Proof over silence"],
           ]}
         />
@@ -701,23 +690,20 @@ events     v2.alwayson_events, in order per check
       </Wide>
 
       <Block alt kicker="On demand" title="Deeper detail.">
-        <Disclosure title="Rate limits: never trip a delivery app">
+        <Disclosure title="Rate limits: stay within what each delivery app allows">
           <ul className="plain-list">
-            <li>The full fleet status pull happens once every 15 minutes, not per store per minute.</li>
-            <li>A recheck pages a login’s store list only until the one store appears, then stops: usually one or two requests.</li>
-            <li>Each DoorDash login in the sweep gets 90 seconds, each database call 20, the whole run 12 minutes. One stuck login can’t freeze the fleet.</li>
-            <li>Reads reuse stored session cookies instead of logging in, which avoids login friction and keeps request patterns ordinary.</li>
+            <li>The full fleet status pull happens once per sweep, not per store per minute.</li>
+            <li>A check reads only as far as it needs to find the one store, then stops.</li>
+            <li>Every login, database call and run in the sweep has its own time limit. One stuck login can’t freeze the fleet.</li>
             <li>The tight-cadence traffic goes only to stores in an active incident, so it’s spent exactly where it matters.</li>
           </ul>
         </Disclosure>
-        <Disclosure title="Known gaps, still live">
+        <Disclosure title="Known limits of the design">
           <ul className="plain-list">
-            <li>Cookies expire, and that login goes blind until they’re refreshed. It surfaces as recheck_failed to me, not a false alert, but coverage has a gap while it lasts.</li>
-            <li>DoorDash and Uber Eats change their reason wording, and a suppression pattern drifts.</li>
+            <li>DoorDash and Uber Eats change their reason wording, and a suppression rule can drift.</li>
             <li>A brand-new Uber Eats store has no learned hours yet, so it falls back to the noisier rule.</li>
-            <li>Workspace screenshots only land from workspace versions new enough to answer the capture request; older ones leave status proof but no image.</li>
           </ul>
-          <p>None of these are theoretical. They’re in the operational notes because they all happened.</p>
+          <p>Neither is theoretical; both came from running it.</p>
         </Disclosure>
         <Disclosure title="Why a plain cron or a straight-line script struggles here">
           <DataTable
@@ -782,7 +768,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ["Runs today", "A 15-minute status sweep, a safe-fix gate, a scripted browser that turns stores back on, and live checks at 1, 5 and 10 minutes"],
             ["Measured", "About 90% of early Uber Eats alerts were stores closed for the night; learning each store’s hours removed that noise"],
             ["Confirms", "Every fix, by a person or the agent, against the live platform a minute later"],
-            ["Runs on", "Sevalla and AWS (EventBridge, Step Functions, DynamoDB, CloudWatch), Supabase Postgres, Slack, S3, headed Chrome"],
+            ["Runs on", "AWS (EventBridge, Step Functions, DynamoDB, CloudWatch), Postgres, Slack, S3, headed Chrome"],
           ]}
         />
       }

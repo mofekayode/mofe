@@ -8,10 +8,13 @@ export const site = {
     "Full-stack engineer and co-founder of PrepProof, previously at Google. Available for contract work with agencies, fractional CTOs and product teams building web apps, backend systems and AI agents.",
 };
 
+/** The AI case studies are offline while they're rewritten. Set to true to list them again. */
+export const casesLive = false;
+
 /** Primary navigation. Items with an `href` are pages; the rest are sections of the home page. */
 export const sections: Array<{ id: string; label: string; href?: string }> = [
   { id: "work", label: "Work" },
-  { id: "systems", label: "AI case studies" },
+  ...(casesLive ? [{ id: "systems", label: "AI case studies" }] : []),
   { id: "resume", label: "Résumé", href: "/resume" },
   { id: "contact", label: "Contact" },
 ];
@@ -94,6 +97,9 @@ export const cases: CaseMeta[] = [
 ];
 
 export const caseBySlug = (slug: string) => cases.find((c) => c.slug === slug)!;
+
+/** The cases linked from the nav, footer, command menu, résumé and sitemap. */
+export const listedCases = casesLive ? cases : [];
 
 export const invite =
   "Have a client with this problem? Send me the workflow, the systems involved, and what a successful pilot would need to prove.";

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Reveal } from "@/components/motion/Reveal";
 import { PrintButton } from "@/components/site/PrintButton";
-import { cases, site } from "@/lib/site";
+import { listedCases, site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Résumé",
@@ -211,15 +211,16 @@ export default function Resume() {
           </div>
         </Reveal>
 
+        {listedCases.length > 0 && (
         <Reveal as="section" className="resume-sec" aria-labelledby="r-designs">
           <h2 id="r-designs">AI case studies</h2>
           <div className="resume-body">
             <p className="resume-note">
-              Agent systems I built at PrepProof, running in production with client details changed. Each has a
+              Agent systems I built, all in production. Client and industry details are changed. Each has a
               business walkthrough and the engineering decisions behind it.
             </p>
             <ul className="resume-links">
-              {cases.map((c) => (
+              {listedCases.map((c) => (
                 <li key={c.slug}>
                   <Link href={`/work/${c.slug}`} className="link-arrow">
                     {c.card}
@@ -235,6 +236,7 @@ export default function Resume() {
             </ul>
           </div>
         </Reveal>
+        )}
 
         <Reveal as="section" className="resume-sec" aria-labelledby="r-skills">
           <h2 id="r-skills">Skills</h2>

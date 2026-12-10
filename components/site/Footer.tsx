@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { cases, site } from "@/lib/site";
+import { listedCases, site } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -10,7 +10,7 @@ export function Footer() {
         </p>
         <nav aria-label="Footer">
           <Link href="/resume">Résumé</Link>
-          {cases.map((c) => (
+          {listedCases.map((c) => (
             <Link key={c.slug} href={`/work/${c.slug}`}>
               {c.short}
             </Link>

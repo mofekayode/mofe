@@ -43,7 +43,7 @@ export function AlwaysOnMini() {
             <AppLogo app="DoorDash" />
             <div>
               <b>Sunset Wings · store 2186</b>
-              <small>“Store marked paused by merchant.”</small>
+              <small>“Paused by the merchant.”</small>
             </div>
             <span className={v.backOn}>Back on</span>
           </div>

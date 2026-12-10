@@ -2,14 +2,17 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
-  // The two interactive reference designs were replaced by real PrepProof case studies.
-  // Links that were already shared land on the case-study list instead of a 404.
+  // Retired case-study pages land on the home page instead of a 404.
   async redirects() {
-    return ["company-knowledge", "quote-desk"].map((slug) => ({
-      source: `/work/${slug}`,
-      destination: "/#systems",
-      permanent: false,
-    }));
+    return [
+      "company-knowledge",
+      "quote-desk",
+      "onboarding-orchestrator",
+      "multimodal-intelligence",
+      "agent-retrieval",
+      "always-on",
+      "fleet-health",
+    ].map((slug) => ({ source: `/work/${slug}`, destination: "/", permanent: false }));
   },
 };
 

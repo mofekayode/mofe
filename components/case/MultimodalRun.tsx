@@ -289,7 +289,7 @@ function Footage({ found }: { found: Found }) {
         <div className={s.key}>
           <span>
             <i className={s.keyWin} />
-            Pickup minus 6 min to plus 1
+            Searched window
           </span>
           <span>
             <i className={s.keyPick} />
@@ -361,7 +361,7 @@ function steps(found: Found): Step[] {
               <dt>App</dt>
               <dd>
                 <DD /> DoorDash
-                <small className={s.mono}>[0-9A-F]{"{8}"}</small>
+                <small>Matched by format</small>
               </dd>
             </div>
             <div>
@@ -422,8 +422,8 @@ function steps(found: Found): Step[] {
       does: (
         <>
           One indexed lookup on order number and app returns the dispute: the store, the pickup time in the store’s own
-          time zone, and what DoorDash charged the store for. From the pickup time it sets the footage window, six minutes
-          before pickup to one minute after.
+          time zone, and what DoorDash charged the store for. From the pickup time it sets a footage window around the
+          pickup.
         </>
       ),
       until: "Exactly one order matches on number and app.",
@@ -586,7 +586,7 @@ function steps(found: Found): Step[] {
             <q>Customer reported missing item: Large Fries.</q>
             <span className={s.ext}>
               <span className={s.tag}>item: fries</span>
-              <span className={s.tag}>issue: missing_item</span>
+              <span className={s.tag}>issue: missing item</span>
             </span>
             <small>Adds: what the store was charged for</small>
           </div>
@@ -638,7 +638,7 @@ function steps(found: Found): Step[] {
       screen: (
         <div>
           <p className={s.claim}>
-            The claim: <span className={s.tag}>fries · missing_item</span>
+            The claim: <span className={s.tag}>fries · missing item</span>
           </p>
           <ul className={s.vt}>
             <li className={s.vtH}>
@@ -684,7 +684,7 @@ function steps(found: Found): Step[] {
         <>
           The answer is built only from what was retrieved, and each claim cites the clip, photo or complaint it rests on.
           Media opens through a short-lived link minted after the scope check. The associate checks it and files the
-          dispute. The text never carries internal ids or PrepProof’s name, because a platform may read it.
+          dispute. The text never carries internal ids, because a platform may read it.
         </>
       ) : (
         <>

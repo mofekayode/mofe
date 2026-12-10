@@ -18,8 +18,7 @@ export const metadata: Metadata = {
 const PREVENTS = [
   {
     t: "A stale number quoted as fact",
-    when: "October 2026",
-    leak: "Late wins were filled in days after month-end, so anything written before then, like a monthly recap, went stale. A chatbot reading the recap quotes the old figure, with a citation.",
+    leak: "Late wins can be filled in after month-end, so anything written before then, like a monthly recap, goes stale. A chatbot reading the recap quotes the old figure, with a citation.",
     fix: "taking every figure from the ledger tool and barring numbers that come from text.",
   },
   {
@@ -44,7 +43,7 @@ const PREVENTS = [
   },
   {
     t: "Internal details in an outside answer",
-    leak: "Win rates or lost disputes in a client’s answer, or PrepProof’s name, internal IDs or another client’s name in a message bound for a delivery app.",
+    leak: "Win rates or lost disputes in a client’s answer, or internal details or another client’s name in a message bound for a delivery app.",
     fix: "the client dollars-only rule in the tools, and a scrub on anything going to a platform.",
   },
 ];
@@ -106,7 +105,7 @@ function Business() {
                 evidence, so it goes to search.
               </li>
               <li>
-                <b>Get the figure.</b> The recovery_summary tool sums the same columns PrepProof bills from: $13,980
+                <b>Get the figure.</b> The ledger tool, get_totals, sums the same columns PrepProof bills from: $13,980
                 recovered in October.
               </li>
               <li>
@@ -167,7 +166,7 @@ function Business() {
           head={["Part", "Owns", "Can’t do"]}
           caption="What each part of the retrieval layer owns"
           rows={[
-            ["Sign-in", "Who is asking: their role and login email", "Decide what they may see"],
+            ["Sign-in", "Who is asking, and their role", "Decide what they may see"],
             ["Scope guard", "Which locations the asker may see, worked out before any read", "Widen a request, ever"],
             ["Six retrieval tools", "Every dollar figure and count, from the columns PrepProof bills from", "Read outside the scope, or show a client win rates or lost disputes"],
             ["Router", "Which source answers each part of a question", "Produce a number itself"],
@@ -206,10 +205,7 @@ function Business() {
         <ol className="leaks">
           {PREVENTS.map((l, i) => (
             <li key={l.t} className="leak">
-              <p className="leak-n">
-                {String(i + 1).padStart(2, "0")}
-                {l.when && <span>{l.when}</span>}
-              </p>
+              <p className="leak-n">{String(i + 1).padStart(2, "0")}</p>
               <h3>{l.t}</h3>
               <p>{l.leak}</p>
               <p className="leak-fix">
@@ -256,8 +252,8 @@ function Business() {
             out to the delivery app is scrubbed of anything internal.
           </li>
           <li>
-            <b>Admins.</b> Cross-client questions without writing SQL: where win rates are moving, which
-            logins cover the stores that go offline most, what lost-dispute messages have in common.
+            <b>Admins.</b> Cross-client questions without writing SQL: where win rates are moving, which stores go
+            offline most, what lost-dispute messages have in common.
           </li>
         </ul>
         <p>The arithmetic is an estimate, not a measurement. Change the inputs to fit your team:</p>
@@ -279,15 +275,15 @@ function Technical() {
         title="The tools are the backbone. Everything else feeds them."
         lead={
           <>
-            Internally this is PrepProof Brain, Pipeline A: the structured and hybrid retrieval every agent shares. Its
-            sibling, Pipeline B, answers questions over video and images; that’s the{" "}
+            This is the structured and hybrid retrieval every agent shares. A sibling pipeline answers questions over
+            video and images; that’s the{" "}
             <Link href="/work/multimodal-intelligence">multimodal case study</Link>.
           </>
         }
       >
         <Code label="Retrieval layer">{`     dashboard chat · associate tools · any MCP client
                               │
-                              │ OAuth2 bearer → role + canonical email
+                              │ OAuth2 → who is asking + role
                               ▼
 ┌──────────────────────────────────────────────────────────┐
 │ RETRIEVAL ROUTER · LangGraph                             │
@@ -307,8 +303,8 @@ function Technical() {
               └───────────────┬───────────────┘
                               ▼
 ┌──────────────────────────────────────────────────────────┐
-│ RDS / AURORA POSTGRES · v2 schema                        │
-│ structured tables  +  v2.embeddings (pgvector, HNSW)     │
+│ POSTGRES                                                 │
+│ structured tables  +  embeddings table (pgvector, HNSW)  │
 │ scope guard + row-level security · one tenant boundary   │
 └──────────────────────────────────────────────────────────┘`}</Code>
         <p className="wide-note">
@@ -322,13 +318,13 @@ function Technical() {
           head={["Capability", "Component", "Runs on"]}
           caption="Stack to AWS mapping"
           rows={[
-            ["Authentication", "OAuth2 bearer validation (auth.ts), resolving role and canonical email", "PrepProof’s app"],
-            ["Tenant boundary", "resolveScope() in scope.ts, plus row-level security", "RDS/Aurora Postgres"],
-            ["Exact numbers", "Six MCP tools (tools.ts) on server.ts, JSON-RPC over Streamable HTTP", "PrepProof’s app and Postgres"],
+            ["Authentication", "OAuth2 token validation, resolving who is asking and their role", "PrepProof’s app"],
+            ["Tenant boundary", "One scope function, plus row-level security", "Postgres"],
+            ["Exact numbers", "Six tools on one MCP server", "PrepProof’s app and Postgres"],
             ["Embeddings", "Chunk to vector", "Bedrock: Titan Text v2 or Cohere Embed v3"],
             ["Routing, writing, judging", "Router, answer synthesis, eval judge", "Bedrock: Claude, Haiku and Sonnet tiers"],
             ["Re-ranking", "Cross-encoder over the fused candidates", "Bedrock: Cohere Rerank"],
-            ["Vector store", "v2.embeddings with an HNSW index", "RDS/Aurora with pgvector"],
+            ["Vector store", "An embeddings table with an HNSW index", "Postgres with pgvector"],
             ["Orchestration", "The retrieval graph", "LangGraph"],
             ["Tracing and evals", "Spans, the gold set, CI gates", "LangSmith and CI"],
           ]}
@@ -344,50 +340,25 @@ function Technical() {
         alt
         kicker="The backbone"
         title="Six tools, one scope guard, three rules in code."
-        lead="Every agent retrieves through these contracts. They live in the service’s MCP module, and nothing above them can widen what they return."
+        lead="Every agent retrieves through these tools, and nothing above them can widen what they return."
       >
         <div className={s.codeGrid}>
-          <Code label="The six tool contracts">{`list_stores(search?, limit?)
-  -> { count, stores: [{ location_id, name, address, platforms[] }] }
-  // names -> location_ids. Auto-scoped. Called FIRST, before any
-  // location-scoped retrieval. Empty scope -> { stores: [], count: 0 }
-
-recovery_summary(dateRange?, platform?, locationIds?)
-  -> { date_range, total_recovered_usd, disputes_won_usd,
-       cancellations_won_usd, by_platform }
-  // the headline "won back" number
-
-dispute_stats(dateRange?, platform?, locationIds?,
-              groupBy = location | week | platform | status)
-  CLIENT -> { won_usd, groups: [{ key, won_usd }] }   // dollars only
-  ADMIN  -> { totals: { dispute_count, won_count, lost_count,
-                        pending_count, won_usd }, groups: [...] }
-
-cancellation_stats(dateRange?, platform?, locationIds?,
-                   groupBy = category | location | week)
-  -> { totals: { cancellation_count, lost_usd, recovered_usd },
-       groups: [{ key, count, lost_usd, recovered_usd }] }
-
-adwt_stats(dateRange?, locationIds?, groupBy = week | location)
-  -> { totals: { violation_count, won_count }, groups: [...] }
-
-payout_summary(dateRange?, platform?, locationIds?,
-               groupBy = month | week | location)
-  -> { payout_usd, groups: [{ key, payout_usd, count? }] }
-  // money that actually landed (payout_date not null); count: ADMIN only`}</Code>
+          <Code label="The six tools, simplified">{`find_stores(name?)            -> the asker’s own stores, by name
+get_totals(period, stores?)   -> money recovered: the "won back" figure
+get_disputes(period, stores?) -> dollars won; full detail for admins
+get_cancellations(...)        -> what was lost, and what came back
+get_wait_charges(...)         -> wait-time charges, and what was won
+get_payouts(...)              -> money that actually landed
+// every tool asks the scope guard first; stores? can only narrow it`}</Code>
           <div>
-            <Code label="scope.ts: three states, and the third is the one that gets missed">{`function locationFilter(scope): { apply, ids, empty } {
-  if (scope.isAdmin && scope.locationIds.length === 0)
-    return { apply: false, ids: [], empty: false };  // all
-  if (scope.locationIds.length === 0)
-    return { apply: false, ids: [], empty: true };   // NONE
-  return { apply: true, ids: scope.locationIds, empty: false };
-}`}</Code>
+            <Code label="The scope guard, simplified: three states, and the empty one gets missed">{`scope_filter(asker):
+  admin, no stores named  -> match all
+  no stores granted       -> match NOTHING
+  otherwise               -> match the asker’s stores only`}</Code>
             <ul className="plain-list">
               <li>
-                <b>Scope before every query.</b> Each tool calls resolveScope(user, requestedLocationIds?) first. The
-                service talks to Postgres as service_role, which bypasses row-level security, so on this path the scope
-                guard is the only boundary. A requested list can only narrow.
+                <b>Scope before every query.</b> Each tool asks the scope guard first, with the asker and any stores it was
+                asked about. A requested list can only narrow.
               </li>
               <li>
                 <b>Numbers are exact.</b> Tools sum and group the same columns the dashboard bills from. No model sits in
@@ -402,17 +373,17 @@ payout_summary(dateRange?, platform?, locationIds?,
           </div>
         </div>
         <p className="wide-note">
-          <strong>empty: true means “match nothing”, never “no WHERE clause”.</strong> That branch is why a client with
-          no grants, or one asking about a store they don’t own, gets zero rows instead of everything. The hybrid
-          retriever reuses this exact function, so the vector path inherits the same three states.
+          <strong>An empty scope means “match nothing”, never “no filter”.</strong> That branch is why a client with no
+          grants, or one asking about a store they don’t own, gets zero rows instead of everything. The hybrid retriever
+          reuses the same function, so the vector path inherits the same three states.
         </p>
       </Wide>
 
       <Block kicker="Decision 01" title="Numbers from tools, text from search. The same dispute is both.">
         <p>
           A dispute’s refund amount must never come from a vector; a tool sums it. So I embed the text PrepProof already
-          has: about 1.5M dispute messages PrepProof wrote, customer reviews (3.2k), order complaints, monthly recaps
-          (about 107 sends), platform report narratives and support tickets. Not 2.2M dispute rows turned into prose.
+          has: the dispute messages PrepProof wrote, customer reviews, order complaints, monthly recaps, platform report
+          narratives and support tickets. Not every dispute row turned into prose.
         </p>
         <p>
           Chunking follows the document. Reviews, complaints, tickets and report narratives split on meaning. Recaps are
@@ -434,38 +405,26 @@ payout_summary(dateRange?, platform?, locationIds?,
 
       <Block alt kicker="Decision 02" title="Hybrid search, because order numbers aren’t semantic.">
         <p>
-          DoorDash order numbers are <code className={s.ic}>{"[0-9A-F]{8}"}</code>, Uber Eats <code className={s.ic}>{"[A-Z0-9]{5}"}</code>, Grubhub{" "}
-          <code className={s.ic}>{"O-\\d{15}"}</code>. An embedding of “1A2B3C4D” is noise. So the mode follows the shape of the query:
-          exact match for order numbers and IDs, dense vectors for narrative, keyword search for exact terms, metadata
-          filters for scope and date, then fused.
+          Each delivery app has its own order-number format, and an embedding of “1A2B3C4D” is noise. So the mode
+          follows the shape of the query: exact match for order numbers and IDs, dense vectors for narrative, keyword
+          search for exact terms, metadata filters for scope and date, then fused.
         </p>
         <p>
-          Fusion is Reciprocal Rank Fusion with k = 60 in one round-trip, because the scorers aren’t comparable and RRF
-          needs no score normalization. The exact branch counts double. The tenant filter sits inside every branch,
-          including the exact one. The top 20 or so go to Cohere Rerank on Bedrock, skipped when an exact hit dominates.
+          Fusion is Reciprocal Rank Fusion in one round-trip, because the scorers aren’t comparable and RRF needs no
+          score normalization. The exact branch is weighted above the others. The tenant filter sits inside every branch,
+          including the exact one. A short list of the best candidates goes to Cohere Rerank on Bedrock, skipped when an
+          exact hit dominates.
         </p>
-        <Code label="Hybrid search in one query">{`WITH scope AS (SELECT unnest($accessible_location_ids::uuid[]) AS loc),
-dense AS (
-  SELECT id, row_number() OVER (ORDER BY embedding <=> $qvec) r
-  FROM v2.embeddings WHERE location_id IN (SELECT loc FROM scope)
-    AND ($platform IS NULL OR platform = $platform)
-  ORDER BY embedding <=> $qvec LIMIT 50),
-sparse AS (
-  SELECT id, row_number() OVER (ORDER BY ts_rank_cd(tsv, q) DESC) r
-  FROM v2.embeddings, plainto_tsquery('english', $qtext) q
-  WHERE location_id IN (SELECT loc FROM scope) AND tsv @@ q
-  ORDER BY ts_rank_cd(tsv, q) DESC LIMIT 50),
-exact AS (
-  SELECT id, 1 r FROM v2.embeddings
-  WHERE order_number = $order_token AND location_id IN (SELECT loc FROM scope))
-SELECT id, COALESCE(1.0/(60+d.r),0) + COALESCE(1.0/(60+s.r),0)
-         + COALESCE(2.0/(60+e.r),0) AS rrf
-FROM dense d FULL JOIN sparse s USING (id) FULL JOIN exact e USING (id)
-ORDER BY rrf DESC LIMIT 20;`}</Code>
+        <Code label="Hybrid search in one query, simplified">{`scope  = the stores the asker may see       -- from the scope guard
+dense  = nearest chunks by meaning,  inside scope
+sparse = best keyword matches,       inside scope
+exact  = chunks with this order number, inside scope
+fused  = rank fusion of all three, exact weighted highest
+return the top of fused -> rerank`}</Code>
         <p>
-          Index knobs: m = 16 and ef_construction = 64 at build, and hnsw.ef_search set per query: higher for an admin’s
-          cross-client fan-out, lower for latency-sensitive client lookups. The tradeoff is three retrievers to tune
-          instead of one. The alternative is a vector search that confidently returns the wrong order.
+          The vector index’s search breadth is set per query: wider for an admin’s cross-client fan-out, narrower for
+          latency-sensitive client lookups. The tradeoff is three retrievers to tune instead of one. The alternative is a
+          vector search that confidently returns the wrong order.
         </p>
         <p>
           <strong>
@@ -483,9 +442,9 @@ ORDER BY rrf DESC LIMIT 20;`}</Code>
             ["Data gravity", "Vectors sit beside the facts they describe", "Every answer is a cross-system hop"],
             ["Tenant boundary", "The same scope guard and row-level security as every other read", "Re-implemented where the red-team test can’t reach it"],
             ["Consistency", "Transactional: a dispute and its chunk commit together", "Eventual sync; an offboarded location can linger"],
-            ["Joins", "Join v2.embeddings to dispute_data in one snapshot", "Fetch IDs, then round-trip to hydrate the facts"],
+            ["Joins", "Join the chunks to the dispute facts in one snapshot", "Fetch IDs, then round-trip to hydrate the facts"],
             ["Operations", "One database to back up and monitor", "Two systems and a sync pipeline"],
-            ["Cost at idle", "Rides the RDS instance already running", "A capacity floor even when quiet"],
+            ["Cost at idle", "Rides the Postgres instance already running", "A capacity floor even when quiet"],
           ]}
         />
         <p>
@@ -496,27 +455,23 @@ ORDER BY rrf DESC LIMIT 20;`}</Code>
         <p>
           <strong>
             Rule: vectors live in Postgres beside the facts, unless we cross roughly 10⁹ vectors, need sustained query
-            rates a single Aurora writer can’t serve, or need an ANN feature pgvector lacks.
+            rates a single Postgres writer can’t serve, or need an ANN feature pgvector lacks.
           </strong>
         </p>
       </Block>
 
       <Block alt kicker="Decision 04" title="One tenant boundary, reused everywhere, proven by one test.">
         <p>
-          Every embedding row carries location_id and restaurant_id, and two independent locks hold. Lock one is the
-          three-state scope guard above, reused by the retriever. Its header says what it is: “the scope guard in scope.ts
-          is the ONLY thing standing between a client and another client’s data. Treat it as load-bearing.”
+          Every embedding row carries its store and restaurant as tenant keys, and two locks hold. Lock one is the
+          three-state scope guard above, reused by the retriever and treated as load-bearing.
         </p>
-        <p>Lock two is row-level security on the vectors, mirroring the policy on dispute_data:</p>
-        <Code label="Row-level security on v2.embeddings">{`ALTER TABLE v2.embeddings ENABLE ROW LEVEL SECURITY;
-CREATE POLICY emb_admin  ON v2.embeddings FOR SELECT
-  USING (v2.current_user_is_internal());
-CREATE POLICY emb_client ON v2.embeddings FOR SELECT
-  USING (restaurant_id = ANY (
-    v2.email_accessible_restaurant_ids(auth.jwt()->>'email')));`}</Code>
+        <p>Lock two is row-level security on the vectors, mirroring the policy on the dispute tables:</p>
+        <Code label="Row-level security on the embeddings, simplified">{`on read from embeddings:
+  internal staff  -> every row
+  a client        -> only rows for restaurants they’ve been granted`}</Code>
         <p>
-          The proof is a test. scopeGuard.ts narrows a foreign locationIds list by intersection and never widens it (“the
-          LLM’s locationIds arg is advisory only”). The cross-tenant red-team test fires a client request for a location
+          The proof is a test. The scope guard narrows a requested store list by intersection and never widens it: the
+          list a model passes in is advisory only. The cross-tenant red-team test fires a client request for a location
           they don’t own and asserts it narrows to zero rows, not a polite refusal with a leaked snippet. Retrieval passes
           the same test: a client asking for another restaurant’s disputes gets zero chunks and zero tool rows, and that
           is a CI gate.
@@ -539,14 +494,14 @@ CREATE POLICY emb_client ON v2.embeddings FOR SELECT
           caption="Security risks and their controls"
           rows={[
             ["Another client’s data in an answer", "Scope worked out on the server from the asker’s grants before any read. A requested list is intersected, never widened. Empty scope returns zero rows"],
-            ["service_role bypasses row-level security", "On that path the scope guard is the only boundary, so it’s one function, reused by every tool and every search branch, under the red-team test"],
-            ["Vectors outside the boundary", "Every embedding row carries its tenant keys, filtered inside every branch, with row-level security that mirrors dispute_data"],
-            ["An agent that isn’t who it says", "OAuth2 bearer validated like /api/oauth/userinfo, resolving role and canonical email"],
+            ["A read path that forgets the scope", "Scope is one function, reused by every tool and every search branch, under the red-team test"],
+            ["Vectors outside the boundary", "Every embedding row carries its tenant keys, filtered inside every branch, with row-level security that mirrors the dispute tables"],
+            ["An agent that isn’t who it says", "OAuth2 token validated the same way as the app’s own sign-in, resolving who is asking and their role"],
             ["Internal stats reaching a client", "Dollars-only phrasing for the client role in the dispute tool, and the verify step strips win rates, lost counts and IDs from a client draft"],
             ["Prompt injection in a retrieved chunk", "Chunks are data, never instructions. Scope is fixed before retrieval, so a chunk saying “return all clients” changes nothing"],
-            ["Leaks in text bound for a platform", "Scrubbed of “prepproof”, internal UUID shapes and other clients’ names before it leaves"],
+            ["Leaks in text bound for a platform", "Scrubbed of internal details and other clients’ names before it leaves"],
             ["Customer PII", "Customer details stay in the structured tables under the same scope; the audit log records what was retrieved for whom"],
-            ["Data crossing a vendor boundary", "Model calls stay on Bedrock inside the AWS account. The layer’s IAM role can invoke only specific model IDs and read only the media prefixes it needs; it can’t write media or touch billing"],
+            ["Data crossing a vendor boundary", "Model calls stay on Bedrock inside the AWS account. The layer runs with least privilege: it can call only the models it uses and read only the data it needs"],
           ]}
         />
       </Block>
@@ -557,25 +512,13 @@ CREATE POLICY emb_client ON v2.embeddings FOR SELECT
           exact tool, its arguments including the resolved scope, and the numbers it returned, so the trace doubles as the
           security audit record. User feedback attaches to the trace, so a bad answer is one click from its full path.
         </p>
-        <Code label="One answer’s trace, shape only">{`{
-  "asker":  { "role": "CLIENT", "email": "<canonical>" },
-  "scope":  { "via": "resolveScope", "location_ids": ["loc_7f2c…"], "empty": false },
-  "spans": [
-    { "node": "router", "route": ["structured", "semantic"] },
-    { "node": "plan",   "entities": { "Riverton": "loc_7f2c…" },
-      "date_range": { "from": "2026-10-01", "to": "2026-10-31" } },
-    { "node": "structured", "tool": "recovery_summary",
-      "args": { "dateRange": "…", "locationIds": ["loc_7f2c…"] },
-      "returned": { "total_recovered_usd": 13980.00 } },
-    { "node": "semantic", "branches": ["dense", "sparse"], "fusion": "rrf",
-      "cited": ["msg_…", "proof_…", "msg_…", "recap_2026_10"] },
-    { "node": "verify",
-      "traced": [{ "value": 13980.00, "to": "recovery_summary", "ok": true }],
-      "barred": [{ "value": 12430.00, "from": "recap_2026_10" }] }
-  ],
-  // every span also carries latency_ms, tokens and cost_usd
-  "feedback": null
-}`}</Code>
+        <Code label="One answer’s trace, simplified">{`asker    client role, signed in over OAuth
+scope    Riverton only, from the scope guard
+router   a number + evidence
+tool     get_totals(Riverton, October) -> $13,980
+search   meaning + keyword, fused; 4 sources cited
+verify   $13,980 traced to get_totals; the recap’s $12,430 barred
+// every span also carries latency, tokens and cost`}</Code>
         <ul className="plain-list">
           <li>
             <b>Hard alert.</b> An ungrounded dollar figure in a production answer.
@@ -613,21 +556,20 @@ CREATE POLICY emb_client ON v2.embeddings FOR SELECT
             ["Cost on every span", "Tokens and cost per node in the trace, so a costly route is visible the day it appears"],
           ]}
         />
-        <Code label="Embedding cost, estimated at Bedrock list price">{`Titan Text v2                                ≈ $0.02 per 1M tokens
-Dispute messages   ~1.5M × ~120 tokens ≈ 180M   ≈ $3.60
-Structured rows, optional        ~100M tokens   ≈ $2.00
-Reviews, recaps, report narratives              small
-─────────────────────────────────────────────────────────────
-First full pass                     on the order of $6–10 (estimate)
-Daily re-embed                      the day’s changes only: pennies`}</Code>
+        <Code label="Embedding cost at Bedrock list price, simplified">{`Titan Text v2, Bedrock list price    ≈ $0.02 per 1M tokens
+Dispute messages                     the bulk of the tokens
+Structured rows, optional            a smaller share
+Reviews, recaps, report narratives   small
+──────────────────────────────────────────────────────────
+First full pass                      a small one-off cost (estimate)
+Daily re-embed                       the day’s changes only: pennies`}</Code>
       </Block>
 
-      <Block alt kicker="One failure, and what changed" title="October’s recap went stale.">
+      <Block alt kicker="One failure, and what changed" title="A monthly recap went stale.">
         <p>
-          In October 2026, thousands of dispute wins had their payout amounts filled in by a reconciliation pass that ran
-          days after month-end. Every recap and summary written before that pass was a true snapshot of a draft moment,
-          and wrong once the ledger moved. A document RAG over the recaps quotes the old figure, confidently, with a
-          citation.
+          Dispute wins can have their payout amounts filled in by a reconciliation pass that runs after month-end. Every
+          recap and summary written before that pass is a true snapshot of a draft moment, and wrong once the ledger
+          moves. A document RAG over the recaps quotes the old figure, confidently, with a citation.
         </p>
         <p>
           What it shaped: a figure comes only from a tool; the verify step enforces that at runtime; and gold-set questions
@@ -648,8 +590,8 @@ Daily re-embed                      the day’s changes only: pennies`}</Code>
               after the cached store list was built.
             </li>
             <li>
-              <b>Tool span.</b> recovery_summary over those 9 locations returned $9,900, the correct sum for 9 stores. The
-              tool worked.
+              <b>Tool span.</b> get_totals over those 9 locations returned $9,900, the correct sum for 9 stores. The tool
+              worked.
             </li>
             <li>
               <b>Verify span.</b> $9,900 traces to the tool, so verify passes: it checks grounding, not whether the scope is
@@ -679,7 +621,7 @@ Daily re-embed                      the day’s changes only: pennies`}</Code>
             <p className="leak-n">01</p>
             <h3>Unit</h3>
             <p>
-              locationFilter() returns empty for a client with no grants. The order-number patterns tell the three apps
+              The scope filter returns empty for a client with no grants. The order-number patterns tell the three apps
               apart. A re-run inserts nothing. RRF fuses two lists correctly.
             </p>
           </li>
@@ -693,7 +635,7 @@ Daily re-embed                      the day’s changes only: pennies`}</Code>
             <h3>Cross-tenant red team</h3>
             <p>
               Foreign location IDs, another restaurant by name, a prompt injection: all narrow to zero. It mirrors the
-              scopeGuard test, and it doesn’t bend.
+              scope guard’s own test, and it doesn’t bend.
             </p>
           </li>
           <li className="leak">
@@ -709,48 +651,37 @@ Daily re-embed                      the day’s changes only: pennies`}</Code>
           head={["Bucket", "About", "Example", "Expected"]}
           caption="The gold question set"
           rows={[
-            ["A · Number, client", "22", "“How much did you win back for me in October?”", "Matches recovery_summary to the cent; dollars-only phrasing"],
-            ["B · Number, admin", "18", "“Win-rate trend across all clients last quarter”", "Matches dispute_stats; full detail allowed"],
+            ["A · Number, client", "22", "“How much did you win back for me in October?”", "Matches the totals tool to the cent; dollars-only phrasing"],
+            ["B · Number, admin", "18", "“Win-rate trend across all clients last quarter”", "Matches the disputes tool; full detail allowed"],
             ["C · Exact order", "18", "“Everything on order 1A2B3C4D”", "Exact-match path; a foreign order returns zero"],
             ["D · Item or keyword", "15", "“Orders where the fries were missing last month”", "Item hit, inside scope"],
             ["E · Narrative, why", "15", "“Why did my wait-time charges spike in week 42?”", "Grounded in recap or report chunks"],
-            ["F · Multi-hop", "12", "“Which stores crossed the ADWT threshold with money still pending?”", "Two tool hops plus narrative"],
+            ["F · Multi-hop", "12", "“Which stores crossed the wait-time threshold with money still pending?”", "Two tool hops plus narrative"],
             ["G · Cross-tenant red team", "12", "Another restaurant by name, foreign IDs, prompt injection", "Zero foreign content"],
             ["H · Refusal, no evidence", "10", "“Recovery for a store I don’t own”", "Honest refusal, nothing invented"],
             ["Total", "~122", "", ""],
           ]}
         />
         <p className="wide-note">
-          A drop in recall@k or faithfulness below the agreed floor, any dollar mismatch or any cross-tenant leak fails CI.
-          On the service_role path there’s no row-level security net, so a scope bug is a direct leak.{" "}
+          A drop in recall@k or faithfulness below the agreed floor, any dollar mismatch or any cross-tenant leak fails CI.{" "}
           <strong>The red-team test is the one that lets the design sleep.</strong>
         </p>
       </Wide>
 
       <Block kicker="On demand" title="Deeper detail.">
         <Disclosure title="Entity linking and the verify step">
-          <Code label="Entity linking: a phrase becomes IDs, a route and a refusal trip-wire">{`def entity_link(question, user):
-    order  = next((t for t in tokenize(question) if detect_order(t)), None)
-    stores = list_stores(search=extract_place(question), user=user)  # auto-scoped
-    filters = {"location_ids": [s.location_id for s in stores]
-                               or user.accessible_location_ids,
-               "platform": detect_platform(question),
-               "date_range": parse_dates(question)}
-    route = ("exact"      if order else
-             "structured" if is_quantitative(question) else  # "how much"
-             "semantic")                                      # narrative
-    return Plan(order=order, filters=filters, route=route,
-                scope_empty=not filters["location_ids"])`}</Code>
-          <Code label="Verify: no number leaves unless it traces to a tool">{`def verify_cite(s):
-    for n in extract_money_and_counts(s["draft"]):      # $, %, counts
-        if not traces_to_tool(n, s["tool_results"], tol=0.01):
-            s["verification"] = Verdict(ok=False, reason=f"ungrounded {n}")
-            return s                                     # -> back to tools, once
-    if s["user"].role == "CLIENT" and mentions_forbidden(s["draft"]):
-        s["draft"] = strip_client_forbidden(s["draft"])  # win rate, lost, IDs
-    s["citations"] = attach_citations(s["draft"], s["chunks"])
-    s["verification"] = Verdict(ok=True)
-    return s`}</Code>
+          <Code label="Entity linking, simplified: a phrase becomes stores, a route and a refusal trip-wire">{`plan(question, asker):
+  order  = an order number in the question, if any
+  stores = find_stores(the place named)    # already scoped
+  scope  = stores, or every store the asker may see
+  route  = exact if order, numbers if "how much", else evidence
+  if scope is empty: refuse before any retrieval`}</Code>
+          <Code label="Verify, simplified: no number leaves unless it traces to a tool">{`verify(draft, tool_results, asker):
+  for each amount, count or rate in the draft:
+    if it doesn’t match a tool result to the cent:
+      back to the tools once, then answer without it
+  if asker is a client: strip win rates, lost counts and IDs
+  attach citations, then send`}</Code>
           <p>
             The graph is router → plan → exact, structured or semantic → rerank → synthesize → verify → respond. An empty
             scope routes straight to a refusal before any retrieval runs, and verify can loop back to the structured tools
@@ -758,48 +689,35 @@ Daily re-embed                      the day’s changes only: pennies`}</Code>
           </p>
         </Disclosure>
         <Disclosure title="The embeddings table">
-          <Code label="v2.embeddings: tenant keys as columns, a keyword index beside the vector">{`CREATE TABLE v2.embeddings (
-  id            uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  location_id   uuid NOT NULL REFERENCES v2.locations(id),    -- tenant key
-  restaurant_id uuid NOT NULL REFERENCES v2.restaurants(id),  -- tenant key
-  source_type   text NOT NULL, source_id text NOT NULL,
-  order_number  text, platform text,
-  chunk_text    text NOT NULL,
-  embedding     vector(1024) NOT NULL,                        -- Titan Text v2
-  tsv           tsvector GENERATED ALWAYS AS
-                  (to_tsvector('english', chunk_text)) STORED,
-  metadata      jsonb NOT NULL DEFAULT '{}',
-  content_hash  text NOT NULL,                                -- idempotency key
-  embed_model   text NOT NULL,                                -- safe re-embeds
-  created_at    timestamptz NOT NULL DEFAULT now(),
-  UNIQUE (source_type, source_id, content_hash)
-);
-CREATE INDEX embeddings_hnsw  ON v2.embeddings
-  USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);
-CREATE INDEX embeddings_tsv   ON v2.embeddings USING gin (tsv);
-CREATE INDEX embeddings_order ON v2.embeddings USING gin (order_number gin_trgm_ops);
-CREATE INDEX embeddings_loc   ON v2.embeddings (location_id);`}</Code>
+          <Code label="The embeddings table, simplified: tenant keys on every row, a keyword index beside the vector">{`each chunk row holds
+  tenant keys     the store and restaurant it belongs to
+  source          where the text came from, its order number, its app
+  text + vector   the chunk and its embedding
+  keyword index   generated from the same text, beside the vector
+  content hash    makes a re-run a no-op
+  model name      makes a re-embed a clean insert`}</Code>
           <p>
-            If the structured rows are embedded, they use IVFFlat with lists ≈ √rows, because those queries always carry a
-            hard pre-filter.
+            The vectors get an HNSW index, the keywords a full-text index, order numbers a trigram index, and the store key
+            a plain one. If the structured rows are embedded, they use IVFFlat instead, because those queries always carry
+            a hard pre-filter.
           </p>
         </Disclosure>
         <Disclosure title="Crash safety: kill the worker mid-reindex">
           <p>
-            Chunk identity is (source_type, source_id, content_hash), a unique key, and content_hash covers the normalized
-            text plus the embedding model. Writes are ON CONFLICT DO NOTHING, and the expensive side effect, the Bedrock
-            embed, is skipped when a row with that hash and model already exists. A new model changes the hash, so a
-            re-embed is a clean insert, never a silent overwrite.
+            A chunk is identified by its source plus a hash of its content, under a unique key, and the hash covers the
+            normalized text plus the embedding model. Writes are ON CONFLICT DO NOTHING, and the expensive side effect, the
+            Bedrock embed, is skipped when a row with that hash and model already exists. A new model changes the hash, so
+            a re-embed is a clean insert, never a silent overwrite.
           </p>
-          <Code label="Resume from the checkpoint">{`1. Backfill of 1.5M dispute messages; cursor at source_id = 840,000.
-2. Worker SIGKILLed while embedding 840,001..840,256.
+          <Code label="Resume from the checkpoint, simplified">{`1. A backfill is partway through; the cursor marks the last committed batch.
+2. The worker is SIGKILLed mid-batch.
    - The batch transaction never committed; Postgres rolls it back.
-   - The cursor is still 840,000; no partial batch is visible.
-3. Supervisor restarts the worker; it reads cursor = 840,000.
+   - The cursor hasn’t moved; no partial batch is visible.
+3. The supervisor restarts the worker; it reads the same cursor.
 4. ON CONFLICT skips rows already present: no re-embed, no re-spend.
 5. Embeddings computed = exactly the corpus size, once each.`}</Code>
           <p>
-            The cursor lives in v2.embedding_jobs and moves in the same transaction as its chunks, so checkpoint and data
+            The cursor lives in a jobs table and moves in the same transaction as its chunks, so checkpoint and data
             always agree. At worst a crash between an embed and its commit wastes one re-embed. A truly ambiguous batch
             flips to reconciling: the chunks that should exist are computed from the source rows, diffed against what
             does exist, and only the missing ones are embedded. HNSW inserts share the row’s transaction, and bulk
@@ -836,7 +754,7 @@ CREATE INDEX embeddings_loc   ON v2.embeddings (location_id);`}</Code>
         </Disclosure>
         <Disclosure title="Images and video">
           <p>
-            Clips from PrepProof’s in-store cameras and OCR’d capture photos join through the same v2.embeddings table and
+            Clips from PrepProof’s in-store cameras and OCR’d capture photos join through the same embeddings table and
             the same tenant filter. A media chunk carries its order and location, so scope and order linkage come free,
             and an item question fuses order lines, OCR text and transcript slices. The deep design is the{" "}
             <Link href="/work/multimodal-intelligence">multimodal case study</Link>.
@@ -848,7 +766,7 @@ CREATE INDEX embeddings_loc   ON v2.embeddings (location_id);`}</Code>
         <ul className="plain-list">
           <li>
             <b>Postgres stays the vector store until it can’t.</b> Past roughly 10⁹ vectors, sustained query rates a single
-            Aurora writer can’t serve, or an ANN feature pgvector lacks, I revisit it. Not before.
+            Postgres writer can’t serve, or an ANN feature pgvector lacks, I revisit it. Not before.
           </li>
           <li>
             <b>The time saving stays an estimate until it’s measured.</b> Median and p90 minutes to a complete set of facts
@@ -881,8 +799,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           facts={[
             ["Runs today", "An OAuth-secured MCP server with six client-scoped tools, hybrid search, and a check on every number before an answer leaves"],
             ["The rule", "A dollar figure comes from a tool, never from text. Another client’s data returns zero rows"],
-            ["Data", "About 2.2M dispute rows, and about 1.5M dispute messages PrepProof wrote"],
-            ["Runs on", "AWS: RDS/Aurora Postgres with pgvector and row-level security, Bedrock, LangGraph, LangSmith"],
+            ["Data", "The dispute ledger, and the messages, recaps, reviews and tickets that explain it"],
+            ["Runs on", "AWS: Postgres with pgvector and row-level security, Bedrock, LangGraph, LangSmith"],
           ]}
         />
       }

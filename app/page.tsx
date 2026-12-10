@@ -14,7 +14,7 @@ import { Magnetic } from "@/components/motion/Magnetic";
 import { CopyEmail } from "@/components/site/CopyEmail";
 import { LinkedInIcon, MailIcon } from "@/components/site/Icons";
 import { GoogleLogo } from "@/components/site/Logos";
-import { site } from "@/lib/site";
+import { casesLive, site } from "@/lib/site";
 
 
 const takeOn = [
@@ -89,7 +89,7 @@ export default function Home() {
               <article className="card card--feature card--lead">
                 <div className="card-copy">
                   <p className="eyebrow">PrepProof · Co-founder & CTO · 2023 to now</p>
-                  <h3 className="card-title">How I built PrepProof’s recovery platform for 10,000+ restaurant locations.</h3>
+                  <h3 className="card-title">From the first commit through two acquisitions.</h3>
                   <p className="card-text">
                     From the MVP to a platform hundreds of franchise operators use to recover the revenue they lose to
                     delivery apps. I stayed on as CTO through two acquisitions.
@@ -156,18 +156,20 @@ export default function Home() {
       </section>
 
       {/* ---------- AI case studies ---------- */}
+      {casesLive && (
       <section className="section" id="systems">
         <div className="container">
           <Reveal className="section-head">
             <h2 className="h-lg">AI case studies</h2>
             <p className="lead" style={{ marginTop: 18 }}>
-              Agent systems I built, all in production at PrepProof. Client details are changed. Each has a business
+              Agent systems I built, all in production. Client and industry details are changed. Each has a business
               walkthrough and the engineering behind it.
             </p>
           </Reveal>
           <CaseCards />
         </div>
       </section>
+      )}
 
       {/* ---------- What I can take on ---------- */}
       <section className="section section--alt" id="services">

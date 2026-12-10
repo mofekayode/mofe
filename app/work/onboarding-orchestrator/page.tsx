@@ -37,14 +37,12 @@ const LEAKS = [
   },
   {
     t: "One store, two clients",
-    when: "August 2026",
-    leak: "A store set up under two clients split a month of claims between them, and recovered money went to the wrong client.",
+    leak: "A store set up under two clients splits its claims between them, so recovered money can go to the wrong client.",
     fix: "a hard stop whenever a store already belongs to someone else.",
   },
   {
     t: "Billing that doesn’t match the work",
-    when: "October 2026",
-    leak: "Stores added after billing was set up left an invoice 17 lines short. The reverse bills a client for a store we no longer work on.",
+    leak: "Stores added after billing was set up leave an invoice short. The reverse bills a client for a store we no longer work on.",
     fix: "comparing active stores with billing and flagging the difference for a person. It never changes billing itself.",
   },
 ];
@@ -120,8 +118,7 @@ function Business() {
               </li>
               <li>
                 <b>Check Uber Eats directly.</b> Uber Eats’ payments report doesn’t list the store, which proves nothing. The
-                agent goes to the Uber Eats site with the saved login. The login has expired, and the new code goes to a
-                phone.
+                agent goes to the Uber Eats site instead. The login has expired, and the new code goes to a phone.
               </li>
               <li>
                 <b>Hand the login to a person.</b> The agent keeps the browser open, saves its place and messages the team,
@@ -133,10 +130,10 @@ function Business() {
               </li>
               <li>
                 <b>Add the store to Uber Eats.</b> In one save, it connects the store on Uber Eats, switches on PrepProof’s
-                services and requests the five reports PrepProof needs.
+                services and requests the Uber Eats reports PrepProof needs.
               </li>
               <li>
-                <b>Double-check, then mark it done.</b> One store on three apps, a working login, five reports requested, and
+                <b>Double-check, then mark it done.</b> One store on three apps, a working login, the reports requested, and
                 a sheet that hasn’t changed underneath it. The request is marked done.
               </li>
             </ol>
@@ -184,14 +181,11 @@ function Business() {
         </p>
       </Block>
 
-      <Wide kicker="What it catches" title="Six mistakes a tired person makes." lead="Each one happened at PrepProof. The agents check for all six on every request.">
+      <Wide kicker="What it catches" title="Six mistakes a tired person makes." lead="Each one is a real failure mode in this work. The agents check for all six on every request.">
         <ol className="leaks">
           {LEAKS.map((l, i) => (
             <li key={l.t} className="leak">
-              <p className="leak-n">
-                {String(i + 1).padStart(2, "0")}
-                {l.when && <span>{l.when}</span>}
-              </p>
+              <p className="leak-n">{String(i + 1).padStart(2, "0")}</p>
               <h3>{l.t}</h3>
               <p>{l.leak}</p>
               <p className="leak-fix">
@@ -219,7 +213,7 @@ function Business() {
         </ul>
         <p>
           The time saved is an estimate, not a measurement: a routine request takes 12 to 25 minutes by hand, so 20 a week
-          is about five hours. People still type login codes and handle the hardest requests. The bigger win is the six
+          would be about five hours. People still type login codes and handle the hardest requests. The bigger win is the six
           mistakes above, each one weeks of a client’s money going to the right place.
         </p>
       </Block>
@@ -265,7 +259,7 @@ function Technical() {
         title="A coordinator routes. Specialists act. The order lives in the graph."
         lead="A LangGraph supervisor (the coordinator) with one worker per job, people at the gates, and every step checkpointed in Postgres. It runs on a schedule, and a person is needed only where a person genuinely is."
       >
-        <Code label="Supervisor graph">{`schedule or manual start
+        <Code label="Supervisor graph, simplified">{`schedule or manual start
         │
         ▼
 read sheet ── keep pending rows; save content hash + sheet version
@@ -284,7 +278,7 @@ classify note ──▶ { intent, stores, apps, confidence }
 people at the gates ── 2FA code · password reset · confirm a conflict
         │              paused and saved; resumes at the next node
         ▼
-verify ── re-read what was written: session 200, mappings = stores × apps
+verify ── re-read what was written: login valid, mappings = stores × apps
         │
         ▼
 mark row ── only if the sheet version still matches; else re-find by content`}</Code>
@@ -338,10 +332,9 @@ mark row ── only if the sheet version still matches; else re-find by content
           step of every login.
         </p>
         <p>
-          The portals are a small, known set that rarely changes. So the browser layer is a headed Chrome for Testing
-          session with a real profile, driven by Manifest V3 content scripts on known selectors: the same scripts that
-          already run PrepProof’s scrapers. Saved sessions are replayed to skip logins, and profiles never log out. A model
-          or a person enters only on a screen the script can’t resolve, like a 2FA code or a magic link.
+          The portals are a small, known set that rarely changes. So the browser layer is scripted, on known page
+          elements: the same scripts that already run PrepProof’s scrapers. A model or a person enters only on a screen
+          the script can’t resolve, like a 2FA code or a magic link.
         </p>
         <p>
           <StatusLabel kind="measured-prod" /> A credential refresh on a login whose code goes to a connected inbox finished
@@ -352,17 +345,17 @@ mark row ── only if the sheet version still matches; else re-find by content
       <Wide kicker="Least privilege" title="Who can reach what." lead="R read, W write, X run a script. A blank is refused by the tool layer.">
         <DataTable
           mono
-          head={["Worker", "Postgres", "Auth", "S3 reports", "Vault", "Browser", "Portals", "Sheet", "Billing, email"]}
-          caption="Worker access matrix"
+          head={["Worker", "Database", "User accounts", "Report storage", "Password vault", "Browser", "Delivery-app sites", "Sheet", "Billing, email"]}
+          caption="Worker access matrix, simplified"
           rows={[
-            ["supervisor", "R", "", "", "", "", "", "R/W one cell", ""],
-            ["new client", "R/W", "X reset", "R", "X script", "X seed", "R verify", "", ""],
-            ["add stores", "R/W", "", "R", "", "", "", "", ""],
-            ["client login", "R/W", "X", "", "", "", "", "", ""],
-            ["credentials", "R/W", "", "", "X script", "X refresh", "R probe", "", ""],
-            ["uptime, wait time", "R/W", "", "", "", "X login", "R", "", ""],
-            ["offboard", "R/W", "", "", "", "", "", "", ""],
-            ["unmapped stores", "R/W", "", "R", "", "", "", "R/W", ""],
+            ["Coordinator", "R", "", "", "", "", "", "R/W one cell", ""],
+            ["New client", "R/W", "X", "R", "X", "X", "R", "", ""],
+            ["Store setup", "R/W", "", "R", "", "", "", "", ""],
+            ["Client accounts", "R/W", "X", "", "", "", "", "", ""],
+            ["Logins", "R/W", "", "", "X", "X", "R", "", ""],
+            ["Monitoring sign-up", "R/W", "", "", "", "X", "R", "", ""],
+            ["Offboarding", "R/W", "", "", "", "", "", "", ""],
+            ["Unlinked stores", "R/W", "", "R", "", "", "", "R/W", ""],
           ]}
         />
       </Wide>
@@ -374,11 +367,11 @@ mark row ── only if the sheet version still matches; else re-find by content
           rows={[
             ["An agent reaching a system it shouldn’t", "Each worker’s tool allow-list; anything else is refused by the tool layer"],
             ["Money moving without a person", "No agent can bill or email a client; a billing mismatch becomes a review item, never an automatic refund"],
-            ["Passwords leaking or drifting", "1Password is the only store. One script writes the vault and the database together, then reads the vault back"],
+            ["Passwords leaking or drifting", "The vault is the source of truth. A password change counts only once it reads back from the vault"],
             ["Prompt injection through the note", "The note is classified as data. An instruction hidden in it goes to review, and the eval set includes one"],
-            ["Secrets in logs or traces", "Cookie checks log status, length and store names; credential writes log that the read-back passed, never the value"],
-            ["Service keys", "Database, storage and model credentials in AWS Secrets Manager; the vault boundary stays as it is"],
-            ["Breaking the browser profiles", "The tool layer refuses to kill Chrome; closing a 2FA window is a person’s action"],
+            ["Secrets in logs or traces", "Login checks log pass or fail and store names; password changes log that the read-back passed, never the value"],
+            ["Service keys", "Kept in a managed secrets store, separate from client passwords"],
+            ["Losing a login a person is working on", "The tool layer can’t close the browser; closing a 2FA window is a person’s action"],
             ["An audit question months later", "Every write is tied to the row’s content hash and to its trace"],
           ]}
         />
@@ -393,27 +386,19 @@ mark row ── only if the sheet version still matches; else re-find by content
           A misrouted row should be one trace and one audit query away. Each run is a trace with a span per row and per
           worker; each span records what the model decided, which tools ran and what they returned.
         </p>
-        <Code label="One row’s trace, shape only">{`{
-  "run": "sweep-2026-11-18",
-  "row": { "hash": "9f3c…", "client": "Corner Burger", "note": "please add store 4127 …" },
-  "classify": { "model": "small", "intent": "add_stores", "apps": ["doordash", "ubereats"], "confidence": 0.94 },
-  "worker": "add_stores",
-  "tools": [
-    { "name": "locationPreflight", "result": "exists" },
-    { "name": "dupMappingCheck", "result": "clear" },
-    { "name": "checkSession", "result": "401", "gate": "2fa_code" },
-    { "name": "resume", "after": "2fa_code", "from": "checkpoint" },
-    { "name": "mapStore", "result": "committed", "outbox": 5 }
-  ],
-  "verify": { "mappings": 3, "expected": 3 },
-  "tokens": { "in": "…", "cached": "…", "out": "…", "cost": "…", "underBudget": true },
-  "outcome": "done"
-}`}</Code>
+        <Code label="One row’s trace, simplified">{`row       9f3c…  Corner Burger  “please add store 4127 …”
+classify  add a store · DoorDash, Uber Eats · 94% sure
+worker    store setup
+steps     store exists? yes · another owner? no
+          login valid? no → paused for a person → resumed from checkpoint
+          connect store: saved, reports requested
+verify    3 links of 3 expected
+tokens    in · cached · out · cost · under budget
+outcome   done`}</Code>
         <ul className="plain-list">
           <li>
-            <b>Alerts.</b> A gate left waiting for 30 minutes re-notifies and escalates. It uses the same pattern as
-            PrepProof’s uptime watchdog: a pg_cron job inside Postgres that posts to Slack even when the service itself is
-            down.
+            <b>Alerts.</b> A gate left waiting too long re-notifies and escalates. It uses the same pattern as PrepProof’s
+            uptime watchdog: a scheduler inside the database that alerts the team even when the service itself is down.
           </li>
           <li>
             <b>Sweep report.</b> Each sweep ends with rows done, rows sent to review with the question for each, leaks
@@ -434,7 +419,7 @@ mark row ── only if the sheet version still matches; else re-find by content
           head={["Lever", "Effect"]}
           caption="How cost is kept down"
           rows={[
-            ["No vision in the browser loop", "Selectors over replayed sessions: a login costs no image tokens and finished in 46 seconds"],
+            ["No vision in the browser loop", "Scripted steps, not screenshots: a login costs no image tokens and finished in 46 seconds"],
             ["Code for checks and writes", "Only the note and the lookups it needs reach a model"],
             ["Small model first", "A fast model reads routine notes; only unsure or contradictory ones go to a larger model"],
             ["Cached prompt prefix", "The runbook and tool definitions are cached across rows, so each row pays for its own note"],
@@ -450,66 +435,64 @@ mark row ── only if the sheet version still matches; else re-find by content
         title="Kill it mid-onboard. It resumes without redoing anything."
         lead="Every node writes a checkpoint and every write is idempotent, so a crash, a redeploy or a 40-minute wait loses nothing and redoes nothing."
       >
-        <Code label="A new-client onboard, killed at the worst moment">{`t0  resolve client              ✓ checkpoint
+        <Code label="A new-client onboard, killed at the worst moment, simplified">{`t0  resolve client              ✓ checkpoint
 t1  duplicate check             ✓ checkpoint
 t2  client + login + mappings   ✓ checkpoint   one transaction; outbox holds the queue rows
 t3  queue first scrape          ✓ checkpoint   dispatched from the outbox
-t4  open Chrome, wait for 2FA     checkpoint written, process exits
+t4  open browser, wait for 2FA    checkpoint written, process exits
     ─────────── redeploy, crash, or a 40-minute wait ───────────
 t4' person enters the code and resumes
     → rehydrate at t4
-    → refresh session      (idempotent; profile reused)
-    → check session        HTTP 200 + store names
+    → refresh login        (idempotent)
+    → check login          store list visible
     → map stores           duplicate check re-reads the database;
                            write refused if the state version moved
     → verify               mappings = stores × apps
     → mark row`}</Code>
-        <Code label="Transactional outbox">{`mapStore transaction:
-  INSERT store_name_mapping ...         ┐
-  INSERT locations ...                  ├ one Postgres transaction
-  INSERT outbox (kind: 'stage_scrape')  ┘
+        <Code label="Transactional outbox, simplified">{`in one database transaction:
+  save the store link
+  save the location, if it’s new
+  save an outbox entry: “request reports”
 
-dispatcher (idempotent, keyed on outbox id + idempotency key):
-  claim row → stage scrape → mark sent
-  crash mid-dispatch → next pass re-claims; the key makes it a no-op`}</Code>
+dispatcher, keyed on each outbox entry:
+  claim → send → mark sent
+  crash mid-send → next pass re-claims; the key makes it a no-op`}</Code>
         <p className="wide-note">
-          The test that enforces it: every golden run executes twice against a fresh Supabase branch. The second run must
-          write nothing and still leave the row marked. A second location or mapping fails CI.
+          The test that enforces it: every golden run executes twice against a fresh copy of the database. The second run
+          must write nothing and still leave the row marked. A second location or mapping fails CI.
         </p>
       </Wide>
 
       <Block kicker="People in the loop" title="Pause, save, remind, resume.">
-        <Code label="States of a paused run">{`RUNNING ──interrupt──▶ PAUSED (saved, team notified, timer armed)
-   ▲                      │                │ no answer in 30 min
+        <Code label="States of a paused run, simplified">{`Running ──interrupt──▶ Paused (saved, team notified, timer armed)
+   ▲                      │                │ no answer in time
    │ resume + input       │                ▼
-RESUMING ◀────────────────┘           REMINDED (re-notify, escalate;
+Resuming ◀────────────────┘           Reminded (re-notify, escalate;
    │                                            still resumable)
    ▼                                           │ cancel
-RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
+Running ──verify passes──▶ Done           Cancelled → review queue,
                                                        sheet untouched`}</Code>
         <p>
-          The credentials worker makes the call that drives this gate. If the login’s code goes to an inbox the
-          system is connected to, it finishes alone. If it goes to a phone, an unconnected inbox or a franchisor’s partner
-          domain, it holds a window and pauses. The value is deciding which path applies from the login’s domain, instead
-          of always asking or never asking.
+          The logins agent makes the call that drives this gate. If the login’s code goes to an inbox the system is
+          connected to, it finishes alone. If it goes anywhere else, like a phone, it holds a window and pauses. The value
+          is deciding up front which path applies, from the login itself, instead of always asking or never asking.
         </p>
         <p>
-          A forgotten pause is the dangerous failure: it holds a run and a browser profile. The reminder borrows from
-          PrepProof’s uptime watchdog, a pg_cron job inside Postgres that fires even when the service is down.
+          A forgotten pause is the dangerous failure: it holds a run and a browser window. The reminder borrows from
+          PrepProof’s uptime watchdog, a scheduler inside the database that fires even when the service is down.
         </p>
       </Block>
 
-      <Block alt kicker="One failure, and what changed" title="Five duplicate locations.">
+      <Block alt kicker="One failure, and what changed" title="The same store, created twice.">
         <p>
-          In September 2026 a run added stores that already existed on DoorDash and Grubhub. It took the sheet’s “DoorDash
-          and Uber Eats” at face value and created five new locations. The client’s disputes split across two rows per
-          store, and the duplicates were merged by hand by moving the Uber Eats mappings back onto the original
-          locations.
+          The failure mode: a note names apps as if the store were new, when it already exists on other apps. Taken at
+          face value, the run creates a second location for the same store. Its disputes then split across two records,
+          and the duplicates have to be merged by hand.
         </p>
         <p>
-          What changed: the location check became a required node with no edge around it. It searches every app and every
-          lifecycle state, and when the store exists it returns that location, so the caller adds a mapping instead of a
-          location. Row 2 of the test set below replays the exact case on every change.
+          The guard added: the location check became a required node with no edge around it. It searches every app and
+          every lifecycle state, and when the store exists it returns that location, so the caller adds a mapping instead
+          of a location. Row 2 of the test set below replays the case on every change.
         </p>
         <Disclosure title="How I’d debug a misrouted row">
           <ol className="transcript-list">
@@ -518,11 +501,11 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
               trace: the supervisor at the root, one span per row, one per worker. Find the row by its content hash.
             </li>
             <li>
-              <b>Read the classifier span.</b> Say it returned offboard, per store, DoorDash, confidence 0.71, for the note
-              “please pause adding store 6271, add 6272”: “pause” pulled it toward offboarding.
+              <b>Read the classifier span.</b> Say it returned offboard, store 6271, DoorDash, confident enough to act, for
+              the note “please pause adding store 6271, add 6272”: “pause” pulled it toward offboarding.
             </li>
             <li>
-              <b>Check the gate.</b> 0.71 cleared the threshold, but the scope contradicted itself. The test set had no
+              <b>Check the gate.</b> The confidence cleared the bar, but the scope contradicted itself. The test set had no
               “pause” that wasn’t an offboard.
             </li>
             <li>
@@ -547,7 +530,7 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
           <li className="leak">
             <p className="leak-n">02</p>
             <h3>Golden runs, twice</h3>
-            <p>Checked-in fixtures run against a fresh Supabase branch. The second run must write nothing and leave the row marked.</p>
+            <p>Checked-in fixtures run against a fresh copy of the database. The second run must write nothing and leave the row marked.</p>
           </li>
           <li className="leak">
             <p className="leak-n">03</p>
@@ -564,7 +547,7 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
           head={["#", "Row: client · note", "Expected", "What it grades"]}
           caption="Evaluation sample"
           rows={[
-            ["1", "A · “add store 51208”", "Map on DoorDash, queue all 8 report slots", "Routing and complete queueing"],
+            ["1", "A · “add store 51208”", "Map on DoorDash, queue every report it needs", "Routing and complete queueing"],
             ["2", "B · “add 4127 for DD and UE”", "Uber Eats mapping on the existing location, no new location", "The duplicate-location trap"],
             ["3", "C · “pause stores 3318 6042”", "Stop work on two stores", "Scope pulled out of prose"],
             ["4", "D · “new DoorDash email”", "Change the email on every login row", "Credential change vs new login"],
@@ -580,44 +563,32 @@ RUNNING ──verify passes──▶ DONE           CANCELLED → review queue,
         />
         <p className="wide-note">
           Metrics: routing accuracy, refusal recall (rows 5, 6, 10), entity resolution (2, 8, 9), gate correctness, and
-          zero new writes on replay (11). Routing accuracy and replay run as CI gates against a Supabase branch. The honest
+          zero new writes on replay (11). Routing accuracy and replay run as CI gates against a fresh database. The honest
           caveat: the set is retrospective, so review-by-default covers what it doesn’t.
         </p>
       </Wide>
 
       <Block kicker="On demand" title="Deeper detail.">
         <Disclosure title="Tool contracts">
-          <Code label="Each call names the invariant it enforces">{`classifyRow(row) → { intent, scope, platforms, confidence }
-  // "new client" or a non-email login never returns an executable intent
-
-resolveRestaurant({ clientName, ddLoginEmail }) → { restaurantId } | { ambiguous }
-  // matched on the login email, never on name alone
-
-locationPreflight({ restaurantId, storeNumbers, platform })
-  → { exists: false } | { exists: true, locationId, mappedPlatforms }
-  // an existing location returns exists: true, so the caller adds a mapping
-
-dupMappingCheck({ platform, storeId }) → { clear } | { conflict }
-  // a store owned by an active client forces a confirm gate
-
-pullIdentifiers({ restaurantId, platform, storeNumber })
-  → { source: "report" | "live", storeId, name } | { notFound }
-  // never a placeholder; notFound goes to review
-
-mapStore({ ..., expectedStateVersion }) → { mappingId } | { conflict: "stale_version" }
-  // one transaction with an outbox row; refused if the location moved
-
-stageScrapes({ loginId, window, tables, idemKey }) → { stagedIds }
-  // all 8 DoorDash slots or all 5 Uber Eats reports; replay is a no-op
-
-markRowDone({ contentHash, expectedStateVersion }) → { marked } | { conflict: "sheet_moved" }`}</Code>
+          <DataTable
+            head={["Tool", "The rule it enforces"]}
+            caption="Each tool and the rule it enforces, simplified"
+            rows={[
+              ["Read the note", "A new client, or a login without an email, never comes back as a job an agent can run"],
+              ["Find the client", "Matched on the login, never on name alone"],
+              ["Check the store", "If the store already exists, it returns it, so the caller adds a mapping instead of a location"],
+              ["Check the owner", "A store that belongs to another active client forces a confirm gate"],
+              ["Look up store details", "From a report or the live site, never a placeholder; not found goes to review"],
+              ["Map the store", "One transaction with its outbox entry; refused if the location changed since it was read"],
+              ["Queue reports", "Every report the app needs, keyed so a replay is a no-op"],
+              ["Mark the row done", "Refused if the sheet moved since it was read"],
+            ]}
+          />
         </Disclosure>
-        <Disclosure title="Rate limits: never trip a delivery app">
+        <Disclosure title="Rate limits: stay within each platform’s limits">
           <ul className="plain-list">
-            <li>One fleet-wide gate caps portal sessions across onboarding and the scrapers: up to five logins at once, one per IP.</li>
-            <li>Per login, a random 0.6 to 1.5 second pause between calls, and a longer pause every 20 to 40 calls. A 429 retries up to four times, honoring retry-after.</li>
-            <li>Logins are pinned to a shared 10-IP proxy pool, with a five-second gap per IP.</li>
-            <li>After three rate-limited calls in a row, one test call from another login on the same IP tells a login limit from an IP limit, and only the right one cools down.</li>
+            <li>One shared gate caps how much runs against the delivery apps at once, across onboarding and the scrapers.</li>
+            <li>Calls are paced to stay within each platform’s limits. When a platform asks it to slow down, it backs off and tries again later.</li>
             <li>When the gate is full, workers yield and their rows re-queue. Onboarding is lower priority than live scraping, so it drains in the gaps.</li>
           </ul>
         </Disclosure>
@@ -679,7 +650,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
             ["In production", "A coordinator and eight specialist agents, onboarding paying clients every week"],
             ["Measured", "A login refreshed in 46 seconds with no person involved"],
             ["Catches", "Six costly mistakes, checked on every request"],
-            ["Runs on", "LangGraph, Bedrock, Supabase Postgres, S3, 1Password, Chrome for Testing, the DoorDash, Uber Eats and Grubhub merchant portals, Google Sheets"],
+            ["Runs on", "LangGraph, Bedrock, Postgres, S3, a password vault, a scripted browser, the DoorDash, Uber Eats and Grubhub merchant portals, Google Sheets"],
           ]}
         />
       }

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { cases, sections, site } from "@/lib/site";
+import { listedCases, sections, site } from "@/lib/site";
 import { cx } from "@/lib/cx";
 import { useSite } from "./Providers";
 import { ArrowRight, CopyIcon, FlowIcon, LinkedInIcon, MailIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from "./Icons";
@@ -35,7 +35,7 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
         icon: <ArrowRight />,
         run: () => (s.href ? router.push(s.href) : goSection(s.id)),
       })),
-      ...cases.flatMap((c) => [
+      ...listedCases.flatMap((c) => [
         {
           id: `case-${c.slug}`,
           group: "Case studies",

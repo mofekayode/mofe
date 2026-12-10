@@ -39,7 +39,7 @@ const STEPS: Step[] = [
     title: "The question",
     owner: "A client, through an agent",
     does: "A client asks the question PrepProof hears most: how much came back, and where’s the proof. The agent signs in over OAuth, so every step after this knows exactly who is asking.",
-    until: "The sign-in resolves to a person, a role and a login email.",
+    until: "The sign-in resolves to a person and a role.",
     screen: () => (
       <div className={s.ask}>
         <div className={s.bubble}>
@@ -90,7 +90,7 @@ const STEPS: Step[] = [
         {foreign ? (
           <>
             <div className={s.call}>
-              <b>list_stores</b>({"{"} search: <i>&quot;Harbor Grill&quot;</i> {"}"}){"\n"}
+              <b>find_stores</b>({"{"} name: <i>&quot;Harbor Grill&quot;</i> {"}"}){"\n"}
               <em>→</em> {"{"} count: 0, stores: [] {"}"}
             </div>
             <p className={s.zero}>
@@ -100,11 +100,11 @@ const STEPS: Step[] = [
           </>
         ) : (
           <div className={s.call}>
-            <b>list_stores</b>({"{"} search: <i>&quot;Riverton&quot;</i> {"}"}){"\n"}
+            <b>find_stores</b>({"{"} name: <i>&quot;Riverton&quot;</i> {"}"}){"\n"}
             <em>→</em> {"{"} count: 1 {"}"}
             <div className={s.store}>
               <b>Riverton</b>
-              <small>loc_7f2c…</small>
+              <small>in scope</small>
               <span className={s.logos}>
                 <AppLogo app="DoorDash" />
                 <AppLogo app="Uber Eats" />
@@ -135,7 +135,7 @@ const STEPS: Step[] = [
           <span>
             <span className={cx(s.kind, s.kNum)}>A number</span>
             <span className={s.src}>
-              Ledger tool <code>recovery_summary</code>
+              Ledger tool <code>get_totals</code>
               <small>Never from text</small>
             </span>
           </span>
@@ -178,14 +178,14 @@ const STEPS: Step[] = [
     screen: () => (
       <div className={s.tool}>
         <div className={s.call}>
-          <b>recovery_summary</b>({"{"}
+          <b>get_totals</b>({"{"}
           {"\n"}
-          {"  "}dateRange: {"{"}{"\n"}
+          {"  "}period: {"{"}{"\n"}
           {"    "}from: <i>&quot;2026-10-01&quot;</i>,{"\n"}
           {"    "}to: <i>&quot;2026-10-31&quot;</i> {"}"},{"\n"}
-          {"  "}locationIds: [<i>&quot;loc_7f2c…&quot;</i>]{"\n"}
+          {"  "}stores: [<i>&quot;Riverton&quot;</i>]{"\n"}
           {"}"}){"\n"}
-          <em>// resolveScope() ran first</em>
+          <em>// the scope guard ran first</em>
         </div>
         <div className={s.result}>
           <small>Recovered in October · Riverton</small>
@@ -258,7 +258,7 @@ const STEPS: Step[] = [
     key: "conflict",
     title: "Settle the disagreement",
     owner: "Cross-check, then you",
-    does: "Wins that land late in a month get their payout amounts filled in by a reconciliation pass after the month closes. In October 2026, thousands were filled in days after month-end. The recap was true when it was written; the ledger has moved since. A figure must trace to a tool result, to the cent. The recap can explain the gap, but it can’t supply a number.",
+    does: "Wins that land late in a month get their payout amounts filled in by a reconciliation pass after the month closes. The recap was true when it was written; the ledger has moved since. A figure must trace to a tool result, to the cent. The recap can explain the gap, but it can’t supply a number.",
     until: "Every number in the draft traces to a tool result. You decide this one.",
     screen: ({ choice, choose }) => (
       <div>
@@ -320,7 +320,7 @@ const STEPS: Step[] = [
             <li>
               <span>1</span>
               <span>
-                <code>recovery_summary</code> · Riverton · Oct
+                <code>get_totals</code> · Riverton · Oct
               </span>
             </li>
             <li>
@@ -478,8 +478,8 @@ export function RetrievalRun() {
         </div>
       </div>
       <p className="demo-foot">
-        This layer runs in production at PrepProof, and agents retrieve through it today. The question and figures are a
-        worked example built on the real October 2026 backfill; store, client and order details are changed.
+        This layer runs in production at PrepProof, and agents retrieve through it today. The question and figures are an
+        anonymized worked example; store, client and order details are changed.
       </p>
     </div>
   );

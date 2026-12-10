@@ -48,7 +48,7 @@ export function FleetHealthMini() {
             <span>Orders, weekly</span>
             <span>Disputes</span>
           </p>
-          <p className={v.stat}>152 orders in two weeks · ≈8 disputes expected · 0 filed · under 1 in 400</p>
+          <p className={v.stat}>152 orders in two weeks · ≈8 disputes expected · 0 filed</p>
         </div>
 
         <div className={v.shot} style={at(1)}>
@@ -78,7 +78,7 @@ export function FleetHealthMini() {
             </div>
           </div>
           <p className={v.read}>
-            <span>Status 4 + banner</span>
+            <span>Portal status + banner</span>
             <b>Deactivated by platform</b>
           </p>
         </div>

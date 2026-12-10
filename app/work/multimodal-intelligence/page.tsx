@@ -112,10 +112,9 @@ function Business() {
         </p>
         <p>
           Before this, a person joined them by hand: open the footage portal, scrub to the pickup, find the moment, check
-          the photo, read the complaint, then write the dispute. Minutes per order, against a backlog in the tens of
-          thousands. <StatusLabel kind="measured-prod" /> About 40,000 DoorDash disputes were falsely marked lost across
-          two months. Nobody sifts that many clips by hand, so most of the proof PrepProof owned never reached the dispute
-          it would have won.
+          the photo, read the complaint, then write the dispute. Minutes per order. <StatusLabel kind="measured-prod" /> And
+          the backlog of disputes falsely marked lost ran to the tens of thousands. Nobody sifts that many clips by hand,
+          so most of the proof PrepProof owned never reached the dispute it would have won.
         </p>
         <p>
           <strong>
@@ -304,10 +303,10 @@ function Business() {
           </li>
         </ul>
         <p>
-          The honest arithmetic is an estimate. If about 40,000 falsely-lost disputes average $3 to $6 each (the camera
-          pilot saw a few dollars per order, up to about $15), the gross exposure in that one backlog is roughly $120,000 to
-          $240,000. That’s a ceiling, not a forecast: not every order has footage, not every clip shows the item clearly,
-          not every win is accepted, and DoorDash pays about 93% of subtotal on won cancellations.
+          The honest arithmetic is an estimate. Each falsely-lost dispute is small on its own, but across a backlog in the
+          tens of thousands the gross exposure is real money. That’s a ceiling, not a forecast: not every order has
+          footage, not every clip shows the item clearly, not every win is accepted, and a won dispute doesn’t always pay
+          back in full.
         </p>
         <p>
           So the promise is coverage, which the system controls, not dollars, which it doesn’t. The target, not a result:
@@ -337,19 +336,19 @@ INGEST   Step Functions, one ledger entry per asset, checkpoint per step
     video  segment ─▶ keyframes ─▶ caption + detect ─▶ transcript ─▶ chunk by time ─▶ embed
     photo  caption + detect ─▶ embed                      (order number already known)
     text   context header + item/issue extraction ─▶ embed
-    │  upsert on (asset_key, chunk_ordinal): exactly once
+    │  upsert keyed on asset and chunk: exactly once
     ▼
-v2.media_chunks   Postgres + pgvector, HNSW
-    text · embedding · location_id NOT NULL · order · platform · event_ts · s3_key · item · issue
+INDEX    one table for every format: Postgres + pgvector, HNSW
+    text · embedding · store (always set) · order · platform · time · media link · item · issue
     ▲
-    │  one SQL statement: scope predicate + similarity order
+    │  one query: scope filter + similarity order
 CHAT TURN   a LangGraph agent, one node per step; models via LangChain on Amazon Bedrock
-    parse ─▶ resolveScope() ─▶ ┬─ order number?  EXACT    resolve order ─▶ media window ─▶ rank inside it
-                               └─ otherwise      PATTERN  filter ─▶ vector search ─▶ rerank
-                                       │
-                                       ▼
-                     verify claim vs evidence ─┬─▶ answer, every claim cited (presigned URLs)
-                                               └─▶ label the gap, or escalate to an associate
+    parse ─▶ scope check ─▶ ┬─ order number?  EXACT    resolve order ─▶ media window ─▶ rank inside it
+                            └─ otherwise      PATTERN  filter ─▶ vector search ─▶ rerank
+                                    │
+                                    ▼
+                  verify claim vs evidence ─┬─▶ answer, every claim cited (short-lived links)
+                                            └─▶ label the gap, or escalate to an associate
 PATTERN ENGINE   EventBridge schedule, per store, inside scope
     complaint spikes · recurring items · stores trending worse
     ─▶ find the clips ─▶ draft the insight ─▶ a person or an opt-in releases it`}</Code>
@@ -360,15 +359,15 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
               ["Agent orchestration", "LangGraph", "The chat turn is a graph: parse, scope, exact or pattern path, rerank, verify, answer. Multi-hop questions loop through it"],
               ["Model and retriever interfaces", "LangChain", "Bedrock chat and embedding models, the pgvector retriever and the tools, behind one interface"],
               ["Tracing and evals", "LangSmith", "One trace per chat turn; the gold set and the groundedness judge run as LangSmith experiments"],
-              ["Media storage", "S3", "Separate footage and capture buckets; tighter lifecycle and access on video"],
+              ["Media storage", "S3", "Footage and photos kept apart; tighter lifecycle and access on video"],
               ["Vision", "Amazon Bedrock vision model, Rekognition", "Rekognition for cheap labels and segments; Bedrock for captions"],
               ["Audio", "Transcribe", "Best effort; pickup footage is usually silent"],
               ["Embeddings", "Amazon Bedrock embedding model", "One model family, so text and media captions are comparable"],
               ["Generation", "Amazon Bedrock", "A small routing model gates the large one"],
-              ["Vectors and metadata", "Postgres + pgvector", "Supabase Postgres today; Aurora is the AWS-native target"],
+              ["Vectors and metadata", "Postgres + pgvector", "In the Postgres already in the stack, so filter and search share one query"],
               ["Durable video pipeline", "Step Functions + an ingest ledger", "Execution history is the checkpoint; resume per scene"],
               ["Triggers and schedule", "EventBridge", "A new clip fires ingest; a cron fires the pattern scans"],
-              ["Tenant scope", "Application layer, resolveScope()", "Reused unchanged; the database runs as service_role"],
+              ["Tenant scope", "One shared scope check", "Reused unchanged; enforced in one place and tested on every change"],
             ]}
           />
         </div>
@@ -388,19 +387,16 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
           head={["Format", "Source", "The question it answers"]}
           caption="The corpus by format"
           rows={[
-            ["Video", "15-minute clips around pickup in an S3 footage bucket, attached to the order as media_type = 'video'", "Did the correct, complete order leave the store? Who handed it off, and when?"],
-            ["Images", "The /capture flow: up to three photos per order, OCR’d for the platform’s order number", "What did the order look like at handoff?"],
-            ["Reviews", "v2.reviews, about 3,200 rows", "The customer’s account. Does it name an item?"],
-            ["Complaints", "Refund narratives on dispute_data (2.2M rows) and cancellation (225k rows)", "Which item, which issue, was the store charged for?"],
+            ["Video", "Short clips around pickup, stored in S3 and attached to the order", "Did the correct, complete order leave the store? Who handed it off, and when?"],
+            ["Images", "The QR capture flow: up to three photos per order, OCR’d for the platform’s order number", "What did the order look like at handoff?"],
+            ["Reviews", "Customer reviews, by store and date", "The customer’s account. Does it name an item?"],
+            ["Complaints", "Refund narratives on millions of dispute and cancellation records", "Which item, which issue, was the store charged for?"],
             ["Dispute narratives", "What associates wrote when contesting", "What did we already argue, on what evidence?"],
-            ["Recap emails", "Monthly recap HTML and send records", "What story was the client told?"],
-            ["Platform reports", "Parsed DoorDash and Uber Eats tables, hundreds of thousands to millions of rows", "The structured truth: volume, items, wait time, error charges"],
+            ["Recap emails", "Monthly recaps and their send records", "What story was the client told?"],
+            ["Platform reports", "Parsed DoorDash and Uber Eats report tables", "The structured truth: volume, items, wait time, error charges"],
           ]}
         />
         </Fit>
-        <p>
-          <StatusLabel kind="measured-prod" /> Row counts are from production.
-        </p>
       </Block>
 
       <Block alt kicker="Decision 01" title="An order number is an identity, not a search.">
@@ -410,10 +406,10 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
           nothing that matters.
         </p>
         <p>
-          The formats are strict and don’t overlap: Uber Eats is <code className={s.code}>[A-Z0-9]{"{5}"}</code>, DoorDash is{" "}
-          <code className={s.code}>[0-9A-F]{"{8}"}</code>, Grubhub is <code className={s.code}>O-\d{"{15}"}</code>. One regex pass extracts the order number and
-          names the platform for free. Then it’s an indexed lookup on <code className={s.code}>(order_number, platform)</code> and a
-          metadata-filtered fetch of that order’s media window.
+          Each app’s order numbers have their own strict format, and the formats don’t overlap: five letters and digits on
+          Uber Eats, eight hex characters on DoorDash, a long prefixed number on Grubhub. One pass extracts the order
+          number and names the platform for free. Then it’s an indexed lookup on order number and platform, and a filtered
+          fetch of that order’s media window.
         </p>
         <p>
           <strong>
@@ -446,7 +442,7 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
         <p>
           Formats also don’t share words. A Rekognition label “carton” near fries, a complaint token “fries”, a review “no
           fries” and a receipt line “Large Fry” all resolve to <code className={s.code}>item: fries</code> through a small menu-item
-          vocabulary; “forgot”, “didn’t get” and “not in the bag” all become <code className={s.code}>issue: missing_item</code>.
+          vocabulary; “forgot”, “didn’t get” and “not in the bag” all become <code className={s.code}>issue: missing item</code>.
         </p>
         <p>
           <strong>
@@ -475,7 +471,7 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
         alt
         kicker="The video pipeline"
         title="Thirty frames a second in. A handful of chunks out."
-        lead="A 15-minute 1080p clip is 65 to 115 MB. Embedding every frame would be ruinous and useless: thirty near-identical vectors a second of a static counter drown the frames that matter."
+        lead="A single pickup clip is tens of thousands of frames. Embedding every frame would be ruinous and useless: thirty near-identical vectors a second of a static counter drown the frames that matter."
       >
         <div className={s.stack}>
           <ol className="leaks leaks--4">
@@ -500,42 +496,14 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
               <p>Each scene becomes a chunk: captions plus any transcript, embedded once, with start and end time, camera, store and order.</p>
             </li>
           </ol>
-          <Code label="Per clip: every step checkpointed, every clip paid for once">{`def ingest_clip(clip):
-    # Idempotency: the asset key is the clip, content-addressed.
-    asset_key = f"video:{clip.s3_key}:{clip.content_sha256}"
-    if ingest_ledger.completed(asset_key):
-        return  # exactly once: never re-embed, never re-charge vision spend
-
-    with ingest_ledger.checkpoint(asset_key) as ckpt:
-        scenes = ckpt.step("segment", lambda: rekognition_segments(clip))
-        chunks = []
-        for scene in scenes:
-            keyframes = ckpt.step(f"keyframes:{scene.id}",
-                                  lambda: select_keyframes(scene))  # boundaries + motion peaks
-            captions  = ckpt.step(f"caption:{scene.id}",
-                                  lambda: [bedrock_vision_caption(f) for f in keyframes])
-            labels    = ckpt.step(f"detect:{scene.id}",
-                                  lambda: [rekognition_labels(f) for f in keyframes])
-            items     = ontology.resolve(labels)            # cup -> drink, carton -> fries
-            chunks.append(Chunk(
-                modality="video",
-                text=join(captions) + " " + join(items),
-                clip_s3_key=clip.s3_key,
-                start_ts=scene.start_ts, end_ts=scene.end_ts,
-                camera_id=clip.camera_id,
-                location_id=clip.location_id,
-                order_id=clip.order_id,                      # may be null for ambient footage
-            ))
-        transcript = ckpt.step("transcribe", lambda: transcribe_if_audio(clip))  # often empty
-        attach_transcript(chunks, transcript)
-
-        # One batched embed call for the whole clip's chunks, checkpointed.
-        vectors = ckpt.step("embed", lambda: bedrock_embed([c.text for c in chunks]))
-        for c, v in zip(chunks, vectors):
-            c.embedding = v
-
-        ckpt.step("persist", lambda: upsert_chunks(asset_key, chunks))  # on (asset_key, chunk_ordinal)
-    ingest_ledger.mark_completed(asset_key)`}</Code>
+          <Code label="Per clip, simplified: every step checkpointed, every clip paid for once">{`for each new clip:
+    if the ledger already has it: skip           # keyed on content: never paid for twice
+    for each scene:                              # every step checkpointed
+        keyframes = where something changes      # not a fixed rate
+        describe and detect them; map labels to menu items   # carton -> fries
+    transcribe only if there is audio            # often empty
+    embed the clip's chunks in one batch; upsert by (clip, chunk no.)
+    mark the clip done in the ledger`}</Code>
         </div>
         <p className="wide-note">
           Transcribe runs only when there’s audio energy, and an empty transcript is normal, not a failure. Photos skip scene
@@ -562,8 +530,8 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
           </li>
           <li>
             <b>Rerank.</b> A cross-encoder over the top candidates, because first-stage recall is generous and noisy. For
-            video it also weights closeness to pickup: for a handoff question, pickup plus 30 seconds beats pickup minus
-            five minutes.
+            video it also weights closeness to pickup: for a handoff question, a frame just after pickup beats one from
+            minutes before.
           </li>
           <li>
             <b>Verify, then assemble.</b> Answer only from the ranked chunks, cite each claim to one, and render the media
@@ -571,13 +539,12 @@ PATTERN ENGINE   EventBridge schedule, per store, inside scope
           </li>
         </ol>
         <Fit>
-        <Code label="Step 3: scope and similarity in the same SQL statement">{`select id, modality, s3_key, start_ts, end_ts, text
-from v2.media_chunks
-where location_id = any($allowed)              -- the tenant boundary, not a post-filter
-  and ($order_id is null or order_id = $order_id)
-  and event_ts between $from and $to           -- timezone-explicit bounds
-order by embedding <=> $query_embedding        -- HNSW, cosine
-limit $k;`}</Code>
+        <Code label="Step 3, simplified: scope and similarity in one query">{`from chunks
+where store in allowed_stores          -- the tenant boundary, not a post-filter
+  and (no order given or order_no = :order_no)
+  and time between :from and :to       -- zone-explicit bounds
+order by similarity to the question
+limit k`}</Code>
         </Fit>
         <p>
           The valuable questions are multi-hop, so a LangGraph agent sequences them instead of hoping one search answers
@@ -589,29 +556,28 @@ limit $k;`}</Code>
 
       <Block alt kicker="Tenant scope" title="The proven boundary, reused unchanged.">
         <p>
-          PrepProof’s backend runs as <code className={s.code}>service_role</code>, which bypasses Postgres row-level security. The rule,
-          written into <code className={s.code}>src/mcp/scope.ts</code>, is that every tool calls <code className={s.code}>resolveScope()</code> and applies its
-          filter before it queries, because the database won’t. The media layer doesn’t get its own clever access logic. It
-          inherits the one that already guards disputes, cancellations and recaps.
+          Access is decided in one place. Every tool turns the asker into a set of allowed stores and applies it before it
+          queries, and the cross-tenant red-team runs on every change. The media layer doesn’t get its own clever access
+          logic. It inherits the one that already guards disputes, cancellations and recaps.
         </p>
         <Fit>
-        <Code label="locationFilter(scope): three states, all honored">{`admin or associate, no narrowing  { apply: false }      no predicate: all media
-client with grants                { apply: true, ids }  location_id = any($allowed)
-client with no grants             { empty: true }       no rows. Never "no filter".
+        <Code label="The scope check, simplified: three states, all honored">{`associate or admin      no narrowing        every store
+client with stores      only those stores   store in the allowed set
+client with no stores   empty scope         no rows. Never "no filter".
 
-a requested location list can only narrow the granted set, never widen it`}</Code>
+a requested store list can only narrow the granted set, never widen it`}</Code>
         </Fit>
         <p>
           <strong>
             The empty case is the one that bites. Treating a zero-grant client’s empty set as “no filter” would hand them the
             entire corpus.
           </strong>{" "}
-          And because <code className={s.code}>location_id</code> is <code className={s.code}>not null</code> on every chunk, no media escapes the filter. A clip
-          that can’t be tied to a store is never indexed, so nobody can retrieve it.
+          And because every chunk must carry a store, no media escapes the filter. A clip that can’t be tied to a store is
+          never indexed, so nobody can retrieve it.
         </p>
       </Block>
 
-      <Block kicker="Security and compliance" title="The most sensitive data PrepProof holds.">
+      <Block kicker="Security and compliance" title="Stricter rules for footage and photos.">
         <p>
           Footage and photos carry customer PII: faces, license plates at a drive-thru, sometimes names on a receipt. The
           rules here are stricter than for text.
@@ -621,21 +587,21 @@ a requested location list can only narrow the granted set, never widen it`}</Cod
           head={["Risk", "Control"]}
           caption="Security controls"
           rows={[
-            ["One client seeing another’s footage", "The scope predicate sits in the same SQL statement as the similarity search; a standing red-team suite where one leak blocks a release"],
+            ["One client seeing another’s footage", "The scope filter is part of the search query itself; a standing red-team suite where one leak blocks a release"],
             ["A client with no stores", "An empty scope returns no rows. It is never treated as “no filter”"],
-            ["Faces and plates in footage", "Rekognition face and text detection drive a blur on anything shown outside the associate context; the original stays in a tighter-access bucket"],
-            ["Footage kept too long", "A separate footage bucket with its own short S3 lifecycle; clips age out once their dispute window closes"],
-            ["Media links that outlive the request", "Presigned S3 URLs with a short TTL, minted per request after the scope check. Media is never inlined or cached as bytes"],
+            ["Faces and plates in footage", "Faces and text are detected and blurred before footage is shown to a client; originals stay under tighter access"],
+            ["Footage kept too long", "Footage has its own short retention; clips age out once their dispute window closes"],
+            ["Media links that outlive the request", "Short-lived links, minted per request after the scope check. Media is never inlined or cached as bytes"],
             ["A cache hit crossing clients", "Cached results are keyed by the asker’s resolved scope; an admin’s entry is never served to a client"],
-            ["Internal details reaching a platform", "An output filter keeps internal ids, bucket names and the company’s name out of anything a platform or client sees"],
-            ["A compromised chat path", "Separate IAM roles per stage: ingest writes media and calls the models; retrieval reads and mints URLs; generation has no S3 write"],
-            ["Data at rest", "Server-side encryption on every media bucket; database encryption at rest"],
+            ["Internal details reaching a platform", "An output filter keeps internal ids and system details out of anything a platform or client sees"],
+            ["A compromised chat path", "Each stage runs with its own least-privilege role, scoped to what that stage needs"],
+            ["Data at rest", "Media and the database are encrypted at rest"],
           ]}
         />
         </Fit>
         <p>
-          Platform-blind output isn’t new. It’s an existing company rule: internal store ids, login emails and the word
-          “prepproof” never appear where a platform would see them. Generation just enforces it with a filter.
+          Clean output isn’t new. It’s an existing company rule: internal details never appear where a platform would see
+          them. Generation just enforces it with a filter.
         </p>
       </Block>
 
@@ -645,16 +611,16 @@ a requested location list can only narrow the granted set, never widen it`}</Cod
           graph node, and it answers “why did it show this clip for this claim?” completely.
         </p>
         <Fit>
-        <Code label="One chat turn’s trace, shape only">{`{
+        <Code label="One chat turn’s trace, simplified: shape only">{`{
   "asker":    { "role": "associate", "scope": "all stores" },
-  "parsed":   { "order": "8E4F2A17", "platform": "doordash", "store": "Lakeside",
-                "claim": { "item": "fries", "issue": "missing_item" } },
+  "parsed":   { "order": "8E4F2A17", "platform": "DoorDash", "store": "Lakeside",
+                "claim": { "item": "fries", "issue": "missing item" } },
   "path":     "exact",
-  "filter":   { "location_id": ["…"],
-                "event_ts": ["2026-11-14T18:37:00-05:00", "2026-11-14T18:44:00-05:00"] },
+  "filter":   { "stores": ["…"],
+                "window": ["2026-11-14T18:37:00-05:00", "2026-11-14T18:44:00-05:00"] },
   "candidates": { "video": 4, "image": 1, "complaint": 1, "review": 0 },
-  "rerank":   [{ "chunk": "video:…#3", "score": "…" }, "…"],
-  "shown":    [{ "s3_key": "…", "start_ts": "…18:41:40…", "end_ts": "…18:43:10…" }, "…"],
+  "rerank":   [{ "chunk": "clip, scene 3", "score": "…" }, "…"],
+  "shown":    [{ "clip": "…", "from": "…18:41:40…", "to": "…18:43:10…" }, "…"],
   "verify":   { "claim": "fries missing", "evidence": "carton into bag at 18:42:10", "outcome": "answer" },
   "cost":     { "tokens": "…", "ms": "…" }
 }`}</Code>
@@ -692,7 +658,7 @@ a requested location list can only narrow the granted set, never widen it`}</Cod
           caption="How cost is kept down"
           rows={[
             ["Cheap-to-expensive cascade", "Scene detection and Rekognition labels decide which frames reach the Bedrock vision model"],
-            ["Keyframes, not a frame rate", "A mostly static 15-minute clip collapses to a handful of keyframes"],
+            ["Keyframes, not a frame rate", "A mostly static clip collapses to a handful of keyframes"],
             ["Transcribe on audio only", "Transcription runs only when there’s audio energy, which on pickup footage is rare"],
             ["Routing model first", "A small model classifies intent. A clean exact-order hit needs almost no generation; a trend question gets the large model"],
             ["Three caches", "The ingest ledger (a clip is never re-embedded), query results for repeat questions and scheduled scans, and embeddings for repeated complaint phrasing"],
@@ -703,11 +669,11 @@ a requested location list can only narrow the granted set, never widen it`}</Cod
         />
         </Fit>
         <p>
-          Rough cost math, as estimates to size the problem, not a bill: a clip collapses to roughly 10 to 20 keyframes
-          from about 27,000 raw frames, so thousands of clips mean tens of thousands of vision calls for the whole corpus,
-          not hundreds of millions. Photos are one vision call and one embedding each. Text is the cheapest format by far: a
-          bounded backfill over about 3,200 reviews and the complaints and narratives behind 2.2M disputes. The expense sits
-          in the one-time video backfill, bounded by keyframe selection, and the ledger makes sure it’s paid exactly once.
+          Rough cost math, to size the problem, not a bill: a clip collapses from tens of thousands of raw frames to a
+          handful of keyframes, so vision calls for the whole corpus scale with scenes, not frames. That’s orders of
+          magnitude fewer. Photos are one vision call and one embedding each. Text is the cheapest format by far: a bounded
+          backfill over the reviews, complaints and narratives. The expense sits in the one-time video backfill, bounded by
+          keyframe selection, and the ledger makes sure it’s paid exactly once.
         </p>
         <p>
           Cost is watched per turn in the trace and rolled up, next to latency and the exact-path share above.
@@ -721,35 +687,36 @@ a requested location list can only narrow the granted set, never widen it`}</Cod
         lead="Transcribe and vision calls cost money per asset. A pipeline that re-processes a clip on retry double-charges the spend and double-writes chunks, which then double-count in the pattern engine’s baselines."
       >
         <div className={s.stack}>
-          <Code label="Walkthrough: a reindex of 4,000 clips, killed mid-clip">{`fleet killed at clip 1,730: after embed, before persist
+          <Code label="Walkthrough, simplified: a reindex killed mid-clip">{`reindex killed at clip N: after embed, before persist
 
 restart
-  clips 1–1,729       ledger: completed       → skipped by content key, zero cost
-  clip  1,730         segment ✓  keyframes:* ✓  caption:* ✓  detect:* ✓
-                      transcribe ✓  embed ✓  persist ✗
-                      → resume at persist; vectors read from the checkpoint
-                      → upsert on (asset_key, chunk_ordinal): no duplicate chunks
-  clips 1,731–4,000   fresh; processed normally
+  clips before N   ledger: done   → skipped by content key, zero cost
+  clip N           segment ✓  keyframes ✓  captions ✓  detect ✓
+                   transcribe ✓  embed ✓  persist ✗
+                   → resume at persist; vectors read from the checkpoint
+                   → upsert by (clip, chunk no.): no duplicate chunks
+  clips after N    fresh; processed normally
 
 cost of the crash: the in-flight clip's unfinished steps. Nothing else.`}</Code>
-          <Code label="The key, and the way out of “state unknown”">{`asset_key = "video:<s3_key>:<content_sha256>"   # from the bytes, not the job id
-                                                 # a replayed event or overlapping backfill is a no-op
-reconcile(asset_key):                            # when the ledger and the chunks disagree
-  all expected ordinals present, all embedded   → mark the ledger completed
-  partial                                       → resume at the first gap
-  Transcribe job finished, output never used    → consume it; don't resubmit`}</Code>
+          <Code label="The key, and the way out of “state unknown”, simplified">{`clip key = a hash of the clip's bytes, not the job id
+           # a replayed event or an overlapping backfill is a no-op
+
+reconcile(clip):                     # when the ledger and the stored chunks disagree
+  every chunk present and embedded   → mark the ledger done
+  partial                            → resume at the first gap
+  transcription finished, unused     → use it; don't resubmit`}</Code>
         </div>
         <p className="wide-note">
-          Checkpoints are per scene, keyed by <code className={s.code}>(asset_key, step)</code>, because scenes are the expensive unit. When it
-          isn’t clear whether an external call succeeded, <strong>reconcile reads the sinks and makes the ledger match the
+          Checkpoints are per scene, keyed by clip and step, because scenes are the expensive unit. When it isn’t clear
+          whether an external call succeeded, <strong>reconcile reads the sinks and makes the ledger match the
           world</strong>, rather than guessing and risking a double charge.
         </p>
       </Wide>
 
       <Block kicker="One failure, and what changed" title="Right store, wrong hour.">
         <p>
-          PrepProof has been bitten by a time-boundary bug before: a date treated as a whole day silently dropped the last
-          day’s rows. Nothing errored. The numbers were just short.
+          A time-boundary bug elsewhere in the stack taught the lesson first: a date treated as a whole day silently dropped
+          the last day’s rows. Nothing errored. The numbers were just short.
         </p>
         <p>
           On footage, the same class of bug is worse. The clip-to-order join runs on pickup time in the store’s local time
@@ -833,41 +800,23 @@ reconcile(asset_key):                            # when the ledger and the chunk
       </Wide>
 
       <Block kicker="On demand" title="Deeper detail.">
-        <Disclosure title="The schema">
+        <Disclosure title="What each chunk carries">
           <Fit>
-          <Code label="v2.media_chunks on Postgres with pgvector">{`create table v2.media_chunks (
-  id             uuid primary key default gen_random_uuid(),
-  asset_key      text not null,                 -- content-addressed source asset
-  chunk_ordinal  int  not null,                 -- stable within an asset
-  modality       text not null check (modality in
-                   ('video','image','review','complaint','narrative','recap','report')),
-  text           text not null,                 -- context-prepended text that was embedded
-  embedding      vector(1024),                  -- Bedrock embedding (dim per model)
-  location_id    uuid not null,                 -- NEVER null: this is the tenant key
-  order_id       uuid,                          -- exact when known (images, complaints)
-  order_number   text,
-  platform       text,
-  event_ts       timestamptz,                   -- pickup / complaint / review time
-  s3_key         text,                          -- the clip, photo or doc
-  start_ts       timestamptz,                   -- video: segment window
-  end_ts         timestamptz,
-  item           text,                          -- canonical menu item
-  issue          text,                          -- canonical issue
-  created_at     timestamptz not null default now(),
-  unique (asset_key, chunk_ordinal)             -- exactly-once persistence
-);
-
-create index on v2.media_chunks using hnsw (embedding vector_cosine_ops);
-create index on v2.media_chunks (location_id);                         -- the tenant filter
-create index on v2.media_chunks (order_number, platform);              -- the exact path
-create index on v2.media_chunks (location_id, item, issue, event_ts);  -- pattern queries`}</Code>
+          <Code label="One chunk, simplified">{`chunk
+  text + embedding          what was embedded, context header included
+  store                     always set: the tenant key
+  order no. + platform      when known: the exact path
+  time, start and end       zone-explicit; start and end for video
+  media link, item, issue   the source to show, and the shared vocabulary
+  unique per (source, chunk no.)   exactly-once writes
+indexed for similarity, the store filter, the exact path and pattern queries`}</Code>
           </Fit>
         </Disclosure>
         <Disclosure title="Proactive insights: generated, then gated">
           <p>
-            The pattern engine runs on an EventBridge schedule, per store, inside scope. It keeps a rolling weekly count of
-            missing-item complaints per store against that store’s own trailing baseline, watches for the same item
-            recurring across orders, and flags stores trending worse week over week. When one fires, it finds the complaint
+            The pattern engine runs on an EventBridge schedule, per store, inside scope. It counts missing-item complaints
+            per store against that store’s own recent baseline, watches for the same item recurring across orders, and
+            flags stores trending worse week over week. When one fires, it finds the complaint
             cluster, pulls clips from the same store and hours, picks the clearest few and writes the note.
           </p>
           <p>
@@ -964,7 +913,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           labels={["production", "measured-prod"]}
           facts={[
             ["Runs today", "An evidence chat for associates and clients, and a pattern engine whose notes a person releases"],
-            ["Corpus", "Camera clips at pilot stores, capture photos, 2.2M disputes, 225k cancellations, about 3,200 reviews"],
+            ["Corpus", "Camera clips at pilot stores, capture photos, millions of dispute and cancellation records, and reviews"],
             ["The rule", "A claim is only as good as the clip, photo or complaint it can show"],
             ["Runs on", "LangGraph, LangChain and LangSmith; AWS: Amazon Bedrock, Rekognition, Transcribe, S3, Step Functions, EventBridge; Postgres with pgvector"],
           ]}

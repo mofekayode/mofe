@@ -46,7 +46,7 @@ export function RetrievalMini() {
           <p className={v.srcHead}>
             <Sigma /> Ledger tool
           </p>
-          <p className={`${v.fn} ${v.mono}`}>recovery_summary · Riverton · Oct</p>
+          <p className={`${v.fn} ${v.mono}`}>get_totals · Riverton · Oct</p>
           <p className={v.big}>$13,980</p>
           <p className={`${v.note} ${v.okT}`}>Exact, to the cent</p>
         </div>

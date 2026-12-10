@@ -137,15 +137,15 @@ function SweepRead() {
       <dl className={s.read}>
         <div>
           <dt>Source</dt>
-          <dd>DoorDash merchant API · saved session</dd>
+          <dd>DoorDash store status · fleet sweep</dd>
         </div>
         <div className={s.hl}>
           <dt>Status</dt>
-          <dd>3 · paused</dd>
+          <dd>Paused</dd>
         </div>
         <div>
           <dt>Reason</dt>
-          <dd>“Store marked paused by merchant.”</dd>
+          <dd>“Paused by the merchant.”</dd>
         </div>
         <div>
           <dt>Area shutdown</dt>
@@ -173,12 +173,12 @@ function Alert() {
   return (
     <>
       <div className={s.slack}>
-        <p className={s.chan}># alwayson-automation</p>
+        <p className={s.chan}># store-alerts</p>
         <Bot time="2:07 PM">
           <p className={s.body}>
             <AppLogo app="DoorDash" /> <b>{STORE}</b> is paused on DoorDash.
           </p>
-          <p className={s.quote}>Reason: “Store marked paused by merchant.”</p>
+          <p className={s.quote}>Reason: “Paused by the merchant.”</p>
           <span className={s.open}>Open store</span>
         </Bot>
       </div>
@@ -218,7 +218,7 @@ function Gate() {
               <li>
                 <CheckIcon className={s.yes} />
                 <span>
-                  Paused for a reason it knows is safe<small>“Store marked paused by merchant.”</small>
+                  Paused for a reason it knows is safe<small>“Paused by the merchant.”</small>
                 </span>
               </li>
               <li>
@@ -299,7 +299,6 @@ function Gate() {
                 <b>Proof, not a guess</b>
                 The browser layer opens the portal and screenshots the real state. A vision model reads the banner; the
                 image is attached to the incident and a person decides.
-                <code>alwayson-evidence/&lt;incident&gt;/</code>
               </span>
             </div>
             <p className={s.cap}>The run continues with the clean pause.</p>
@@ -323,7 +322,7 @@ function Portal() {
         <i />
         <i />
         <i />
-        <span>merchant-portal.doordash.com</span>
+        <span>DoorDash merchant portal</span>
       </div>
       <div className={s.portal}>
         <div className={cx(s.storeRow, s.storeHead)}>
@@ -340,7 +339,7 @@ function Portal() {
           </span>
         </div>
         <ol className="obr-log">
-          <li>This client’s Chrome profile · already signed in</li>
+          <li>Merchant portal · this client’s store</li>
           <li>Normal resume control found</li>
           <li>Scripted reactivation flow · known page elements</li>
           <li className={on ? "is-ok" : undefined}>{on ? "Store open · fix recorded as a claim" : "Running…"}</li>
@@ -401,7 +400,7 @@ function Verify() {
     c === "on" ? (
       <span className={cx(s.pill, s.ok)}>active</span>
     ) : c === "off" ? (
-      <span className={cx(s.pill, s.bad)}>3 · paused</span>
+      <span className={cx(s.pill, s.bad)}>paused</span>
     ) : (
       <span className={cx(s.pill, s.quiet)}>closed · outside its hours</span>
     );
@@ -423,7 +422,7 @@ function Verify() {
           {read}
         </p>
         <div className={s.slack}>
-          <p className={s.chan}># alwayson-automation · incident thread</p>
+          <p className={s.chan}># store-alerts · incident thread</p>
           <p className={s.parent}>
             <AppLogo app="DoorDash" /> {STORE} is paused on DoorDash.
           </p>
@@ -462,7 +461,7 @@ function Record() {
     ["2:00 pm", "Paused, nobody told", "Orders stop", s.tlWarn],
     ["2:07 pm", "Found by the sweep", "Alert posted with DoorDash’s reason", s.tlWarn],
     ["Gate", "Known-safe pause", "Clean reason, inside hours, clean match", s.tlInfo],
-    ["Fix", "Turned back on", "Scripted browser, saved session", s.tlInfo],
+    ["Fix", "Turned back on", "Scripted browser, known steps", s.tlInfo],
     ["+1 min", "Verified ON by bot", "Live read: active", s.tlOk],
     ["+5, +10", "Still on", "Silent; response checks find it handled", s.tlOk],
     ["Closed", "Saved as ordered events", "Replayable from the dashboard", s.tlOk],
@@ -493,7 +492,7 @@ const STEPS: Step[] = [
     title: "The store goes dark",
     owner: "Nobody knows yet",
     does: "A manager pauses the DoorDash storefront to clear a backlog during a rush. The rush passes, and nobody un-pauses. DoorDash shows no error and sends no email. The orders simply go to other restaurants.",
-    until: "The next status sweep reaches this store’s login. Sweeps run every 15 minutes.",
+    until: "The next status sweep reaches this store. Sweeps run every 15 minutes.",
     screen: <Storefront />,
   },
   {
@@ -501,8 +500,8 @@ const STEPS: Step[] = [
     time: "2:07 pm",
     title: "The sweep reads DoorDash",
     owner: "Status sweep",
-    does: "Every 15 minutes a sweep reads the status of every enrolled store on DoorDash and Uber Eats, replaying each login’s saved session into plain API calls. This store reads as paused, with DoorDash’s own reason attached. It matches exactly one enrolled store by its DoorDash ID, not by the number in its name.",
-    until: "The store matches one enrolled location and the reason is a real outage. An area-wide shutdown, a store closed for the night or one dark for over a week stops here, quietly.",
+    does: "Every 15 minutes a sweep reads the status of every enrolled store on DoorDash and Uber Eats. This store reads as paused, with DoorDash’s own reason attached. It matches exactly one enrolled store by its DoorDash ID, not by the number in its name.",
+    until: "The store matches one enrolled location and the reason is a real outage. An area-wide shutdown, a store closed for the night or one dark for a long stretch stops here, quietly.",
     screen: <SweepRead />,
   },
   {
@@ -510,7 +509,7 @@ const STEPS: Step[] = [
     time: "2:07 pm",
     title: "Alert, in DoorDash’s own words",
     owner: "Status sweep, then a database trigger",
-    does: "It writes one incident row and posts one Slack message naming the restaurant, the store and DoorDash’s reason. Writing that row is the event: a database trigger books two response checks, at 5 and 10 minutes, to make sure someone acts. Another alert for the same store within 20 minutes books nothing new.",
+    does: "It writes one incident row and posts one Slack message naming the restaurant, the store and DoorDash’s reason. Writing that row is the event: a database trigger books two response checks, at 5 and 10 minutes, to make sure someone acts. Another alert for the same store soon after books nothing new.",
     until: "The incident row exists and both checks are saved in the database, so a restart can’t lose them.",
     screen: <Alert />,
   },
@@ -526,7 +525,7 @@ const STEPS: Step[] = [
     key: "fix",
     title: "The browser layer turns it back on",
     owner: "Browser layer · scripted",
-    does: "The agent makes the click a person would have made. It opens this client’s own Chrome profile, which keeps the DoorDash session signed in for weeks, so there’s no login to trip bot defenses. An extension runs a scripted flow on known page elements: no model guessing where to click, and the same steps every time.",
+    does: "The agent makes the click a person would have made. It opens this client’s merchant portal, and an extension runs a scripted flow on known page elements: no model guessing where to click, and the same steps every time.",
     until: "The flow finishes and the fix is recorded. A click is only a claim; the next steps decide whether it’s true.",
     screen: <Portal />,
   },
@@ -543,7 +542,7 @@ const STEPS: Step[] = [
     time: "+1 min",
     title: "Check the fix against DoorDash",
     owner: "Verification check",
-    does: "A minute after the fix, it reads the live status of this one store. It pages the store list only until this store appears, so the check costs one or two requests. In this run DoorDash says active, so it posts “Verified ON by bot” in the incident thread. Nobody has to prove the fix worked; the check proves it.",
+    does: "A minute after the fix, it reads the live status of this one store, and only reads as far as it needs to find it, so the check stays cheap. In this run DoorDash says active, so it posts “Verified ON by bot” in the incident thread. Nobody has to prove the fix worked; the check proves it.",
     untilLabel: "Confirmed when",
     until: "DoorDash itself says the store is active. Try the other answers: a fix that didn’t take is loud, and a closed store gets a note, not a tag.",
     screen: <Verify />,
@@ -619,8 +618,8 @@ export function AlwaysOnRun() {
         </div>
       </div>
       <p className="demo-foot">
-        A typical merchant pause, shown the way the live system handles it. The store and clock times are illustrative;
-        the checks, the gate and the order of steps are the real ones.
+        A typical merchant pause, shown the way the live system handles it. The store, the reason text and the clock
+        times are illustrative; the checks, the gate and the order of steps are the real ones.
       </p>
     </div>
   );

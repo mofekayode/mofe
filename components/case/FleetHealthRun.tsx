@@ -64,13 +64,13 @@ const STEPS: Step[] = [
     key: "signal",
     title: "Read every store",
     owner: "Weekly health sweep",
-    does: "Every Monday the sweep reads every store’s sales and disputes and compares each store with its own last eight weeks. Store 30418 took 152 DoorDash orders in the last two weeks, but no cancellation disputes have come back in five. At its own rate, about eight should have.",
-    until: "The silence is unlikely for this store: six or more were expected and none arrived, which happens by luck less than 1 time in 400.",
+    does: "Every Monday the sweep reads every store’s sales and disputes and compares each store with its own recent history. Store 30418 took 152 DoorDash orders in the last two weeks, but no cancellation disputes have come back in five. At its own rate, about eight should have.",
+    until: "The silence is too unlikely to be luck for this store: about eight were expected and none arrived.",
     screen: ({ reduce }) => (
       <div className={s.sig}>
         <p className={s.sigHead}>
           <AppLogo app="DoorDash" /> Store 30418 · cancellation disputes
-          <small>vs its own 8-week rate</small>
+          <small>vs its own usual rate</small>
         </p>
         <SilenceChart reduce={reduce} />
         <dl className={s.stats}>
@@ -88,7 +88,7 @@ const STEPS: Step[] = [
           </div>
           <div>
             <dt>chance it’s luck</dt>
-            <dd>&lt;1 in 400</dd>
+            <dd>Very low</dd>
           </div>
         </dl>
       </div>
@@ -104,13 +104,13 @@ const STEPS: Step[] = [
       <div>
         <ul className="obr-checks">
           <li>
-            <Ok /> This week’s data has landed: at least 80% of a normal week
+            <Ok /> This week’s data has landed: it looks like a normal week
           </li>
           <li>
-            <Ok /> Not a small store: more than 5 disputes a month
+            <Ok /> Not a small store: above the minimum volume
           </li>
           <li>
-            <Ok /> Not reporting lag: that’s 1 to 2 days, this is 5 weeks
+            <Ok /> Not reporting lag: that’s days, this is 5 weeks
           </li>
           <li>
             <Ok /> Not a store we stopped working on purpose
@@ -124,7 +124,7 @@ const STEPS: Step[] = [
             <span className={s.sheetStore}>
               <AppLogo app="DoorDash" /> 30418
             </span>
-            <span className={s.reason}>had sales, no disputes · 152 orders in 2 wks · 0 cancellations in 5 · ≈8 expected · &lt;1 in 400</span>
+            <span className={s.reason}>had sales, no disputes · 152 orders in 2 wks · 0 cancellations in 5 · ≈8 expected</span>
           </div>
         </div>
       </div>
@@ -142,8 +142,8 @@ const STEPS: Step[] = [
           {[
             ["Broken login", "A login wall"],
             ["Wrong mapping", "The page isn’t the mapped store"],
-            ["Store paused", "Status 3, a “paused until” timer"],
-            ["Store deactivated", "Status 4, a deactivation banner"],
+            ["Store paused", "A paused status, a “paused until” timer"],
+            ["Store deactivated", "A deactivated status and banner"],
             ["Menu unpublished", "A menu notice on the store page"],
             ["Genuinely quiet", "A clean, active store page"],
           ].map(([cause, mark], i) => (
@@ -162,28 +162,28 @@ const STEPS: Step[] = [
     key: "open",
     title: "Open the portal as the right login",
     owner: "Investigator, on the browser layer",
-    does: "It finds the login that covers store 30418, takes that login’s saved session from the vault and opens the merchant portal in the login’s own Chrome profile, on its usual IP. It doesn’t sign in again: a forced login wears the session down and invites a 2FA challenge. Scripted steps, not a model, find the store page.",
-    until: "The account email is confirmed as this client’s. If it can’t be, that is the verdict: could not confirm access.",
+    does: "It finds the login that covers store 30418 and reads the merchant portal through that existing, authorized login. It never signs in for itself: a login wall is a verdict for a person, not a task for the agent. Scripted steps, not a model, find the store page.",
+    until: "The account is confirmed as this client’s. If it can’t be, that is the verdict: could not confirm access.",
     screen: () => (
       <ol className={s.trace}>
         <li>
           <span>Covering login</span>
-          <em>store 30418 → login_locations</em>
+          <em>looked up for store 30418</em>
           <b>found</b>
         </li>
         <li>
-          <span>Saved session</span>
-          <em>from the vault · no sign-in</em>
-          <b>reused</b>
+          <span>Access</span>
+          <em>the client’s existing, authorized login</em>
+          <b>ready</b>
         </li>
         <li>
-          <span>Chrome for Testing</span>
-          <em>the login’s own profile and proxy IP</em>
+          <span>Managed browser</span>
+          <em>read-only, opens the merchant portal</em>
           <b>open</b>
         </li>
         <li>
           <span>Signed in as</span>
-          <em>account email checked against the client</em>
+          <em>account checked against the client</em>
           <b>confirmed</b>
         </li>
         <li>
@@ -198,8 +198,8 @@ const STEPS: Step[] = [
     key: "look",
     title: "Look at the store",
     owner: "Vision read",
-    does: "It takes one screenshot, cropped to the store’s status area so no customer orders are captured, and a vision model reads it: a red banner, “This store has been deactivated.” DoorDash’s stores API agrees: status 4, DEACTIVATED. This is the run’s one vision call.",
-    until: "The picture and the status code are both in hand.",
+    does: "It takes one screenshot, cropped to the store’s status area so no customer orders are captured, and a vision model reads it: a red banner, “This store has been deactivated.” The portal’s own status agrees: deactivated. This is the run’s one vision call.",
+    until: "The picture and the portal status are both in hand.",
     screen: () => (
       <div className={s.look}>
         <div className="obr-browser">
@@ -207,7 +207,7 @@ const STEPS: Step[] = [
             <i />
             <i />
             <i />
-            <span>merchant-portal.doordash.com</span>
+            <span>DoorDash merchant portal</span>
           </div>
           <div className={s.portal}>
             <div className={s.crop}>
@@ -242,11 +242,11 @@ const STEPS: Step[] = [
               <dd>None</dd>
             </div>
           </dl>
-          <p className={s.visionH}>Stores API</p>
+          <p className={s.visionH}>Portal status</p>
           <dl>
             <div className={s.hit}>
               <dt>Status</dt>
-              <dd>4 · DEACTIVATED</dd>
+              <dd>Deactivated</dd>
             </div>
           </dl>
         </div>
@@ -257,7 +257,7 @@ const STEPS: Step[] = [
     key: "weigh",
     title: "Weigh the evidence",
     owner: "Investigator",
-    does: "The banner, the status code and the missing “paused until” timer point one way: deactivated by DoorDash, high confidence. It isn’t a quiet store, because the silence was too unlikely. It isn’t a broken login, because the portal loaded under our own session. Had the inputs disagreed, confidence would drop and the case would go to a person.",
+    does: "The banner, the portal status and the missing “paused until” timer point one way: deactivated by DoorDash, high confidence. It isn’t a quiet store, because the silence was too unlikely. It isn’t a broken login, because the portal opened under the right account. Had the inputs disagreed, confidence would drop and the case would go to a person.",
     until: "The verdict rests on positive evidence. Without it, the verdict is “genuinely quiet, no action”.",
     screen: () => (
       <div>
@@ -268,8 +268,8 @@ const STEPS: Step[] = [
             <b>Deactivated</b>
           </div>
           <div>
-            <span>Status code</span>
-            <span>4 · DEACTIVATED</span>
+            <span>Portal status</span>
+            <span>Deactivated</span>
             <b>Agrees</b>
           </div>
           <div>
@@ -279,8 +279,8 @@ const STEPS: Step[] = [
           </div>
         </div>
         <ul className={s.out}>
-          <li>Not a quiet store: under 1 in 400 by luck</li>
-          <li>Not a broken login: the portal loaded under our own session</li>
+          <li>Not a quiet store: far too unlikely to be luck</li>
+          <li>Not a broken login: the portal opened under the right account</li>
           <li>Not paused: no “paused until” timer</li>
         </ul>
         <div className={s.verdict}>
@@ -323,7 +323,7 @@ const STEPS: Step[] = [
                 </div>
                 <div>
                   <dt>Cause</dt>
-                  <dd>Status 4, banner text captured</dd>
+                  <dd>Deactivated status, banner text captured</dd>
                 </div>
                 <div>
                   <dt>Do</dt>
