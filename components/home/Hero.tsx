@@ -6,9 +6,9 @@ import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
 import { Magnetic } from "@/components/motion/Magnetic";
 import { ArrowRight, MailIcon } from "@/components/site/Icons";
-import { site } from "@/lib/site";
 
-export function Hero() {
+/** `role` and `email` come from the server page, so the site settings never ship in browser code. */
+export function Hero({ role, email }: { role: string; email: string }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const pointer = useRef({ x: 0, y: 0 });
@@ -161,7 +161,7 @@ export function Hero() {
 
         <h1 className="display" data-hero style={{ "--i": 1 } as React.CSSProperties}>
           <span className="line">Mofe Kayode</span>
-          <span className="sub">{site.role}</span>
+          <span className="sub">{role}</span>
         </h1>
 
         <p className="lead hero-lead" data-hero style={{ "--i": 2 } as React.CSSProperties}>
@@ -177,7 +177,7 @@ export function Hero() {
             </Link>
           </Magnetic>
           <Magnetic>
-            <a href={`mailto:${site.email}`} className="btn btn--lg btn--ghost">
+            <a href={`mailto:${email}`} className="btn btn--lg btn--ghost">
               <MailIcon />
               Email me
             </a>

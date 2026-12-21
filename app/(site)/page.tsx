@@ -75,7 +75,7 @@ const films = [
 export default function Home() {
   return (
     <>
-      <Hero />
+      <Hero role={site.role} email={site.email} />
 
       {/* ---------- Selected work ---------- */}
       <section className="section section--alt" id="work">

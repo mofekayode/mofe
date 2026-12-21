@@ -9,8 +9,14 @@ import { CheckIcon } from "./Icons";
 type Theme = "dark" | "light";
 /** "upwork" is upwork.mofekayode.com: the same work, with every contact detail left out. */
 export type SiteMode = "site" | "upwork";
+/**
+ * Contact details, passed in by the main site's layout. The Upwork layout passes none, so they never reach
+ * the Upwork site's pages or its JavaScript.
+ */
+export type Contact = { email: string; linkedin: string };
 type SiteCtx = {
   mode: SiteMode;
+  contact?: Contact;
   theme: Theme;
   toggleTheme: (origin?: { x: number; y: number }) => void;
   toast: (text: string) => void;
@@ -25,7 +31,7 @@ export function useSite() {
   return c;
 }
 
-export function Providers({ children, mode = "site" }: { children: ReactNode; mode?: SiteMode }) {
+export function Providers({ children, mode = "site", contact }: { children: ReactNode; mode?: SiteMode; contact?: Contact }) {
   const [theme, setTheme] = useState<Theme>("dark");
   const [toastMsg, setToastMsg] = useState<{ id: number; text: string } | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -102,8 +108,8 @@ export function Providers({ children, mode = "site" }: { children: ReactNode; mo
   const openCommand = useCallback(() => setCmdOpen(true), []);
 
   const value = useMemo(
-    () => ({ mode, theme, toggleTheme, toast, openCommand }),
-    [mode, theme, toggleTheme, toast, openCommand],
+    () => ({ mode, contact, theme, toggleTheme, toast, openCommand }),
+    [mode, contact, theme, toggleTheme, toast, openCommand],
   );
 
   return (

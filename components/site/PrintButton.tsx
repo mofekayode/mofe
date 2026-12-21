@@ -1,16 +1,15 @@
 "use client";
 
 import { DocIcon } from "./Icons";
-import { site } from "@/lib/site";
 
 /**
  * Opens the browser's print dialog; the page's print styles lay it out as a two-page
  * résumé. The title is swapped while printing because browsers name the PDF after it.
  */
-export function PrintButton() {
+export function PrintButton({ name }: { name: string }) {
   const print = () => {
     const before = document.title;
-    document.title = `${site.name} Résumé`;
+    document.title = `${name} Résumé`;
     window.addEventListener("afterprint", () => (document.title = before), { once: true });
     window.print();
   };

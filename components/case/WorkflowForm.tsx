@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { site } from "@/lib/site";
 import { useSite } from "@/components/site/Providers";
 import { CopyIcon, MailIcon } from "@/components/site/Icons";
 import s from "./WorkflowForm.module.css";
@@ -32,10 +31,13 @@ function compose(v: Values) {
 
 export function WorkflowForm({ subject }: { subject: string }) {
   const id = useId();
-  const { toast } = useSite();
+  const { toast, contact } = useSite();
   const [v, setV] = useState<Values>(EMPTY);
   const [missing, setMissing] = useState(false);
   const ready = v.workflow.trim().length > 0;
+  // The form is a way to email me, so it exists only where the layout passed the address in.
+  if (!contact) return null;
+  const email = contact.email;
 
   const check = () => {
     if (ready) return true;
@@ -47,14 +49,14 @@ export function WorkflowForm({ subject }: { subject: string }) {
   const send = (e: FormEvent) => {
     e.preventDefault();
     if (!check()) return;
-    window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(compose(v))}`;
+    window.location.href = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(compose(v))}`;
   };
 
   const copy = async () => {
     if (!check()) return;
     try {
-      await navigator.clipboard.writeText(`To: ${site.email}\nSubject: ${subject}\n\n${compose(v)}`);
-      toast(`Copied. Paste it into an email to ${site.email}`);
+      await navigator.clipboard.writeText(`To: ${email}\nSubject: ${subject}\n\n${compose(v)}`);
+      toast(`Copied. Paste it into an email to ${email}`);
     } catch {
       toast("Couldn’t copy. Use the email button instead");
     }
@@ -100,7 +102,7 @@ export function WorkflowForm({ subject }: { subject: string }) {
           Copy instead
         </button>
       </div>
-      <p className={s.note}>Opens your email app with everything filled in, addressed to {site.email}. Nothing is stored on this site.</p>
+      <p className={s.note}>Opens your email app with everything filled in, addressed to {email}. Nothing is stored on this site.</p>
     </form>
   );
 }

@@ -8,13 +8,20 @@ export const metadata: Metadata = {
   title: { default: "Mofe Kayode · Software in production", template: "%s · Mofe Kayode" },
   description: "AI agents, automation, data systems and applications Mofe Kayode built and runs in production.",
   robots: { index: false, follow: false },
-  // Replace what the root layout sets for mofekayode.com, so no tag here points back at the main site.
+  // Replace what the root layout sets for mofekayode.com, so no tag here points back at the main site
+  // or names the company: the work on this site is anonymized.
+  keywords: ["Mofe Kayode", "Software Engineer", "CTO", "AI systems", "RAG", "Agents", "Case studies"],
   authors: [{ name: "Mofe Kayode" }],
   alternates: { canonical: null },
   openGraph: {
     type: "website",
     url: "https://upwork.mofekayode.com",
     siteName: "Mofe Kayode",
+    title: "Mofe Kayode · Software in production",
+    description: "AI agents, automation, data systems and applications Mofe Kayode built and runs in production.",
+  },
+  twitter: {
+    card: "summary_large_image",
     title: "Mofe Kayode · Software in production",
     description: "AI agents, automation, data systems and applications Mofe Kayode built and runs in production.",
   },

@@ -7,7 +7,7 @@ export function UpworkFooter() {
     <footer className="footer">
       <div className="container footer-inner">
         <p>
-          © {new Date().getFullYear()} {site.name}. Former Google engineer; co-founder and CTO of PrepProof.
+          © {new Date().getFullYear()} {site.name}. Former Google engineer and startup co-founder and CTO.
         </p>
         <nav aria-label="Footer">
           {listedCases.map((c) => (

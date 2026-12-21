@@ -8,7 +8,7 @@ export default function UpworkHome() {
       <section className="case-hero">
         <div className="container">
           <Reveal>
-            <p className="eyebrow">Mofe Kayode · Former Google engineer · Co-founder and CTO of PrepProof</p>
+            <p className="eyebrow">Mofe Kayode · Former Google engineer · Startup co-founder and CTO</p>
             <h1 className="h-xl">Software I’ve built and run in production.</h1>
             <p className="lead case-lead">
               AI agents, automation, data systems and applications. Explore how they work, the engineering decisions

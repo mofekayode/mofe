@@ -18,7 +18,7 @@ const personLd = {
 /** mofekayode.com: the full site, with contact details. */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Providers>
+    <Providers contact={{ email: site.email, linkedin: site.linkedin }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       <a className="skip-link" href="#main">
         Skip to content

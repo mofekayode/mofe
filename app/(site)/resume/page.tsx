@@ -168,7 +168,7 @@ export default function Resume() {
             </li>
             <li>Oakland, CA · Remote, US hours</li>
           </ul>
-          <PrintButton />
+          <PrintButton name={site.name} />
         </Reveal>
       </header>
 

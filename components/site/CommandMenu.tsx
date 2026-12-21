@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "motion/react";
-import { listedCases, sections, site } from "@/lib/site";
+import { listedCases, sections } from "@/lib/site";
 import { cx } from "@/lib/cx";
 import { useSite } from "./Providers";
 import { ArrowRight, CopyIcon, FlowIcon, LinkedInIcon, MailIcon, MoonIcon, SearchIcon, SunIcon, UserIcon } from "./Icons";
@@ -13,7 +13,7 @@ type Item = { id: string; group: string; label: string; hint?: string; keywords?
 export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleTheme, toast, theme, mode } = useSite();
+  const { toggleTheme, toast, theme, mode, contact } = useSite();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -58,34 +58,39 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
           run: () => router.push(`/work/${c.slug}?view=technical`),
         },
       ]),
-      {
-        id: "copy-email",
-        group: "Actions",
-        label: "Copy email address",
-        keywords: "contact mail",
-        icon: <CopyIcon />,
-        run: () => {
-          navigator.clipboard?.writeText(site.email).then(() => toast("Email copied to clipboard"));
-        },
-      },
-      {
-        id: "email",
-        group: "Actions",
-        label: "Send an email",
-        keywords: "contact mail",
-        icon: <MailIcon />,
-        run: () => {
-          window.location.href = `mailto:${site.email}`;
-        },
-      },
-      {
-        id: "linkedin",
-        group: "Actions",
-        label: "Open LinkedIn",
-        keywords: "social profile",
-        icon: <LinkedInIcon />,
-        run: () => window.open(site.linkedin, "_blank", "noopener"),
-      },
+      // Only where the layout passed contact details in: the main site.
+      ...(contact
+        ? [
+            {
+              id: "copy-email",
+              group: "Actions",
+              label: "Copy email address",
+              keywords: "contact mail",
+              icon: <CopyIcon />,
+              run: () => {
+                navigator.clipboard?.writeText(contact.email).then(() => toast("Email copied to clipboard"));
+              },
+            },
+            {
+              id: "email",
+              group: "Actions",
+              label: "Send an email",
+              keywords: "contact mail",
+              icon: <MailIcon />,
+              run: () => {
+                window.location.href = `mailto:${contact.email}`;
+              },
+            },
+            {
+              id: "linkedin",
+              group: "Actions",
+              label: "Open LinkedIn",
+              keywords: "social profile",
+              icon: <LinkedInIcon />,
+              run: () => window.open(contact.linkedin, "_blank", "noopener"),
+            },
+          ]
+        : []),
       {
         id: "theme",
         group: "Actions",
@@ -104,7 +109,7 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
       },
     ] as Item[]).filter((i) => mode !== "upwork" || UPWORK_SAFE(i.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pathname, theme, mode],
+    [pathname, theme, mode, contact],
   );
 
   const filtered = useMemo(() => {
