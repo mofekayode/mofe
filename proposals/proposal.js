@@ -11,8 +11,10 @@
  *     Upwork proposal shows no contact details (email, phone, outside links, the main site)
  *   - the screen toolbar: Upwork or direct, light or dark, and Download PDF
  *
- * Settings on <body>: data-author, data-footer, data-channel, data-demo (the project's path on the
- * site, e.g. "halden-freight"), data-site (optional; overrides the site for the channel).
+ * Settings on <body>: data-author, data-footer, data-channel, data-demo (the proposal's path on
+ * upwork.mofekayode.com, e.g. "halden-freight"), data-code (its access code, from lib/proposals; demo
+ * links carry it so they open the proposal straight away), data-site (optional; overrides the site
+ * for the channel).
  * URL flags, comma separated: #dark, #upwork, #direct.
  */
 (() => {
@@ -40,11 +42,19 @@
 
   const channel = () => (body.dataset.channel === "upwork" ? "upwork" : "direct");
   const site = () => (body.dataset.site || SITES[channel()]).replace(/\/+$/, "");
+  // Proposal pages live on upwork.mofekayode.com whichever version is sent; the main site has none.
+  const demoPage = () => `${SITES.upwork}/${(body.dataset.demo || "").replace(/^\/+/, "")}`.replace(/\/$/, "");
+  const code = () => (body.dataset.code || "").trim();
   const urlFor = (ref) => {
-    if (ref === "demo") return body.dataset.demo ? `${site()}/${body.dataset.demo.replace(/^\/+/, "")}` : site();
+    if (ref === "demo") {
+      if (!body.dataset.demo) return site();
+      // ?k= opens the proposal without the code page, and #demo lands on the demo itself.
+      return `${demoPage()}${code() ? `?k=${encodeURIComponent(code())}` : ""}#demo`;
+    }
     return ref.startsWith("/") ? site() + ref : ref;
   };
-  const shown = (url) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  // Links written out as text stay short: the address alone. The cover adds the code beside it.
+  const shown = (url) => url.replace(/[?#].*$/, "").replace(/^https?:\/\//, "").replace(/\/$/, "");
 
   /* ---------- Header and footer ---------- */
   pages.forEach((page, i) => {
@@ -69,6 +79,10 @@
   const resolve = () => {
     for (const n of document.querySelectorAll("[data-href]")) n.setAttribute("href", urlFor(n.dataset.href));
     for (const n of document.querySelectorAll("[data-url]")) n.textContent = shown(urlFor(n.dataset.url));
+    for (const n of document.querySelectorAll("[data-code]:not(body)")) {
+      n.textContent = code() ? `${n.dataset.code || "Access code"} ${code()}` : "";
+      n.hidden = !code();
+    }
   };
 
   /* ---------- Cover sky ---------- */

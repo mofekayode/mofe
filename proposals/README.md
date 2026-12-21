@@ -31,7 +31,8 @@ node proposals/render.mjs proposals/acme/proposal.html
 | Attribute | Example | What it does |
 | --- | --- | --- |
 | `data-channel` | `upwork` or `direct` | Which version this is (see below) |
-| `data-demo` | `acme` | The project's page on the site: the demo is `upwork.mofekayode.com/acme` |
+| `data-demo` | `acme` | The proposal's page: `upwork.mofekayode.com/acme`, for both versions |
+| `data-code` | `7Q2M4K` | Its access code, the same as in `lib/proposals/acme.ts`. Demo links open `…/acme?k=7Q2M4K#demo`, straight to the demo; the cover prints the code |
 | `data-footer` | `Proposal for Acme · Confidential` | The footer line on every page |
 | `data-site` | `https://…` | Optional. Overrides the site the channel uses |
 

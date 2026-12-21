@@ -14,13 +14,16 @@
 
   data-channel  "upwork": no contact details, links go to upwork.mofekayode.com, payment by Upwork milestones.
                 "direct": links go to mofekayode.com, email, invoices and a signature block.
-  data-demo     The project's page on the site. Here the demo is upwork.mofekayode.com/halden-freight.
+  data-demo     The proposal's page on upwork.mofekayode.com. Here it's upwork.mofekayode.com/halden-freight.
                 Every data-href="demo" link and data-url="demo" label follows it.
+  data-code     The proposal's access code: the same code as its definition in lib/proposals.
+                Demo links carry it (?k=CODE#demo), so a click opens the demo with no code page,
+                and the cover prints it for anyone reading a printed copy.
   data-only     Blocks marked data-only="upwork" or "direct" show in that version only. In a real
                 proposal, delete the blocks for the version you're not sending.
 -->
 <body data-author="Mofe Kayode" data-footer="Proposal for Halden Freight · Confidential"
-      data-channel="upwork" data-demo="halden-freight">
+      data-channel="upwork" data-demo="halden-freight" data-code="7Q2M4K">
 <main class="doc">
 
 <!-- ======================= 1 · Cover ======================= -->
@@ -35,7 +38,7 @@
     <h1 class="cover-title">Check every carrier invoice before it’s paid.</h1>
     <p class="cover-sub">An AI agent that matches each invoice to the rate confirmation and the proof of delivery, and drafts the dispute when they don’t agree.</p>
     <a class="cover-cta" data-href="demo">See a demo ↗</a>
-    <p class="cover-url" data-url="demo"></p>
+    <p class="cover-url"><span data-url="demo"></span> <span class="cover-code" data-code="Access code"></span></p>
   </div>
   <dl class="cover-meta">
     <div><dt>Prepared for</dt><dd>Dana Reyes<small>VP of Operations, Halden Freight</small></dd></div>
