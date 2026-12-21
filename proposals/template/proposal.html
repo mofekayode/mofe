@@ -57,7 +57,7 @@
     </div>
     <div class="prose">
       <p class="lede">Your accounts payable team checks about 1,800 carrier invoices a month by hand. Most are right. The ones that aren’t get paid anyway, because nobody has time to check every line.</p>
-      <p>I’ll build an agent that reads each invoice as it arrives, checks every charge against the rate confirmation and the proof of delivery, and sorts it three ways: <strong>approve</strong>, <strong>ask the carrier</strong>, or <strong>dispute</strong>. It never pays or rejects anything on its own. Your team reviews what it flags, with the evidence already attached, and sends the disputes it drafts.</p>
+      <p>I’ll build an agent that reads each invoice as it arrives, checks every charge against the rate confirmation and the proof of delivery, and sorts it three ways: <strong>matched</strong>, <strong>needs review</strong>, or <strong>dispute drafted</strong>. It never pays or rejects anything on its own. Your team reviews what it flags, with the evidence already attached, and sends the disputes it drafts.</p>
     </div>
 
     <dl class="facts mt-4">
@@ -156,7 +156,7 @@
       </div></li>
       <li><span class="step-n">4</span><div>
         <h3>Sort and explain</h3>
-        <p>Approves invoices that match. Everything else goes to the review queue with the reason, the documents side by side, and how sure it is.</p>
+        <p>Marks invoices that match as ready to approve. Everything else goes to the review queue with the reason, the documents side by side, and how sure it is.</p>
       </div></li>
       <li><span class="step-n">5</span><div>
         <h3>Draft the dispute <span class="label">You approve</span></h3>

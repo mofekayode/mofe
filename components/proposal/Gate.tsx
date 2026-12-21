@@ -13,7 +13,7 @@ export function Gate({ wrong }: { wrong?: boolean }) {
           M
         </span>
         <h1>A private proposal</h1>
-        <p>Enter the access code. It’s on the cover of the proposal PDF.</p>
+        <p>Enter the access code from your proposal.</p>
         <form className={s.gateForm} method="get">
           <label htmlFor="k" className="sr-only">
             Access code

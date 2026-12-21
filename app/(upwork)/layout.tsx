@@ -5,8 +5,8 @@ import { UpworkFooter } from "@/components/upwork/UpworkFooter";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://upwork.mofekayode.com"),
-  title: { default: "Mofe Kayode · AI systems in production", template: "%s · Mofe Kayode" },
-  description: "Agent systems Mofe Kayode built and runs in production, with the engineering behind each.",
+  title: { default: "Mofe Kayode · Software in production", template: "%s · Mofe Kayode" },
+  description: "AI agents, automation, data systems and applications Mofe Kayode built and runs in production.",
   robots: { index: false, follow: false },
   // Replace what the root layout sets for mofekayode.com, so no tag here points back at the main site.
   authors: [{ name: "Mofe Kayode" }],
@@ -15,8 +15,8 @@ export const metadata: Metadata = {
     type: "website",
     url: "https://upwork.mofekayode.com",
     siteName: "Mofe Kayode",
-    title: "Mofe Kayode · AI systems in production",
-    description: "Agent systems Mofe Kayode built and runs in production, with the engineering behind each.",
+    title: "Mofe Kayode · Software in production",
+    description: "AI agents, automation, data systems and applications Mofe Kayode built and runs in production.",
   },
 };
 

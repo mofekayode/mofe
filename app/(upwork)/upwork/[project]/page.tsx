@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { codeMatches, isExpired, proposalBySlug } from "@/lib/proposals";
-import { ProposalView, longDate } from "@/components/proposal/ProposalView";
+import { codeMatches, isExpired, longDate, proposalBySlug } from "@/lib/proposals";
+import { DemoProposalView } from "@/components/proposal/DemoProposalView";
+import { FullProposalView } from "@/components/proposal/FullProposalView";
 import { Expired, Gate } from "@/components/proposal/Gate";
 
 /** The same title for every proposal, so a link preview never shows who it's for. */
@@ -13,7 +14,8 @@ type Props = {
 };
 
 /**
- * upwork.mofekayode.com/<slug>: one proposal, built from its definition in lib/proposals.
+ * upwork.mofekayode.com/<slug>: one proposal, built from its definition in lib/proposals: the short
+ * demo page (the Upwork default) or the full proposal.
  * It opens only with its access code in the address (?k=CODE), as the PDF links to it or as the
  * gate's form sends it. Nothing is remembered: the plain address always asks for the code.
  * Past its expiry date it says so instead.
@@ -27,5 +29,5 @@ export default async function ProposalPage({ params, searchParams }: Props) {
   const code = typeof k === "string" ? k : undefined;
   if (!codeMatches(p, code)) return <Gate wrong={code !== undefined} />;
 
-  return <ProposalView p={p} />;
+  return p.kind === "demo" ? <DemoProposalView p={p} /> : <FullProposalView p={p} />;
 }

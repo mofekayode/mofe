@@ -2,12 +2,19 @@ import type { DemoKey } from "@/components/proposal/demos";
 
 /**
  * Everything one proposal page needs, in one place. A new proposal is a new file in lib/proposals
- * plus, when it needs one, a new demo in components/proposal/demos. The page itself is shared.
+ * plus, when it needs one, a new demo in components/proposal/demos. The pages themselves are shared.
  *
  * Its address is upwork.mofekayode.com/<slug>. The page opens with ?k=<code> (the link in the PDF
  * carries it) or after the visitor types the code; past `expires` it says the proposal has expired.
+ *
+ * Two kinds:
+ *   - "demo", the default for Upwork: a short intro, the interactive demo, how I'd build it, related
+ *     work and one question. Readable in about 90 seconds. No prices, timelines or invented numbers.
+ *   - "full", for after discovery: the problem, the plan, prices and terms as well.
  */
-export type Proposal = {
+export type Proposal = DemoProposal | FullProposal;
+
+type Base = {
   slug: string;
   /** Access code. Letters and digits; case and spaces are ignored when it's typed. */
   code: string;
@@ -16,18 +23,44 @@ export type Proposal = {
   expires: string;
   client: { name: string; contact?: string; role?: string };
 
+  /** The interactive demo. Its data must be labelled as simulated inside the demo itself. */
+  demo: {
+    component: DemoKey;
+    /** One line under the demo that tells the visitor where to find the moment that sells it. */
+    tryThis?: string;
+  };
+
+  /** Case study slugs from lib/site.ts, shown as related work. One or two. */
+  cases: string[];
+};
+
+export type DemoProposal = Base & {
+  kind: "demo";
+  hero: {
+    title: string;
+    /** At most two sentences, ending with what to try in the demo below. */
+    intro: string;
+  };
+  /** How I'd build it: three or four short points, and the technical detail behind a toggle. */
+  build: {
+    title: string;
+    points: Array<{ title: string; text: string }>;
+    /** [area, what I'll do, why], shown when the visitor opens "View technical approach". */
+    technical?: Array<[string, string, string]>;
+  };
+  /** One short paragraph on why I've built something like this before. */
+  credibility: string;
+  /** One question about their process that only someone who understood it would ask. */
+  question: string;
+};
+
+export type FullProposal = Base & {
+  kind: "full";
   hero: { title: string; sub: string; lead: string };
   /** The fact row under the hero: [label, value]. */
   facts: Array<[string, string]>;
 
-  /** The interactive demo: which component, and the words around it. */
-  demo: {
-    component: DemoKey;
-    title: string;
-    lead: string;
-    /** One line that tells the visitor where to look for the moment that sells it. */
-    tryThis?: string;
-  };
+  demo: { title: string; lead: string };
 
   problem: {
     title: string;
@@ -64,9 +97,6 @@ export type Proposal = {
   }>;
   /** Shown under the options, e.g. how milestones are paid. */
   terms?: string;
-
-  /** Case study slugs from lib/site.ts, shown as related work. */
-  cases: string[];
 
   next: Array<{ title: string; text: string }>;
 };

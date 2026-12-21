@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Proposal } from "@/lib/proposals/types";
+import { longDate, type FullProposal } from "@/lib/proposals";
 import { Block, DataTable, Wide } from "@/components/case/CaseParts";
 import { CaseCards } from "@/components/home/CaseCards";
 import { Reveal } from "@/components/motion/Reveal";
@@ -7,11 +7,11 @@ import { cx } from "@/lib/cx";
 import { demos } from "./demos";
 import s from "./Proposal.module.css";
 
-export const longDate = (iso: string) =>
-  new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
-
-/** The whole proposal page, from one Proposal definition. Only the demo differs in code between proposals. */
-export function ProposalView({ p }: { p: Proposal }) {
+/**
+ * The full proposal page, for after discovery: problem, plan, prices and terms around the demo.
+ * Upwork proposals use DemoProposalView instead. Only the demo differs in code between proposals.
+ */
+export function FullProposalView({ p }: { p: FullProposal }) {
   const Demo = demos[p.demo.component];
   const t = p.problem.table;
 

@@ -8,6 +8,11 @@ browser is what the PDF will look like.
 Every proposal links to a working demo at `upwork.mofekayode.com/<project>`: from a button on the cover, a card
 inside, and the footer of every page. The links stay clickable in the PDF.
 
+That web page is built from `lib/proposals/<project>.ts`, in one of two kinds. `kind: "demo"` is the Upwork
+default: a two-sentence intro, the demo, how I'd build it, related work and one question, with no prices,
+timelines or invented numbers. `kind: "full"` adds the problem, plan, prices and terms, for after discovery
+(`lib/proposals/samples/halden-freight-full.ts`, served by the dev server only).
+
 ```
 proposals/
   proposal.css         the design: tokens, page frame, every component

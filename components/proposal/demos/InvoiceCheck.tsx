@@ -6,16 +6,18 @@ import { cx } from "@/lib/cx";
 import s from "./InvoiceCheck.module.css";
 
 /*
- * Demo for an invoice-audit proposal: an agent checks three carrier invoices against the signed rate
- * confirmation and the proof of delivery. The moment that sells it is on the third invoice: the
- * carrier's word doesn't clear an overcharge, a signed amendment does.
+ * Demo for an invoice-audit proposal: an agent checks three sample carrier invoices against the
+ * signed rate confirmation and the proof of delivery. It never approves, pays or sends anything:
+ * each invoice ends as Matched, Needs review or Dispute drafted, and a person makes the call.
+ * The moment that sells it is on the third invoice: the carrier's word doesn't clear an overcharge,
+ * a signed amendment does. All the data is simulated, and the demo says so.
  */
 
 type Line = { label: string; billed: number; agreed: number; why?: string };
 type Evidence = { kind: string; ref: string };
 type Result =
-  | { verdict: "approve"; reason: string }
-  | { verdict: "dispute" | "ask"; amount: number; reason: string; draft?: string };
+  | { verdict: "match"; reason: string }
+  | { verdict: "dispute" | "review"; amount: number; reason: string; draft?: string };
 
 type Invoice = {
   id: string;
@@ -44,7 +46,7 @@ const BASE: Invoice[] = [
       { kind: "Rate confirmation", ref: "RC-88104, signed Nov 28" },
       { kind: "Proof of delivery", ref: "POD-88104, Dec 2" },
     ],
-    result: { verdict: "approve", reason: "Every charge matches the signed rate confirmation." },
+    result: { verdict: "match", reason: "Every charge matches the signed rate confirmation. Ready for your team to approve for payment." },
   },
   {
     id: "INV-40933",
@@ -53,23 +55,25 @@ const BASE: Invoice[] = [
     lane: "Sparks, NV → Stockton, CA",
     lines: [
       { label: "Line haul", billed: 1600, agreed: 1600 },
+      { label: "Fuel surcharge", billed: 120, agreed: 120 },
+      { label: "Fuel surcharge", billed: 120, agreed: 0, why: "The same $120 fuel surcharge is billed twice. RC-88127 includes it once." },
       {
         label: "Detention, 3 hours",
         billed: 225,
         agreed: 0,
-        why: "The proof of delivery shows check-in 08:02 and check-out 10:10: 2h 08m, inside the 2 free hours your rate confirmation allows.",
+        why: "The proof of delivery shows check-in 08:02 and check-out 09:58: 1h 56m on site, inside the 2 free hours on RC-88127.",
       },
     ],
     evidence: [
-      { kind: "Rate confirmation", ref: "RC-88127: 2 free hours, then $75/h" },
-      { kind: "Proof of delivery", ref: "POD-88127: in 08:02, out 10:10" },
+      { kind: "Rate confirmation", ref: "RC-88127: fuel $120; 2 free hours, then $75/h" },
+      { kind: "Proof of delivery", ref: "POD-88127: in 08:02, out 09:58" },
     ],
     result: {
       verdict: "dispute",
-      amount: 225,
-      reason: "Detention billed for time inside the free window.",
+      amount: 345,
+      reason: "Two lines don’t match what was agreed: a duplicate fuel surcharge and detention inside the free window. Nothing goes to the carrier until someone on your team reviews the draft.",
       draft:
-        "Hi Ridgeline team, on INV-40933 (load 88127) the detention of $225 is billed for 3 hours. The signed POD shows check-in at 08:02 and check-out at 10:10, which is within the 2 free hours on RC-88127. Could you send a corrected invoice without the detention line? Both documents are attached.",
+        "Hi Ridgeline team, two lines on INV-40933 (load 88127) don’t match what we agreed. The $120 fuel surcharge is billed twice; RC-88127 includes it once. The $225 detention is billed for 3 hours, but the signed POD shows check-in at 08:02 and check-out at 09:58, inside the 2 free hours on RC-88127. Could you send a corrected invoice for $1,720? Both documents are attached.",
     },
   },
   {
@@ -85,7 +89,7 @@ const BASE: Invoice[] = [
       { kind: "Rate confirmation", ref: "RC-88152, signed Dec 1: $2,200" },
       { kind: "Proof of delivery", ref: "POD-88152, Dec 4" },
     ],
-    result: { verdict: "ask", amount: 250, reason: "Line haul is $250 over the signed rate. Asking the carrier why before anyone disputes it." },
+    result: { verdict: "review", amount: 250, reason: "Line haul is $250 over the signed rate. It stays on hold for your team, with a question to the carrier ready to send." },
   },
 ];
 
@@ -99,12 +103,12 @@ function withExtra(inv: Invoice, extra: Extra): Invoice {
       ...inv,
       evidence: [...inv.evidence, { kind: "Carrier email", ref: "“We agreed $2,450 on the phone after the reroute.”" }],
       result: {
-        verdict: "ask",
+        verdict: "review",
         amount: 250,
         reason:
-          "Still flagged. A phone agreement isn’t on a signed document, so the original rate stands. Asked Kestrel for the signed amendment.",
+          "Still on hold. A phone agreement isn’t on a signed document, so the original rate stands. It drafted a request for the signed amendment.",
         draft:
-          "Hi Kestrel team, thanks for explaining the reroute on load 88152. To pay $2,450 instead of the $2,200 on RC-88152 we need the signed rate amendment. Could you send it over? We’ll approve the invoice as soon as it arrives.",
+          "Hi Kestrel team, thanks for explaining the reroute on load 88152. To pay $2,450 instead of the $2,200 on RC-88152 we need the signed rate amendment. Could you send it over? We’ll process the invoice as soon as it arrives.",
       },
     };
   }
@@ -115,15 +119,16 @@ function withExtra(inv: Invoice, extra: Extra): Invoice {
     ),
     evidence: [...inv.evidence, { kind: "Signed amendment", ref: "RC-88152-A, Dec 3: $2,450" }],
     result: {
-      verdict: "approve",
-      reason: "Cleared. The signed amendment replaces the original rate, so the $250 was agreed. Nothing for your team to do.",
+      verdict: "match",
+      reason: "The signed amendment replaces the original rate, so the $250 was agreed. Ready for your team to approve for payment.",
     },
   };
 }
 
 type Status = "new" | "checking" | "done";
 
-const LABEL: Record<Result["verdict"], string> = { approve: "Approved", dispute: "Dispute", ask: "Ask carrier" };
+/** The only three outcomes. None is an action: a person approves, pays or sends. */
+const LABEL: Record<Result["verdict"], string> = { match: "Matched", review: "Needs review", dispute: "Dispute drafted" };
 
 export function InvoiceCheck() {
   const [status, setStatus] = useState<Status[]>(BASE.map(() => "new"));
@@ -179,10 +184,10 @@ export function InvoiceCheck() {
   const done = st === "done";
   const r = inv.result;
 
-  const held = invoices.reduce((a, x, i) => (status[i] === "done" && x.result.verdict !== "approve" ? a + x.result.amount : a), 0);
+  const held = invoices.reduce((a, x, i) => (status[i] === "done" && x.result.verdict !== "match" ? a + x.result.amount : a), 0);
   const counts = invoices.reduce(
     (a, x, i) => (status[i] === "done" ? { ...a, checked: a.checked + 1, [x.result.verdict]: a[x.result.verdict] + 1 } : a),
-    { checked: 0, approve: 0, dispute: 0, ask: 0 },
+    { checked: 0, match: 0, dispute: 0, review: 0 },
   );
 
   return (
@@ -190,7 +195,9 @@ export function InvoiceCheck() {
       <div className={s.bar}>
         <div>
           <b>AP inbox</b>
-          <span>3 new invoices · this morning</span>
+          <span>
+            3 sample invoices · <em className={s.sim}>Simulated data</em>
+          </span>
         </div>
         <div className={s.actions}>
           {status.some((x) => x !== "new") && (
@@ -250,10 +257,10 @@ export function InvoiceCheck() {
               </tr>
             </thead>
             <tbody>
-              {inv.lines.map((l) => {
+              {inv.lines.map((l, i) => {
                 const ok = l.billed === l.agreed;
                 return (
-                  <tr key={l.label} className={cx(done && !ok && s.bad)}>
+                  <tr key={i} className={cx(done && !ok && s.bad)}>
                     <td>
                       {l.label}
                       {done && l.why && <small className={cx(s.why, ok && s.whyOk)}>{l.why}</small>}
@@ -277,7 +284,9 @@ export function InvoiceCheck() {
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.28 }}
               >
-                <p className={s.verdict}>{r.verdict === "approve" ? "Approved" : r.verdict === "dispute" ? `Dispute ${usd(r.amount)}` : `Hold ${usd(r.amount)} and ask the carrier`}</p>
+                <p className={s.verdict}>
+                  {r.verdict === "match" ? LABEL.match : `${LABEL[r.verdict]} · ${usd(r.amount)} ${r.verdict === "dispute" ? "not owed" : "on hold"}`}
+                </p>
                 <p>{r.reason}</p>
                 <ul className={s.evidence}>
                   {inv.evidence.map((e) => (
@@ -295,7 +304,7 @@ export function InvoiceCheck() {
                     {showDraft && (
                       <blockquote className={s.draft}>
                         {r.draft}
-                        <small>Waiting for someone on your team to send it.</small>
+                        <small>A draft. Nothing is sent until someone on your team reviews it.</small>
                       </blockquote>
                     )}
                   </div>
@@ -303,7 +312,7 @@ export function InvoiceCheck() {
               </motion.div>
             ) : (
               <motion.p key="wait" className={s.hint} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {st === "checking" ? "Finding the load, the rate confirmation and the proof of delivery…" : "Press “Run the agent” to check this morning’s invoices."}
+                {st === "checking" ? "Finding the load, the rate confirmation and the proof of delivery…" : "Press “Run the agent” to check the three sample invoices."}
               </motion.p>
             )}
           </AnimatePresence>
@@ -331,13 +340,16 @@ export function InvoiceCheck() {
           Checked <b>{counts.checked}</b> of 3
         </span>
         <span>
-          Approved <b>{counts.approve}</b>
+          Matched <b>{counts.match}</b>
         </span>
         <span>
-          Flagged <b>{counts.dispute + counts.ask}</b>
+          Needs review <b>{counts.review}</b>
         </span>
         <span>
-          Held back <b>{usd(held)}</b>
+          Dispute drafted <b>{counts.dispute}</b>
+        </span>
+        <span>
+          On hold for your team <b>{usd(held)}</b>
         </span>
       </footer>
     </div>
@@ -350,7 +362,7 @@ function Chip({ status, verdict, amount }: { status: Status; verdict: Result["ve
   return (
     <span className={cx(s.chip, s[`chip_${verdict}`])}>
       {LABEL[verdict]}
-      {verdict !== "approve" && ` ${usd(amount)}`}
+      {verdict !== "match" && ` ${usd(amount)}`}
     </span>
   );
 }

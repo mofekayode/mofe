@@ -9,10 +9,10 @@ export default function UpworkHome() {
         <div className="container">
           <Reveal>
             <p className="eyebrow">Mofe Kayode · Former Google engineer · Co-founder and CTO of PrepProof</p>
-            <h1 className="h-xl">AI systems I’ve built and run in production.</h1>
+            <h1 className="h-xl">Software I’ve built and run in production.</h1>
             <p className="lead case-lead">
-              Agents, retrieval and automation, each with a walkthrough you can step through and the engineering
-              decisions behind it. If I sent you a proposal, its link opens it directly.
+              AI agents, automation, data systems and applications. Explore how they work, the engineering decisions
+              behind them, and what happens when things go wrong.
             </p>
           </Reveal>
         </div>
