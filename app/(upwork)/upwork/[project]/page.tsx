@@ -4,6 +4,7 @@ import { codeMatches, isExpired, longDate, proposalBySlug } from "@/lib/proposal
 import { DemoProposalView } from "@/components/proposal/DemoProposalView";
 import { FullProposalView } from "@/components/proposal/FullProposalView";
 import { Expired, Gate } from "@/components/proposal/Gate";
+import { WalkthroughView } from "@/components/proposal/WalkthroughView";
 
 /** The same title for every proposal, so a link preview never shows who it's for. */
 export const metadata: Metadata = { title: "A private proposal" };
@@ -29,5 +30,6 @@ export default async function ProposalPage({ params, searchParams }: Props) {
   const code = typeof k === "string" ? k : undefined;
   if (!codeMatches(p, code)) return <Gate wrong={code !== undefined} />;
 
+  if (p.kind === "walkthrough") return <WalkthroughView p={p} />;
   return p.kind === "demo" ? <DemoProposalView p={p} /> : <FullProposalView p={p} />;
 }

@@ -141,3 +141,7 @@
   .ganttLabel small { display: none; }
   .scale span { padding-left: 2px; font-size: 10px; }
 }
+
+/* ---------- Walkthrough: one review straight under the nav, the planned workflow collapsed below ---------- */
+.walkthrough { padding: calc(var(--nav-h) + 16px) 0 clamp(56px, 7vw, 96px); }
+.workflowNote { max-width: 40em; margin: 0 auto 16px; font-size: 15px; line-height: 1.5; color: var(--text-2); text-align: center; }

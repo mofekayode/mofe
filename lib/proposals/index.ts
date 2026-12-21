@@ -2,11 +2,12 @@ import "server-only";
 import type { Proposal } from "./types";
 import { haldenFreight } from "./halden-freight";
 import { haldenFreightFull } from "./samples/halden-freight-full";
+import { haldenFreightWalkthrough } from "./halden-freight-walkthrough";
 
-export type { Proposal, DemoProposal, FullProposal } from "./types";
+export type { Proposal, DemoProposal, FullProposal, WalkthroughProposal } from "./types";
 
 /** Every proposal served at upwork.mofekayode.com/<slug>. Add new ones here. */
-const proposals: Proposal[] = [haldenFreight];
+const proposals: Proposal[] = [haldenFreight, haldenFreightWalkthrough];
 
 /** Samples of each kind, for previewing the templates. The dev server serves them; production never does. */
 const samples: Proposal[] = process.env.NODE_ENV === "production" ? [] : [haldenFreightFull];

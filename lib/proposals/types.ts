@@ -12,7 +12,7 @@ import type { DemoKey } from "@/components/proposal/demos";
  *     work and one question. Readable in about 90 seconds. No prices, timelines or invented numbers.
  *   - "full", for after discovery: the problem, the plan, prices and terms as well.
  */
-export type Proposal = DemoProposal | FullProposal;
+export type Proposal = DemoProposal | FullProposal | WalkthroughProposal;
 
 type Base = {
   slug: string;
@@ -99,4 +99,17 @@ export type FullProposal = Base & {
   terms?: string;
 
   next: Array<{ title: string; text: string }>;
+};
+
+/**
+ * A walkthrough: the page opens straight on one interactive review, with a line saying what it is and
+ * the planned workflow behind it, collapsed.
+ */
+export type WalkthroughProposal = Pick<Base, "slug" | "code" | "date" | "expires"> & {
+  kind: "walkthrough";
+  walkthrough: "freight-review";
+  /** Under the walkthrough: what it is, and what it isn't. */
+  note: string;
+  /** Collapsed under "Proposed workflow": [step, the planned integration, what this sample does instead]. */
+  workflow: { note: string; rows: Array<[string, string, string]> };
 };
