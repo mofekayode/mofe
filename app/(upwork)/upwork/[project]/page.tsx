@@ -31,5 +31,7 @@ export default async function ProposalPage({ params, searchParams }: Props) {
   if (!codeMatches(p, code)) return <Gate wrong={code !== undefined} />;
 
   if (p.kind === "walkthrough") return <WalkthroughView p={p} />;
+  // Served by its own route, app/(upwork-quote), which wins for its slug; never through this one.
+  if (p.kind === "quotation") notFound();
   return p.kind === "demo" ? <DemoProposalView p={p} /> : <FullProposalView p={p} />;
 }

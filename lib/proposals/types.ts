@@ -12,7 +12,7 @@ import type { DemoKey } from "@/components/proposal/demos";
  *     work and one question. Readable in about 90 seconds. No prices, timelines or invented numbers.
  *   - "full", for after discovery: the problem, the plan, prices and terms as well.
  */
-export type Proposal = DemoProposal | FullProposal | WalkthroughProposal;
+export type Proposal = DemoProposal | FullProposal | WalkthroughProposal | QuotationProposal;
 
 type Base = {
   slug: string;
@@ -112,4 +112,16 @@ export type WalkthroughProposal = Pick<Base, "slug" | "code" | "date" | "expires
   note: string;
   /** Collapsed under "Proposed workflow": [step, the planned integration, what this sample does instead]. */
   workflow: { note: string; rows: Array<[string, string, string]> };
+};
+
+/**
+ * A quotation walkthrough. It has its own route, app/(upwork-quote), so its page can carry a footer
+ * that names no employer; the shared Upwork layout stays as it is.
+ */
+export type QuotationProposal = Pick<Base, "slug" | "code" | "date" | "expires"> & {
+  kind: "quotation";
+  /** Under the walkthrough: what it is, and what it isn't. */
+  note: string;
+  /** "How I’d build it": four short lines, and a note that the live APIs are outside the walkthrough. */
+  build: { lines: string[]; note: string };
 };

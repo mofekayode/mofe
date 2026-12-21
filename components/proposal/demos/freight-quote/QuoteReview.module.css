@@ -1,0 +1,163 @@
+/*
+ * Freight quotation walkthrough. Reuses the invoice walkthrough's module for the bar, buttons, status,
+ * tabs and documents; this file adds the quote layout and the pieces that one doesn't have.
+ */
+
+/* Muted text that passes 4.5:1 on the card in both themes (the site's --text-3 is lighter, for large type). */
+.root { --text-3: #8e8e93; --pad: 24px; }
+:global(html[data-theme="light"]) .root { --text-2: #515154; --text-3: #636366; --warn: #a35a00; --ok: #187a37; }
+
+.case { display: grid; grid-template-columns: minmax(0, 1fr); }
+.wrap, .block { min-width: 0; }
+
+.summary { padding: 22px var(--pad) 16px; }
+.info { color: var(--text); }
+.markInfo { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.markInfo::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: var(--accent); }
+
+.num { font-variant-numeric: tabular-nums; }
+.small { font-size: 13px; line-height: 1.5; color: var(--text-2); text-wrap: pretty; }
+
+/* Section heads inside the panel. */
+.head {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px;
+  padding: 16px var(--pad) 8px; border-top: 1px solid var(--line);
+}
+.head > span:first-child, .headInline {
+  font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3);
+}
+.head > span:last-child { font-size: 12.5px; color: var(--text-3); }
+.headInline { margin-bottom: 8px; }
+
+/* Every selectable item is a button that opens its source. */
+.row {
+  width: 100%; display: grid; align-items: baseline; gap: 4px 12px;
+  grid-template-columns: minmax(7em, 9em) minmax(0, 1fr) auto auto;
+  padding: 11px var(--pad); border-top: 1px solid var(--line); text-align: left; transition: background .2s;
+}
+button.row:hover { background: var(--spot); }
+.row.on { background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.rowLabel { font-size: 13.5px; color: var(--text-2); }
+.rowValue { font-size: 15px; line-height: 1.4; font-weight: 600; letter-spacing: -.012em; color: var(--text); overflow-wrap: anywhere; }
+.flag { display: inline-flex; align-self: center; }
+.hint { justify-self: end; font-size: 12.5px; font-weight: 500; color: var(--link); white-space: nowrap; }
+.on .hint { color: var(--text-2); }
+.row:focus-visible, .toggle:focus-visible, .log > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 4px; }
+
+.checkList { flex-direction: column; gap: 6px; padding: 10px var(--pad) 16px; border-top: 1px solid var(--line); }
+.checkList li { align-items: flex-start; line-height: 1.45; }
+.checkList .mark, .checkList i { margin-top: 1px; }
+.checkBad { font-weight: 600; color: var(--warn); }
+
+.toggle {
+  width: 100%; display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 12px var(--pad); border-top: 1px solid var(--line); text-align: left;
+  font-size: 13.5px; line-height: 1.45; color: var(--text-2); transition: background .2s;
+}
+.toggle:hover { background: var(--spot); }
+
+/* The cost change: what changed, what it does to the margin, and why the first approval no longer counts. */
+.inset { margin: 0 var(--pad) 16px; }
+.alert {
+  display: grid; gap: 8px; padding: 14px 16px; border-radius: 14px;
+  background: color-mix(in srgb, var(--warn) 10%, var(--card)); box-shadow: inset 3px 0 0 var(--warn);
+  font-size: 14px; line-height: 1.5; color: var(--text); text-wrap: pretty;
+}
+.alertHead { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; line-height: 1.4; font-weight: 650; letter-spacing: -.015em; }
+.alertHead i { margin-top: 2px; }
+.alert b { font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.cmpWrap { padding: 4px var(--pad) 14px; overflow-x: auto; }
+.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.cmp th, .cmp td { padding: 8px 8px; text-align: right; border-bottom: 1px solid var(--line); }
+.cmp th:first-child { padding-left: 0; text-align: left; }
+.cmp td:last-child, .cmp th:last-child { padding-right: 0; }
+.cmp thead th { vertical-align: bottom; font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--text-3); }
+.cmp tbody th { font-weight: 500; color: var(--text-2); }
+.cmp td { color: var(--text); }
+/* The comparison column is not a version: dashed edges and muted text. */
+.cmp .cmpMid { color: var(--text-2); border-inline: 1px dashed var(--line-2); }
+.cmp thead .cmpMid { font-weight: 500; }
+.cmpMargin th, .cmpMargin td { font-weight: 700; color: var(--text); font-size: 15px; }
+.cmpMargin .cmpMid { color: var(--warn); }
+.cmpWrap .small { margin-top: 8px; }
+
+/* Totals sit on the same grid as the charges, so every amount lines up; they aren't buttons. */
+.static { cursor: default; }
+.static:hover { background: none; }
+.static .rowValue { font-size: 16px; font-weight: 650; }
+.marginRow, .marginRow:hover { background: var(--card-2); }
+.marginRow .rowValue { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+.fixedNote { justify-self: end; font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+
+.approval { display: flex; align-items: center; gap: 8px; padding: 11px var(--pad); border-top: 1px solid var(--line); font-size: 13.5px; line-height: 1.45; color: var(--text-2); }
+.versions { padding: 12px var(--pad) 14px; border-top: 1px solid var(--line); }
+.versions ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.versions li { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 13.5px; color: var(--text-2); }
+.versions li b { font-weight: 600; color: var(--text); }
+.vState { flex-basis: 100%; font-size: 13px; }
+
+.next { display: grid; gap: 12px; justify-items: start; padding: 16px var(--pad) 22px; border-top: 1px solid var(--line); }
+.eventNote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; line-height: 1.5; color: var(--text-2); }
+.tag {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 980px;
+  font-size: 12px; font-weight: 650; color: var(--warn); background: color-mix(in srgb, var(--warn) 14%, transparent);
+}
+.problem { font-size: 14px; font-weight: 600; color: var(--warn); }
+
+/* The simulated sandbox draft. */
+.kv { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 16px; }
+.kv dt { font-size: 12px; color: var(--text-3); }
+.kv dd { margin: 0; font-size: 15px; font-weight: 600; color: var(--text); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+.log { padding: 4px var(--pad) 18px; border-top: 1px solid var(--line); }
+.log > summary { padding: 8px 0; font-size: 13.5px; font-weight: 550; color: var(--text-2); cursor: pointer; }
+.log > summary:hover { color: var(--text); }
+.log ol { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 8px; }
+.log li { display: grid; grid-template-columns: 3.2em minmax(8em, 12em) minmax(0, 1fr); gap: 2px 12px; font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.log li b { font-weight: 600; color: var(--text); }
+
+/* ---------- Sources ---------- */
+.evidence header > span { white-space: nowrap; }
+.long dd { white-space: pre-line; }
+.root mark.inline { padding: 0 2px; border-radius: 3px; color: var(--text); background: color-mix(in srgb, var(--accent) 20%, transparent); box-shadow: 0 1.5px 0 var(--accent); }
+.root mark.inlineGap { background: color-mix(in srgb, var(--warn) 22%, transparent); box-shadow: 0 1.5px 0 var(--warn); }
+.root .t_old { background: color-mix(in srgb, var(--text-3) 12%, transparent); box-shadow: inset 3px 0 0 var(--text-3); }
+.root .t_old mark { color: var(--text-2); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.root .t_new { background: color-mix(in srgb, var(--accent) 12%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
+.root .t_new dd { font-weight: 600; }
+.toneTag {
+  display: inline-block; margin-left: 8px; padding: 1px 8px; border-radius: 980px; vertical-align: 1px;
+  font-size: 11.5px; font-weight: 600; color: var(--text-2); box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.t_new .toneTag { color: var(--text); box-shadow: inset 0 0 0 1px var(--accent); }
+
+/* "How I'd build it", under the panel. */
+.build { max-width: 720px; display: grid; gap: 14px; }
+.build ol { margin: 0; padding-left: 1.3em; display: grid; gap: 8px; font-size: 15px; line-height: 1.55; color: var(--text); }
+.build p { font-size: 14px; line-height: 1.55; color: var(--text-2); }
+
+/* ---------- Layout: quote left, selected source right from 900px; source under the selected item below ---------- */
+@media (min-width: 900px) {
+  .case { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); grid-template-rows: repeat(var(--rows), auto) 1fr; }
+  .wrap { display: contents; }
+  .cell { grid-column: 1; }
+  .evidence { grid-column: 2; grid-row: 1 / -1; }
+}
+@media (max-width: 899.98px) {
+  .root { --pad: 18px; }
+  .evidence.idle { margin-top: 14px; }
+}
+@media (max-width: 520px) {
+  /* Label above value; the tick and "Source" on the right. */
+  .row { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .rowLabel { grid-column: 1; grid-row: 1; font-size: 12.5px; }
+  .rowValue { grid-column: 1; grid-row: 2; }
+  .flag { grid-column: 2; grid-row: 1 / 3; }
+  .hint, .fixedNote { grid-column: 3; grid-row: 1 / 3; align-self: center; }
+  .kv { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .log li { grid-template-columns: 3.2em minmax(0, 1fr); }
+  .log li > span:last-child { grid-column: 2; }
+  .cmp { font-size: 13px; }
+  .cmp th, .cmp td { padding-inline: 5px; }
+}
