@@ -11,6 +11,7 @@
  *     Upwork proposal shows no contact details (email, phone, outside links, the main site)
  *   - the screen toolbar: Upwork or direct, light or dark, and Download PDF
  *
+ * Settings on a .page: data-section (the header's right side), data-foot="none" (no footer).
  * Settings on <body>: data-author, data-footer, data-channel, data-demo (the proposal's path on
  * upwork.mofekayode.com, e.g. "halden-freight"), data-code (its access code, from lib/proposals; demo
  * links carry it so they open the proposal straight away), data-site (optional; overrides the site
@@ -64,6 +65,7 @@
         el("span", "brand", el("span", "mark", author.trim()[0] || "M"), author),
         el("span", "", page.dataset.section || "")),
     );
+    if (page.dataset.foot === "none") return; // e.g. a one-pager: no footer line or page number
     const right = el("span", "foot-right");
     if (body.dataset.demo) {
       const a = el("a", "");

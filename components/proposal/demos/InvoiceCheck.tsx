@@ -36,60 +36,65 @@ const BASE: Invoice[] = [
   {
     id: "INV-40921",
     carrier: "Bluewater Carriers",
-    load: "Load 88104",
+    load: "Load 4807",
     lane: "Reno, NV → Fresno, CA",
     lines: [
-      { label: "Line haul", billed: 1850, agreed: 1850 },
+      { label: "Line haul", billed: 1640, agreed: 1640 },
       { label: "Fuel surcharge", billed: 212, agreed: 212 },
     ],
     evidence: [
-      { kind: "Rate confirmation", ref: "RC-88104, signed Nov 28" },
-      { kind: "Proof of delivery", ref: "POD-88104, Dec 2" },
+      { kind: "Rate confirmation", ref: "RC-4807, signed Nov 28: fuel billed separately" },
+      { kind: "Proof of delivery", ref: "POD-4807, Dec 2" },
     ],
     result: { verdict: "match", reason: "Every charge matches the signed rate confirmation. Ready for your team to approve for payment." },
   },
   {
     id: "INV-40933",
     carrier: "Ridgeline Freight",
-    load: "Load 88127",
+    load: "Load 4814",
     lane: "Sparks, NV → Stockton, CA",
     lines: [
       { label: "Line haul", billed: 1600, agreed: 1600 },
-      { label: "Fuel surcharge", billed: 120, agreed: 120 },
-      { label: "Fuel surcharge", billed: 120, agreed: 0, why: "The same $120 fuel surcharge is billed twice. RC-88127 includes it once." },
       {
         label: "Detention, 3 hours",
         billed: 225,
         agreed: 0,
-        why: "The proof of delivery shows check-in 08:02 and check-out 09:58: 1h 56m on site, inside the 2 free hours on RC-88127.",
+        why: "The proof of delivery shows check-in 08:02 and check-out 09:58: 1h 56m on site, inside the 2 free hours on RC-4814.",
       },
     ],
     evidence: [
-      { kind: "Rate confirmation", ref: "RC-88127: fuel $120; 2 free hours, then $75/h" },
-      { kind: "Proof of delivery", ref: "POD-88127: in 08:02, out 09:58" },
+      { kind: "Rate confirmation", ref: "RC-4814: 2 free hours, then $75/h" },
+      { kind: "Proof of delivery", ref: "POD-4814: in 08:02, out 09:58" },
     ],
     result: {
       verdict: "dispute",
-      amount: 345,
-      reason: "Two lines don’t match what was agreed: a duplicate fuel surcharge and detention inside the free window. Nothing goes to the carrier until someone on your team reviews the draft.",
+      amount: 225,
+      reason: "Detention billed for time inside the free window. Nothing goes to the carrier until someone on your team reviews the draft.",
       draft:
-        "Hi Ridgeline team, two lines on INV-40933 (load 88127) don’t match what we agreed. The $120 fuel surcharge is billed twice; RC-88127 includes it once. The $225 detention is billed for 3 hours, but the signed POD shows check-in at 08:02 and check-out at 09:58, inside the 2 free hours on RC-88127. Could you send a corrected invoice for $1,720? Both documents are attached.",
+        "Hi Ridgeline team, on INV-40933 (load 4814) the $225 detention is billed for 3 hours, but the signed POD shows check-in at 08:02 and check-out at 09:58, inside the 2 free hours on RC-4814. Could you send a revised invoice for $1,600? Both documents are attached.",
     },
   },
+  // The same example as the one-page PDF: fuel billed on top of an all-in rate.
   {
     id: "INV-40957",
     carrier: "Kestrel Logistics",
-    load: "Load 88152",
+    load: "Load 4821",
     lane: "Reno, NV → Sacramento, CA",
     lines: [
-      { label: "Line haul", billed: 2450, agreed: 2200, why: "$250 over the signed rate confirmation, RC-88152 at $2,200." },
-      { label: "Fuel surcharge", billed: 190, agreed: 190 },
+      { label: "Line haul, all-in", billed: 1850, agreed: 1850 },
+      { label: "Fuel surcharge", billed: 120, agreed: 0, why: "The signed rate confirmation is all-in: “Fuel included in rate.”" },
     ],
     evidence: [
-      { kind: "Rate confirmation", ref: "RC-88152, signed Dec 1: $2,200" },
-      { kind: "Proof of delivery", ref: "POD-88152, Dec 4" },
+      { kind: "Rate confirmation", ref: "RC-4821, signed Dec 1: $1,850 all-in, fuel included" },
+      { kind: "Proof of delivery", ref: "POD-4821, Dec 4" },
     ],
-    result: { verdict: "review", amount: 250, reason: "Line haul is $250 over the signed rate. It stays on hold for your team, with a question to the carrier ready to send." },
+    result: {
+      verdict: "review",
+      amount: 120,
+      reason: "The base rate matches, but the invoice adds fuel to an all-in rate. It stays on hold for your team, with a note to the carrier ready to send.",
+      draft:
+        "The signed rate for load 4821 includes fuel. Could you send a revised invoice for $1,850 or the amendment authorizing the additional $120?",
+    },
   },
 ];
 
@@ -101,26 +106,26 @@ function withExtra(inv: Invoice, extra: Extra): Invoice {
   if (extra === "email") {
     return {
       ...inv,
-      evidence: [...inv.evidence, { kind: "Carrier email", ref: "“We agreed $2,450 on the phone after the reroute.”" }],
+      evidence: [...inv.evidence, { kind: "Carrier email", ref: "“Your dispatcher OK’d the fuel on the phone.”" }],
       result: {
         verdict: "review",
-        amount: 250,
+        amount: 120,
         reason:
-          "Still on hold. A phone agreement isn’t on a signed document, so the original rate stands. It drafted a request for the signed amendment.",
+          "Still on hold. An email or a call doesn’t change a signed rate, so it asks for the amendment. If your dispatchers can approve charges by email, that becomes a rule instead.",
         draft:
-          "Hi Kestrel team, thanks for explaining the reroute on load 88152. To pay $2,450 instead of the $2,200 on RC-88152 we need the signed rate amendment. Could you send it over? We’ll process the invoice as soon as it arrives.",
+          "Thanks for the note on load 4821. The signed rate includes fuel, so to pay the additional $120 we need the signed amendment that authorizes it. Could you send it over? We’ll process the invoice as soon as it arrives.",
       },
     };
   }
   return {
     ...inv,
     lines: inv.lines.map((l) =>
-      l.label === "Line haul" ? { ...l, agreed: 2450, why: "Matches amendment RC-88152-A: $2,450 after a reroute through Truckee, signed by both sides on Dec 3." } : l,
+      l.label === "Fuel surcharge" ? { ...l, agreed: 120, why: "Authorized by amendment RC-4821-A, signed by both sides on Dec 3." } : l,
     ),
-    evidence: [...inv.evidence, { kind: "Signed amendment", ref: "RC-88152-A, Dec 3: $2,450" }],
+    evidence: [...inv.evidence, { kind: "Signed amendment", ref: "RC-4821-A, Dec 3: fuel $120" }],
     result: {
       verdict: "match",
-      reason: "The signed amendment replaces the original rate, so the $250 was agreed. Ready for your team to approve for payment.",
+      reason: "The signed amendment authorizes the extra $120, so the flag clears and the draft is withdrawn. Ready for your team to approve for payment.",
     },
   };
 }
@@ -324,10 +329,10 @@ export function InvoiceCheck() {
               </p>
               <div className={s.momentBtns}>
                 <button type="button" className={cx(s.ghost, extra === "email" && s.picked)} onClick={() => receive("email")} disabled={rechecking}>
-                  Carrier email: “we agreed $2,450”
+                  Carrier email: “dispatch OK’d it”
                 </button>
                 <button type="button" className={cx(s.ghost, extra === "amendment" && s.picked)} onClick={() => receive("amendment")} disabled={rechecking}>
-                  Signed amendment, $2,450
+                  Signed amendment: fuel $120
                 </button>
               </div>
             </div>

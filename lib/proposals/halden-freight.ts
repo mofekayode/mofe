@@ -17,7 +17,7 @@ export const haldenFreight: DemoProposal = {
 
   demo: {
     component: "invoice-check",
-    tryThis: "Then open the third invoice. A carrier saying “we agreed that on the phone” doesn’t clear a charge. A signed amendment does.",
+    tryThis: "Then open the third invoice, load 4821: fuel billed on an all-in rate. An email from the carrier doesn’t clear the $120. A signed amendment does.",
   },
 
   build: {
@@ -42,7 +42,7 @@ export const haldenFreight: DemoProposal = {
     "I’ve built agent systems where every number has to trace back to a source document before anyone acts on it, and where the agent hands off to a person when it shouldn’t decide alone. Invoice checking has the same shape: documents in, fixed rules applied, a person signs off.",
 
   question:
-    "One thing I’d love to understand about your process: can dispatchers authorize additional charges by email, or does every adjustment need a signed rate confirmation?",
+    "Can a dispatcher approve an extra charge by email, or does your team need a revised rate confirmation?",
 
   cases: ["grounded-retrieval", "multi-agent-workflows"],
 };

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The title names the PDF when it's saved from the browser. -->
+<title>Mofe Kayode - Halden Freight one-pager</title>
+<link rel="stylesheet" href="../proposal.css">
+</head>
+
+<!--
+  SAMPLE ONE-PAGER. Halden Freight and load 4821 are made up. Use this for Upwork: it earns the click,
+  and the demo page does the rest. The 9-page proposal.html is for after discovery.
+
+  data-demo, data-code  As in proposal.html: the button opens upwork.mofekayode.com/<demo>?k=<code>#demo,
+                        straight to the demo with no code page. The code must match lib/proposals.
+  The worked example    Keep it identical to one invoice in the web demo (here: load 4821, fuel billed
+                        on an all-in rate), so the PDF and the demo tell the same story.
+  data-foot="none"      A one-pager has no footer line or page number.
+-->
+<body data-author="Mofe Kayode" data-channel="upwork" data-demo="halden-freight" data-code="7Q2M4K">
+<main class="doc">
+
+<section class="page one-page" data-section="Halden Freight&nbsp;&nbsp;/&nbsp;&nbsp;Accounts payable" data-foot="none">
+  <div class="page-body">
+    <span class="kicker">Proposed workflow</span>
+    <h1 class="op-title">Check every carrier invoice before it’s paid.</h1>
+    <p class="op-lede">The base rate can match perfectly and the invoice can still be wrong. Here’s one check I’d build into your review process.</p>
+    <div class="op-cta">
+      <a class="op-btn" data-href="demo">See a demo <span aria-hidden="true">↗</span></a>
+      <p class="op-url"><span data-url="demo"></span> <span class="cover-code" data-code="Access code"></span></p>
+    </div>
+
+    <div class="example">
+      <div class="example-top"><b>Load 4821</b><span>Illustrative example</span><em>$120 to review</em></div>
+      <div class="example-cols">
+        <div>
+          <p class="example-h">Signed rate confirmation</p>
+          <dl>
+            <div><dt>All-in rate</dt><dd><b>$1,850</b></dd></div>
+          </dl>
+          <p class="example-quote">“Fuel included in rate.”</p>
+        </div>
+        <div>
+          <p class="example-h">Carrier invoice</p>
+          <dl>
+            <div><dt>Line haul</dt><dd>$1,850</dd></div>
+            <div class="hit"><dt>Fuel surcharge</dt><dd>+ $120</dd></div>
+            <div class="sum"><dt>Total billed</dt><dd>$1,970</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="example-draft">
+        <p class="example-h">Draft for your team to review</p>
+        <p>“The signed rate for load 4821 includes fuel. Could you send a revised invoice for $1,850 or the amendment authorizing the additional $120?”</p>
+      </div>
+    </div>
+
+    <h2 class="op-h2">How I’d test it</h2>
+    <ol class="op-steps">
+      <li>
+        <b>Replay a week of invoices your team has already reviewed.</b>
+        <p>I’d match each invoice to the signed rate and proof of delivery, then compare the flags with your team’s decisions. We’d look at the disagreements first.</p>
+      </li>
+      <li>
+        <b>Run the same invoice again with a signed amendment.</b>
+        <p>If the amendment authorizes the extra $120, the flag should clear and the draft should disappear. Your team decides which disputes to send.</p>
+      </li>
+    </ol>
+
+    <div class="op-by">
+      <img src="../../public/mofe.jpg" alt="Mofe Kayode">
+      <div>
+        <p><b>Mofe Kayode</b><span>CTO and former Google engineer</span></p>
+        <p>I built dispute recovery software for thousands of restaurant locations. It matched orders to payouts, found shortfalls and attached the evidence to each claim.</p>
+      </div>
+    </div>
+
+    <div class="op-ask">
+      <span class="kicker">One question for your team</span>
+      <p>Can a dispatcher approve an extra charge by email, or does your team need a revised rate confirmation?</p>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../proposal.js"></script>
+</body>
+</html>

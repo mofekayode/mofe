@@ -18,9 +18,17 @@ proposals/
   proposal.css         the design: tokens, page frame, every component
   proposal.js          header, footer, page numbers, cover sky, fit check, toolbar
   render.mjs           HTML → PDF with the Chrome on this Mac (no packages)
-  template/            a complete sample proposal (made-up client) using every component
+  template/            samples with a made-up client: one-page.html (the Upwork one-pager) and
+                       proposal.html (the full 9-page proposal, using every component)
   <client>/            one folder per real proposal (git-ignored)
 ```
+
+## Which one
+
+- **`one-page.html`, for Upwork.** One page that earns the click: the headline, the demo button, one worked
+  example, how I'd test it, who I am in a line, and one question. Keep its example identical to one invoice in
+  the web demo, so the PDF and the demo tell the same story.
+- **`proposal.html`, after discovery.** The full proposal: problem, plan, prices, terms and signature.
 
 ## Make one
 
