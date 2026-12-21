@@ -42,15 +42,19 @@ function CaseCard({ c, wide }: { c: CaseMeta; wide?: boolean }) {
   );
 }
 
-/** Real PrepProof systems. The first gets a full-width card; the rest pair up. */
-export function CaseCards() {
+/** Real PrepProof systems. The first gets a full-width card; the rest pair up. `only` shows just those, in pairs. */
+export function CaseCards({ only }: { only?: string[] } = {}) {
+  const list = only ? cases.filter((c) => only.includes(c.slug)) : cases;
   return (
     <div className="bento">
-      {cases.map((c, i) => (
-        <Reveal key={c.slug} className={`bento-item ${i === 0 ? "span-12" : "span-6"}`} delay={i % 2}>
-          <CaseCard c={c} wide={i === 0} />
-        </Reveal>
-      ))}
+      {list.map((c, i) => {
+        const wide = !only && i === 0;
+        return (
+          <Reveal key={c.slug} className={`bento-item ${wide ? "span-12" : "span-6"}`} delay={i % 2}>
+            <CaseCard c={c} wide={wide} />
+          </Reveal>
+        );
+      })}
     </div>
   );
 }

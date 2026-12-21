@@ -1,0 +1,93 @@
+/* A plain wide section right after a tinted one: the tinted one's bottom margin is the gap already. */
+.root > :global(.section--alt) + :global(.wide):not(:global(.section--alt)) { padding-top: 0; }
+
+/* Proposal page: the bits the case-page styles don't already cover. Site tokens only. */
+
+/* Hero */
+.title { max-width: 14em; margin-inline: auto; text-wrap: balance; }
+.sub {
+  max-width: 26em; margin: 22px auto 0;
+  font-size: clamp(20px, 2.4vw, 28px); line-height: 1.25; font-weight: 600; letter-spacing: -.028em; text-wrap: balance;
+}
+.heroActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 32px; }
+.note { font-size: 15px !important; color: var(--text-3) !important; }
+.inline { color: var(--link); }
+.inline:hover { text-decoration: underline; text-underline-offset: 3px; }
+.label { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
+
+/* Guardrails under the steps */
+.guard { margin-top: 28px; display: grid; gap: 14px; }
+.guard ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.guard li { padding: 18px 20px; border-radius: var(--r-md); background: var(--card); box-shadow: inset 0 0 0 1px var(--line); font-size: 15px; line-height: 1.5; color: var(--text-2); }
+.guard b { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 650; letter-spacing: -.02em; color: var(--text); }
+
+/* Timeline */
+.gantt { --weeks: 8; display: grid; grid-template-columns: 190px 1fr; row-gap: 10px; max-width: 980px; margin: 0 auto; }
+.ganttRow { display: contents; }
+.scale { display: grid; grid-template-columns: repeat(var(--weeks), 1fr); padding-bottom: 4px; font-size: 12.5px; font-weight: 600; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.scale span { padding-left: 8px; }
+.ganttLabel { align-self: center; padding-right: 16px; font-size: 15px; font-weight: 600; letter-spacing: -.015em; line-height: 1.3; }
+.ganttLabel small { display: block; font-size: 13px; font-weight: 400; color: var(--text-3); }
+.track {
+  position: relative; height: 40px;
+  background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: calc(100% / var(--weeks)) 100%;
+  box-shadow: inset -1px 0 0 var(--line);
+}
+.bar {
+  position: absolute; top: 8px; bottom: 8px;
+  left: calc((var(--from) - 1) * 100% / var(--weeks) + 4px);
+  width: calc(var(--len) * 100% / var(--weeks) - 8px);
+  border-radius: 980px; background: var(--text);
+}
+.soft { background: color-mix(in srgb, var(--text) 18%, transparent); }
+.accent { background: var(--accent); }
+
+/* Options */
+.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: clamp(48px, 6vw, 72px); text-align: left; }
+.option {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: clamp(22px, 2.4vw, 30px); border-radius: var(--r-lg);
+  background: var(--card); box-shadow: inset 0 0 0 1px var(--line);
+}
+.rec { box-shadow: inset 0 0 0 2px var(--accent); }
+.optionTop { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.optionTop h3 { font-size: 19px; font-weight: 700; letter-spacing: -.025em; }
+.recTag { font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.price { margin-top: 6px; font-size: clamp(32px, 3.4vw, 42px); line-height: 1; font-weight: 700; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+.optionSub { font-size: 15px; line-height: 1.45; color: var(--text-2); }
+.checks { list-style: none; margin: 14px 0 0; padding: 16px 0 0; border-top: 1px solid var(--line); display: grid; gap: 10px; font-size: 15px; line-height: 1.4; color: var(--text-2); }
+.checks li { position: relative; padding-left: 28px; }
+.checks li::before { content: ""; position: absolute; left: 0; top: .1em; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.checks li::after { content: ""; position: absolute; left: 6.5px; top: calc(.1em + 4px); width: 4px; height: 8px; border-right: 1.7px solid var(--accent); border-bottom: 1.7px solid var(--accent); transform: rotate(45deg); }
+.checks li.no { color: var(--text-3); }
+.checks li.no::before { background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); }
+.checks li.no::after { left: 5px; top: calc(.1em + 8.25px); width: 8px; height: 0; border: 0; border-top: 1.5px solid var(--text-3); transform: none; }
+
+/* Access gate and expired notice */
+.gate { min-height: calc(100svh - var(--nav-h) - 120px); display: grid; place-items: center; padding: calc(var(--nav-h) + 40px) var(--gutter) 60px; }
+.gateCard {
+  width: min(100%, 440px); padding: 40px 36px 36px; border-radius: var(--r-xl); text-align: center;
+  background: var(--card); box-shadow: inset 0 0 0 1px var(--line), var(--shadow);
+}
+.gateCard :global(.brand-mark) { width: 44px; height: 44px; margin: 0 auto 22px; border-radius: 13px; font-size: 22px; }
+.gateCard h1 { font-size: 30px; line-height: 1.1; font-weight: 700; letter-spacing: -.035em; }
+.gateCard > p { margin-top: 10px; font-size: 16px; line-height: 1.5; color: var(--text-2); }
+.gateForm { margin-top: 26px; display: grid; gap: 10px; }
+.code {
+  height: 52px; border: 0; border-radius: 14px; padding: 0 16px;
+  background: var(--card-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2);
+  font: inherit; font-size: 20px; font-weight: 600; letter-spacing: .24em; text-align: center; text-transform: uppercase;
+}
+.code:focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gateForm :global(.btn) { width: 100%; }
+.error { font-size: 14px !important; color: var(--warn) !important; }
+
+@media (max-width: 1000px) {
+  .options, .guard ul { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .gantt { grid-template-columns: 112px 1fr; }
+  .ganttLabel small { display: none; }
+  .scale span { padding-left: 2px; font-size: 10px; }
+}

@@ -1,0 +1,5 @@
+# This repo is public. Client proposals (one folder each) and every PDF stay local;
+# only the shared files and the sample template are tracked.
+/*/
+!/template/
+*.pdf

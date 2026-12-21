@@ -5,6 +5,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { ArrowRight } from "@/components/site/Icons";
 import { StatusLabel, type LabelKind } from "./StatusLabel";
 import { WorkflowForm } from "./WorkflowForm";
+import { ContactOnly } from "@/components/site/ContactOnly";
 
 const v = (o: Record<string, string | number>) => o as React.CSSProperties;
 
@@ -209,13 +210,15 @@ export function NextCase({ current }: { current: string }) {
 export function Invite({ subject, lead }: { subject: string; lead?: string }) {
   const [q, ...rest] = invite.split("? ");
   return (
-    <section className="section contact invite" id="invite">
-      <Reveal className="container narrow">
-        <p className="eyebrow">Work with me</p>
-        <h2 className="display-2">{q}?</h2>
-        <p className="lead">{lead ?? rest.join("? ")}</p>
-        <WorkflowForm subject={subject} />
-      </Reveal>
-    </section>
+    <ContactOnly>
+      <section className="section contact invite" id="invite">
+        <Reveal className="container narrow">
+          <p className="eyebrow">Work with me</p>
+          <h2 className="display-2">{q}?</h2>
+          <p className="lead">{lead ?? rest.join("? ")}</p>
+          <WorkflowForm subject={subject} />
+        </Reveal>
+      </section>
+    </ContactOnly>
   );
 }

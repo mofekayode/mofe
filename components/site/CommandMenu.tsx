@@ -13,7 +13,7 @@ type Item = { id: string; group: string; label: string; hint?: string; keywords?
 export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => void }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { toggleTheme, toast, theme } = useSite();
+  const { toggleTheme, toast, theme, mode } = useSite();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -26,8 +26,11 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
     } else router.push(`/#${id}`);
   };
 
+  // Upwork doesn't allow contact details before a contract starts, so the Upwork site keeps only these.
+  const UPWORK_SAFE = (id: string) => id.startsWith("case-") || id === "theme" || id === "home";
+
   const items: Item[] = useMemo(
-    () => [
+    () => ([
       ...sections.map((s) => ({
         id: `go-${s.id}`,
         group: "Go to",
@@ -99,9 +102,9 @@ export function CommandMenu({ open, onClose }: { open: boolean; onClose: () => v
         icon: <UserIcon />,
         run: () => (pathname === "/" ? window.scrollTo({ top: 0, behavior: "smooth" }) : router.push("/")),
       },
-    ],
+    ] as Item[]).filter((i) => mode !== "upwork" || UPWORK_SAFE(i.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [pathname, theme],
+    [pathname, theme, mode],
   );
 
   const filtered = useMemo(() => {

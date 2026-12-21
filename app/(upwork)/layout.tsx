@@ -1,0 +1,39 @@
+import type { Metadata } from "next";
+import { Providers } from "@/components/site/Providers";
+import { UpworkNav } from "@/components/upwork/UpworkNav";
+import { UpworkFooter } from "@/components/upwork/UpworkFooter";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://upwork.mofekayode.com"),
+  title: { default: "Mofe Kayode · AI systems in production", template: "%s · Mofe Kayode" },
+  description: "Agent systems Mofe Kayode built and runs in production, with the engineering behind each.",
+  robots: { index: false, follow: false },
+  // Replace what the root layout sets for mofekayode.com, so no tag here points back at the main site.
+  authors: [{ name: "Mofe Kayode" }],
+  alternates: { canonical: null },
+  openGraph: {
+    type: "website",
+    url: "https://upwork.mofekayode.com",
+    siteName: "Mofe Kayode",
+    title: "Mofe Kayode · AI systems in production",
+    description: "Agent systems Mofe Kayode built and runs in production, with the engineering behind each.",
+  },
+};
+
+/**
+ * upwork.mofekayode.com (proxy.ts sends that host here). The same work as the main site with every
+ * contact detail left out, because Upwork doesn't allow them before a contract starts: no contact
+ * button, no email or LinkedIn, no contact form. Proposals live here too, one per client.
+ */
+export default function UpworkLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <Providers mode="upwork">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
+      <UpworkNav />
+      <main id="main">{children}</main>
+      <UpworkFooter />
+    </Providers>
+  );
+}

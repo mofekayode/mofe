@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The title names the PDF when it's saved from the browser. -->
+<title>Mofe Kayode - Proposal for Halden Freight</title>
+<link rel="stylesheet" href="../proposal.css">
+</head>
+
+<!--
+  SAMPLE PROPOSAL. Halden Freight, its people and its numbers are made up.
+  Copy this folder for a real proposal; every component is used somewhere below.
+
+  data-channel  "upwork": no contact details, links go to upwork.mofekayode.com, payment by Upwork milestones.
+                "direct": links go to mofekayode.com, email, invoices and a signature block.
+  data-demo     The project's page on the site. Here the demo is upwork.mofekayode.com/halden-freight.
+                Every data-href="demo" link and data-url="demo" label follows it.
+  data-only     Blocks marked data-only="upwork" or "direct" show in that version only. In a real
+                proposal, delete the blocks for the version you're not sending.
+-->
+<body data-author="Mofe Kayode" data-footer="Proposal for Halden Freight · Confidential"
+      data-channel="upwork" data-demo="halden-freight">
+<main class="doc">
+
+<!-- ======================= 1 · Cover ======================= -->
+<section class="page cover force-dark">
+  <div class="cover-sky" aria-hidden="true"></div>
+  <div class="cover-top">
+    <span class="brand"><span class="mark">M</span>Mofe Kayode</span>
+    <span>Proposal · December 20, 2026</span>
+  </div>
+  <div class="cover-main">
+    <p class="cover-eyebrow">Proposal for Halden Freight</p>
+    <h1 class="cover-title">Check every carrier invoice before it’s paid.</h1>
+    <p class="cover-sub">An AI agent that matches each invoice to the rate confirmation and the proof of delivery, and drafts the dispute when they don’t agree.</p>
+    <a class="cover-cta" data-href="demo">See a demo ↗</a>
+    <p class="cover-url" data-url="demo"></p>
+  </div>
+  <dl class="cover-meta">
+    <div><dt>Prepared for</dt><dd>Dana Reyes<small>VP of Operations, Halden Freight</small></dd></div>
+    <div><dt>Prepared by</dt><dd>Mofe Kayode<small>Former Google engineer</small></dd></div>
+    <div><dt>Date</dt><dd>December 20, 2026</dd></div>
+    <div><dt>Valid until</dt><dd>January 31, 2027</dd></div>
+  </dl>
+</section>
+
+<!-- ======================= 2 · Summary ======================= -->
+<section class="page" data-section="Summary">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">Summary</span>
+      <h2 class="title">Every invoice checked. Your team sees only the ones that need a person.</h2>
+    </div>
+    <div class="prose">
+      <p class="lede">Your accounts payable team checks about 1,800 carrier invoices a month by hand. Most are right. The ones that aren’t get paid anyway, because nobody has time to check every line.</p>
+      <p>I’ll build an agent that reads each invoice as it arrives, checks every charge against the rate confirmation and the proof of delivery, and sorts it three ways: <strong>approve</strong>, <strong>ask the carrier</strong>, or <strong>dispute</strong>. It never pays or rejects anything on its own. Your team reviews what it flags, with the evidence already attached, and sends the disputes it drafts.</p>
+    </div>
+
+    <dl class="facts mt-4">
+      <div><dt>Timeline</dt><dd>8 weeks<small>Build, pilot and handover</small></dd></div>
+      <div><dt>Investment</dt><dd>$46,000<small>Fixed fee, in three milestones</small></dd></div>
+      <div><dt>Overcharges found</dt><dd>$22,000<small>A month, estimated from your sample</small></dd></div>
+      <div><dt>Start</dt><dd>Jan 12<small>Kickoff, then a demo every Friday</small></dd></div>
+    </dl>
+
+    <div class="mt-4">
+      <h3 class="title-sm mb">What you get</h3>
+      <ul class="checks">
+        <li><b>An agent in production</b>, connected to your AP inbox, your TMS and both factoring portals.</li>
+        <li><b>A review queue</b> where your team approves, edits or sends each flagged invoice in one click.</li>
+        <li><b>A weekly report</b> of what was checked, flagged, disputed and recovered, by carrier.</li>
+        <li><b>A clean handover</b>: the code, a runbook, dashboards and two weeks of support after go-live.</li>
+      </ul>
+    </div>
+
+    <a class="demo push" data-href="demo">
+      <div>
+        <p class="kicker">See a demo</p>
+        <h3>A working demo on invoices like yours</h3>
+        <p>Watch the agent check three invoices, flag one, and draft the dispute, a step at a time.</p>
+      </div>
+      <span class="demo-btn"><b>Open the demo ↗</b><small data-url="demo"></small></span>
+    </a>
+  </div>
+</section>
+
+<!-- ======================= 3 · The problem ======================= -->
+<section class="page" data-section="The problem">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">The problem</span>
+      <h2 class="title">Small errors, paid at volume.</h2>
+    </div>
+
+    <div class="split">
+      <div><h3 class="title-sm">Why they slip through</h3></div>
+      <div class="prose">
+        <p class="big">No single invoice is hard to check. There are just too many, and each one means opening three documents in three systems.</p>
+        <p>To check an invoice properly, someone finds the load in the TMS, opens the rate confirmation, opens the proof of delivery, and compares them line by line. That takes six to eight minutes. At 1,800 invoices a month, your team checks the big ones and approves the rest.</p>
+        <p>Most of the errors aren’t fraud. They’re detention billed from the wrong timestamp, a fuel surcharge on a rate that already includes fuel, or the same lumper fee billed twice. Each one is small. Together they add up.</p>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th style="width:27%">What goes wrong</th><th>How it happens</th><th class="r">In sample</th><th class="r">Est. a month</th></tr>
+          </thead>
+          <tbody>
+            <tr><th>Charges without proof</th><td>Detention or lumper fees with no timestamps or receipt</td><td class="num">11</td><td class="num">$9,400</td></tr>
+            <tr><th>Rate doesn’t match</th><td>Line haul differs from the signed rate confirmation</td><td class="num">7</td><td class="num">$6,100</td></tr>
+            <tr><th>Charged twice</th><td>The same fee billed again on a later invoice</td><td class="num">3</td><td class="num">$3,800</td></tr>
+            <tr><th>Fuel on an all-in rate</th><td>A fuel surcharge on a rate that already includes fuel</td><td class="num">5</td><td class="num">$2,700</td></tr>
+          </tbody>
+          <tfoot>
+            <tr><th>Total</th><td></td><td class="num">26 of 200</td><td class="num">$22,000</td></tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="note mt-1">Monthly figures scale the sample’s error rate and average overcharge to 1,800 invoices a month.</p>
+    </div>
+
+    <div class="callout push">
+      <b>2 to 4 months</b>
+      <p>to pay for itself: two if every flagged overcharge is recovered, four if half are. The estimate comes from the 200 invoices your team shared on December 9, and week one checks it against three months of paid invoices.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 4 · How it works ======================= -->
+<section class="page" data-section="How it works">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">How it works</span>
+      <h2 class="title">Every invoice, checked the same way, every time.</h2>
+      <p class="lede">The agent does the checking your team would do if it had the time. A person still makes every call that costs or saves money.</p>
+    </div>
+
+    <ol class="steps">
+      <li><span class="step-n">1</span><div>
+        <h3>Read the invoice</h3>
+        <p>Picks up each invoice from the AP inbox and both factoring portals as it lands, and reads the load number, the carrier and every charge, from PDFs, scans and email bodies.</p>
+      </div></li>
+      <li><span class="step-n">2</span><div>
+        <h3>Find what was agreed</h3>
+        <p>Looks up the load in your TMS, then pulls the signed rate confirmation, the proof of delivery, and the check-in and check-out times.</p>
+      </div></li>
+      <li><span class="step-n">3</span><div>
+        <h3>Compare line by line</h3>
+        <p>Checks each charge against what was agreed, using your rules for detention, layovers, lumpers and fuel. Dollar amounts come from the documents, never from the model’s guess.</p>
+      </div></li>
+      <li><span class="step-n">4</span><div>
+        <h3>Sort and explain</h3>
+        <p>Approves invoices that match. Everything else goes to the review queue with the reason, the documents side by side, and how sure it is.</p>
+      </div></li>
+      <li><span class="step-n">5</span><div>
+        <h3>Draft the dispute <span class="label">You approve</span></h3>
+        <p>Writes the email to the carrier with the rate confirmation attached. Someone on your team reads it and sends it, and replies are matched back to the invoice.</p>
+      </div></li>
+    </ol>
+
+    <div class="push">
+      <p class="label mb">Built in from day one</p>
+      <div class="cards" style="--cols:3">
+        <div class="card card--fill"><h3>Read-only in your TMS</h3><p>It can look things up, but it can’t change a load, a rate or a payment.</p></div>
+        <div class="card card--fill"><h3>A person sends every dispute</h3><p>Nothing goes to a carrier until someone on your team approves it.</p></div>
+        <div class="card card--fill"><h3>Every decision on record</h3><p>Each check is logged with its documents and the rule it used, for audits and for tuning.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 5 · Scope ======================= -->
+<section class="page" data-section="Scope">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">Scope</span>
+      <h2 class="title">What’s included, and what isn’t.</h2>
+    </div>
+
+    <div class="cols" style="--gap:32px">
+      <div>
+        <h3 class="title-sm mb">Included</h3>
+        <ul class="checks">
+          <li>Invoices from the AP inbox and both portals</li>
+          <li>A read-only connection to your TMS</li>
+          <li>Your rules for detention, lumpers and fuel</li>
+          <li>A review queue for up to 10 people</li>
+          <li>Dispute drafts, with replies tracked</li>
+          <li>Hosting in your own cloud account</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="title-sm mb">Not included</h3>
+        <ul class="checks checks--no">
+          <li>Paying or rejecting invoices on its own</li>
+          <li>Changes to your TMS or accounting</li>
+          <li>Invoices you send to your customers</li>
+          <li>Carriers billing outside those channels</li>
+          <li>Model and hosting costs (at cost)</li>
+          <li>Support after two weeks (see Build and run)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <h3 class="title-sm mb">Deliverables</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th style="width:26%">Deliverable</th><th>What it is</th><th class="r">Ready</th></tr></thead>
+          <tbody>
+            <tr><th>Rules and baseline</th><td>Your billing rules written down and tested, and the true error rate from three months of paid invoices</td><td class="r">Week 1</td></tr>
+            <tr><th>Invoice reader</th><td>Reads invoices from the inbox and both portals into one clean record</td><td class="r">Week 3</td></tr>
+            <tr><th>Matching and checks</th><td>Finds each load and its documents, and checks every charge</td><td class="r">Week 4</td></tr>
+            <tr><th>Review queue</th><td>A web app for your AP team: flagged invoices, evidence side by side, approve or send in one click</td><td class="r">Week 6</td></tr>
+            <tr><th>Dispute drafts</th><td>Carrier emails with the evidence attached, and replies tracked to the invoice</td><td class="r">Week 6</td></tr>
+            <tr><th>Reporting</th><td>A weekly summary by carrier: checked, flagged, disputed, recovered</td><td class="r">Week 7</td></tr>
+            <tr><th>Handover</th><td>The code in your GitHub, a runbook, dashboards, a training session and two weeks of support</td><td class="r">Week 8</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 6 · Timeline ======================= -->
+<section class="page" data-section="Timeline">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">Timeline</span>
+      <h2 class="title">Eight weeks, with something working every week.</h2>
+      <p class="lede">Every Friday you get a demo on real invoices and a short note: what’s done, what’s next, and anything I need from you.</p>
+    </div>
+
+    <!-- --weeks sets the scale. Bars: --from is the first week, --len how many weeks. Checkpoints: --at is the week they land at the end of. -->
+    <div class="gantt" style="--weeks:8">
+      <span></span>
+      <div class="gantt-scale"><span>Wk 1</span><span>Wk 2</span><span>Wk 3</span><span>Wk 4</span><span>Wk 5</span><span>Wk 6</span><span>Wk 7</span><span>Wk 8</span></div>
+
+      <div class="gantt-label">Discovery<small>Rules and baseline</small></div>
+      <div class="gantt-track"><i class="gantt-bar gantt-bar--soft" style="--from:1;--len:1">Discovery</i></div>
+
+      <div class="gantt-label">Read and match<small>Reader, matching, checks</small></div>
+      <div class="gantt-track"><i class="gantt-bar" style="--from:2;--len:3">Build</i></div>
+
+      <div class="gantt-label">Review and disputes<small>Queue, drafts, reporting</small></div>
+      <div class="gantt-track"><i class="gantt-bar" style="--from:4;--len:3">Build</i></div>
+
+      <div class="gantt-label">Pilot<small>Live invoices, side by side</small></div>
+      <div class="gantt-track"><i class="gantt-bar gantt-bar--accent" style="--from:6;--len:2">Pilot</i></div>
+
+      <div class="gantt-label">Handover<small>Training and support</small></div>
+      <div class="gantt-track"><i class="gantt-bar gantt-bar--soft" style="--from:8;--len:1">Handover</i></div>
+
+      <div class="gantt-label">Checkpoints</div>
+      <div class="gantt-track">
+        <i class="gantt-ms" style="--at:1">1</i>
+        <i class="gantt-ms" style="--at:3">2</i>
+        <i class="gantt-ms" style="--at:5">3</i>
+        <i class="gantt-ms" style="--at:8">4</i>
+      </div>
+    </div>
+    <div class="gantt-key">
+      <span><i class="k-soft"></i>Discovery and handover</span>
+      <span><i></i>Build</span>
+      <span><i class="k-accent"></i>Pilot on live invoices</span>
+      <span><i class="k-ms"></i>Checkpoint</span>
+    </div>
+
+    <div class="cards push" style="--cols:2">
+      <div class="card">
+        <p class="card-n"><span class="ms-n">1</span><span>End of week 1</span></p>
+        <h3>Rules signed off</h3>
+        <p>Your billing rules written down and agreed, and the real error rate from three months of paid invoices.</p>
+      </div>
+      <div class="card">
+        <p class="card-n"><span class="ms-n">2</span><span>End of week 3</span></p>
+        <h3>First invoices checked</h3>
+        <p>The agent checks last month’s invoices, and we compare what it found with what your team found.</p>
+      </div>
+      <div class="card">
+        <p class="card-n"><span class="ms-n">3</span><span>End of week 5</span></p>
+        <h3>Pilot starts</h3>
+        <p>The agent runs on live invoices alongside your team. Nothing changes in how you pay.</p>
+      </div>
+      <div class="card">
+        <p class="card-n"><span class="ms-n">4</span><span>End of week 8</span></p>
+        <h3>Go-live</h3>
+        <p>Your team works from the review queue. Two weeks of support start.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 7 · Investment ======================= -->
+<section class="page" data-section="Investment">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">Investment</span>
+      <h2 class="title">A fixed fee, in three milestones.</h2>
+      <p class="lede">The price covers the scope on page 5. If the scope changes, we agree the change and its cost in writing before I start on it.</p>
+    </div>
+
+    <div class="options">
+      <div class="option">
+        <div class="option-top"><h3>Pilot</h3></div>
+        <p class="price">$18,000</p>
+        <p class="option-sub">4 weeks. The fee counts in full toward the Full build.</p>
+        <ul class="checks">
+          <li>Rules and baseline</li>
+          <li>Reader, matching and checks</li>
+          <li>A report of what it would flag</li>
+        </ul>
+        <ul class="checks checks--no">
+          <li>Review queue and disputes</li>
+        </ul>
+      </div>
+      <div class="option is-rec">
+        <div class="option-top"><h3>Full build</h3><span class="label">Recommended</span></div>
+        <p class="price">$46,000</p>
+        <p class="option-sub">8 weeks. Everything in this proposal.</p>
+        <ul class="checks">
+          <li>Everything in Pilot</li>
+          <li>Review queue and disputes</li>
+          <li>Two-week live pilot</li>
+          <li>Handover and support</li>
+        </ul>
+      </div>
+      <div class="option">
+        <div class="option-top"><h3>Build and run</h3></div>
+        <p class="price">$46,000</p>
+        <p class="option-sub">Full build, then $3,500 a month to keep it running.</p>
+        <ul class="checks">
+          <li>Everything in Full build</li>
+          <li>Monitoring and next-day fixes</li>
+          <li>New carriers and rules</li>
+          <li>Monthly accuracy review</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <h3 class="title-sm mb">Milestones, Full build</h3>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th style="width:32%">Milestone</th><th>Done when</th><th class="r">Share</th><th class="r">Amount</th></tr></thead>
+          <tbody>
+            <tr><th>1 · Rules, reader and checks</th><td>First invoices checked, end of week 3</td><td class="num">40%</td><td class="num">$18,400</td></tr>
+            <tr><th>2 · Ready for the pilot</th><td>Pilot starts on live invoices, end of week 5</td><td class="num">30%</td><td class="num">$13,800</td></tr>
+            <tr><th>3 · Go-live and handover</th><td>Your team works from the queue, end of week 8</td><td class="num">30%</td><td class="num">$13,800</td></tr>
+          </tbody>
+          <tfoot><tr><th>Total</th><td></td><td class="num">100%</td><td class="num">$46,000</td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    <div class="callout push">
+      <b>$300 to $600</b>
+      <p>a month in running costs at 1,800 invoices, for model usage and hosting. These run in your own accounts and are billed to you at cost, so you see every dollar.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 8 · About me ======================= -->
+<section class="page" data-section="About me">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">Who you’d work with</span>
+      <h2 class="title">I’ve built this kind of system before, and run it in production.</h2>
+    </div>
+
+    <div class="profile">
+      <img src="../../public/mofe.jpg" alt="">
+      <div>
+        <h3>Mofe Kayode</h3>
+        <p>Former Google engineer · Co-founder and CTO of PrepProof</p>
+      </div>
+    </div>
+
+    <div class="prose mt-3">
+      <p class="big">At PrepProof I built software that finds money restaurants are owed by DoorDash, Uber Eats and Grubhub, proves it, and files the dispute. It’s this project in a different industry.</p>
+      <p>PrepProof grew from its first version to hundreds of operators across thousands of locations, and its technology came through two acquisitions under me. Before that I was a software engineer at Google, on Help and Support search and an early Gemini integration for Help.</p>
+      <p>You’d work with me directly, start to finish. I write the code, run the Friday demos and answer the questions.</p>
+    </div>
+
+    <dl class="facts facts--sm mt-4">
+      <div><dt>Before</dt><dd>Google<small>Software Engineer, Support Platform</small></dd></div>
+      <div><dt>Built</dt><dd>PrepProof<small>Co-founder and CTO since 2023</small></dd></div>
+      <div><dt>Recovered</dt><dd>Millions<small>In delivery revenue for operators</small></dd></div>
+      <div><dt>Member</dt><dd>Forbes Tech Council<small>Author on AI and engineering</small></dd></div>
+    </dl>
+
+    <div class="push">
+      <h3 class="title-sm mb">Related work</h3>
+      <ul class="work">
+        <li><b>Dispute recovery at PrepProof</b><span>Reads marketplace reports, matches each order to what was owed, and files the claim with the proof attached.</span></li>
+        <li><b>Multi-agent workflow system</b><span>A coordinator and specialist agents that work through a queue, check their own work, and hand off to a person when they must.</span><a class="link" data-href="/work/multi-agent-workflows">Case study ↗</a></li>
+        <li><b>Agent retrieval layer</b><span>Every dollar figure comes from the ledger, never from text, and any number it can’t trace is stopped.</span><a class="link" data-href="/work/grounded-retrieval">Case study ↗</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 9 · Next steps, terms, acceptance ======================= -->
+<section class="page" data-section="Next steps">
+  <div class="page-body">
+    <div class="sec-head">
+      <span class="kicker">Next steps</span>
+      <h2 class="title">Ready when you are.</h2>
+    </div>
+
+    <ol class="steps">
+      <li data-only="upwork"><span class="step-n">1</span><div>
+        <h3>Ask me anything</h3>
+        <p>Message me here on Upwork with any questions, or we can walk through the demo together on an Upwork call.</p>
+      </div></li>
+      <li data-only="upwork"><span class="step-n">2</span><div>
+        <h3>Accept the offer</h3>
+        <p>Pick Pilot, Full build or Build and run, and I’ll set up the contract and its milestones in Upwork to match.</p>
+      </div></li>
+      <li data-only="direct"><span class="step-n">1</span><div>
+        <h3>Pick an option</h3>
+        <p>Reply with Pilot, Full build or Build and run. Questions first are welcome: <a class="link" href="mailto:mofekayode@gmail.com">mofekayode@gmail.com</a>.</p>
+      </div></li>
+      <li data-only="direct"><span class="step-n">2</span><div>
+        <h3>Sign</h3>
+        <p>I’ll send a short agreement based on this proposal, and the invoice for the first milestone.</p>
+      </div></li>
+      <li><span class="step-n">3</span><div>
+        <h3>Kickoff on January 12</h3>
+        <p>An hour with your AP lead and whoever runs the TMS. I’ll need read access to the TMS, the AP inbox and both portals by then.</p>
+      </div></li>
+    </ol>
+
+    <div class="mt-4">
+      <h3 class="title-sm mb">Assumptions and terms</h3>
+      <ul class="terms">
+        <li><b>Access</b>Read access to the TMS, the AP inbox and both portals by kickoff. A delay here moves the timeline by the same amount.</li>
+        <li><b>A point person</b>Someone on your AP team who can answer questions about billing rules within a day and joins the Friday demo.</li>
+        <li><b>Your data stays yours</b>Everything runs in your cloud account. Your invoices are never used to train models. I’ll sign your NDA.</li>
+        <li><b>Ownership</b>You own the code and everything built for this project once it’s paid for.</li>
+        <li><b>Changes</b>Any change to scope is agreed in writing, with its effect on cost and timeline, before work on it starts.</li>
+        <li data-only="upwork"><b>Payment</b>Each milestone is funded in Upwork before work on it starts, and released when you approve it. This proposal is valid until January 31, 2027.</li>
+        <li data-only="direct"><b>Payment</b>Each milestone is invoiced when work on it starts, due within 15 days. This proposal is valid until January 31, 2027.</li>
+      </ul>
+    </div>
+
+    <a class="demo push" data-only="upwork" data-href="demo">
+      <div>
+        <p class="kicker">Before you decide</p>
+        <h3>See the agent work, a step at a time</h3>
+        <p>The demo runs the checks this proposal describes on sample invoices, so you can see what your team would see.</p>
+      </div>
+      <span class="demo-btn"><b>Open the demo ↗</b><small data-url="demo"></small></span>
+    </a>
+
+    <div class="push" data-only="direct">
+      <h3 class="title-sm mb">Acceptance</h3>
+      <div class="sign">
+        <div class="sign-party">
+          <h3>Halden Freight</h3>
+          <p>Accepted on behalf of the company</p>
+          <div class="sign-field"><i></i><span>Signature</span></div>
+          <div class="sign-row">
+            <div class="sign-field"><i></i><span>Name and title</span></div>
+            <div class="sign-field"><i></i><span>Date</span></div>
+          </div>
+        </div>
+        <div class="sign-party">
+          <h3>Mofe Kayode</h3>
+          <p>Independent engineer</p>
+          <div class="sign-field"><i></i><span>Signature</span></div>
+          <div class="sign-row">
+            <div class="sign-field"><i>Mofe Kayode</i><span>Name</span></div>
+            <div class="sign-field"><i></i><span>Date</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+<script src="../proposal.js"></script>
+</body>
+</html>

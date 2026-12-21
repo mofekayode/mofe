@@ -37,7 +37,7 @@ export function CaseShell({
   const [copied, setCopied] = useState(false);
   const tabsRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<Record<View, HTMLButtonElement | null>>({ business: null, technical: null });
-  const { toast } = useSite();
+  const { toast, mode } = useSite();
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40, mass: 0.3 });
 
@@ -104,9 +104,11 @@ export function CaseShell({
                 {x.label}
               </a>
             ))}
-            <a className="nav-cta" href="#invite">
-              Send a workflow
-            </a>
+            {mode !== "upwork" && (
+              <a className="nav-cta" href="#invite">
+                Send a workflow
+              </a>
+            )}
           </nav>
         </div>
         <motion.div className="read-progress" style={{ scaleX: progress }} aria-hidden />

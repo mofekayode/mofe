@@ -2,9 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import "./components.css";
-import { Providers } from "@/components/site/Providers";
-import { Nav } from "@/components/site/Nav";
-import { Footer } from "@/components/site/Footer";
 import { site } from "@/lib/site";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -44,35 +41,18 @@ export const viewport: Viewport = {
 // styles only hide content when they can also show it again.
 const preload = `(function(){try{var d=document.documentElement,t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){t='dark'}d.setAttribute('data-theme',t);d.classList.add('js')}catch(e){}})()`;
 
-const personLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.name,
-  jobTitle: "Co-founder & CTO",
-  worksFor: { "@type": "Organization", name: "PrepProof" },
-  alumniOf: { "@type": "CollegeOrUniversity", name: "Northeastern University", address: { "@type": "PostalAddress", addressLocality: "Boston", addressRegion: "MA" } },
-  url: site.url,
-  sameAs: [site.linkedin],
-  knowsAbout: ["Software engineering", "Retrieval-augmented generation", "AI agents", "Entrepreneurship"],
-};
-
+/**
+ * The shell every page shares. The chrome lives one level down, in a route group per audience:
+ * app/(site) is mofekayode.com, and app/(upwork) is upwork.mofekayode.com (see proxy.ts), which
+ * leaves out every contact detail because Upwork doesn't allow them before a contract starts.
+ */
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme="dark" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: preload }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personLd) }} />
       </head>
-      <body>
-        <Providers>
-          <a className="skip-link" href="#main">
-            Skip to content
-          </a>
-          <Nav />
-          <main id="main">{children}</main>
-          <Footer />
-        </Providers>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

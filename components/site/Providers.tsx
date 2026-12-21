@@ -7,7 +7,10 @@ import { CommandMenu } from "./CommandMenu";
 import { CheckIcon } from "./Icons";
 
 type Theme = "dark" | "light";
+/** "upwork" is upwork.mofekayode.com: the same work, with every contact detail left out. */
+export type SiteMode = "site" | "upwork";
 type SiteCtx = {
+  mode: SiteMode;
   theme: Theme;
   toggleTheme: (origin?: { x: number; y: number }) => void;
   toast: (text: string) => void;
@@ -22,7 +25,7 @@ export function useSite() {
   return c;
 }
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children, mode = "site" }: { children: ReactNode; mode?: SiteMode }) {
   const [theme, setTheme] = useState<Theme>("dark");
   const [toastMsg, setToastMsg] = useState<{ id: number; text: string } | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
@@ -98,7 +101,10 @@ export function Providers({ children }: { children: ReactNode }) {
 
   const openCommand = useCallback(() => setCmdOpen(true), []);
 
-  const value = useMemo(() => ({ theme, toggleTheme, toast, openCommand }), [theme, toggleTheme, toast, openCommand]);
+  const value = useMemo(
+    () => ({ mode, theme, toggleTheme, toast, openCommand }),
+    [mode, theme, toggleTheme, toast, openCommand],
+  );
 
   return (
     <MotionConfig reducedMotion="user">
