@@ -48,8 +48,8 @@ export type DemoProposal = Base & {
     /** [area, what I'll do, why], shown when the visitor opens "View technical approach". */
     technical?: Array<[string, string, string]>;
   };
-  /** One short paragraph on why I've built something like this before. */
-  credibility: string;
+  /** Why I've built something like this before: a short paragraph, and optionally a one-line follow-up. */
+  credibility: string[];
   /** One question about their process that only someone who understood it would ask. */
   question: string;
 };

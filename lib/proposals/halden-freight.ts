@@ -38,8 +38,10 @@ export const haldenFreight: DemoProposal = {
     ],
   },
 
-  credibility:
-    "I’ve built agent systems where every number has to trace back to a source document before anyone acts on it, and where the agent hands off to a person when it shouldn’t decide alone. Invoice checking has the same shape: documents in, fixed rules applied, a person signs off.",
+  credibility: [
+    "I built the dispute recovery software behind thousands of restaurant locations. It reconciles transactions across delivery platforms, identifies money owed to operators and assembles the evidence needed to recover it.",
+    "The industry is different, but the engineering challenge is remarkably similar.",
+  ],
 
   question:
     "Can a dispatcher approve an extra charge by email, or does your team need a revised rate confirmation?",

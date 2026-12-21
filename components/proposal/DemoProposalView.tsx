@@ -68,7 +68,11 @@ export function DemoProposalView({ p }: { p: DemoProposal }) {
         <div className="container">
           <Reveal className={s.expHead}>
             <p className="eyebrow">Relevant experience</p>
-            <p className={s.cred}>{p.credibility}</p>
+            {p.credibility.map((x) => (
+              <p key={x.slice(0, 40)} className={s.cred}>
+                {x}
+              </p>
+            ))}
           </Reveal>
           {related.length > 0 && (
             <Reveal className={s.caseLinks} delay={1}>

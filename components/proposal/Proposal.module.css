@@ -111,6 +111,7 @@
 .experience { padding: 0 0 clamp(40px, 5vw, 64px); }
 .expHead { max-width: 760px; margin: 0 auto; text-align: center; }
 .cred { font-size: clamp(19px, 2vw, 24px); line-height: 1.4; font-weight: 600; letter-spacing: -.022em; color: var(--text); text-wrap: pretty; }
+.cred + .cred { margin-top: 14px; color: var(--text-2); }
 .caseLinks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; max-width: 980px; margin: clamp(28px, 4vw, 44px) auto 0; }
 .caseLink {
   position: relative; overflow: hidden; padding: 28px 28px 24px; border-radius: var(--r-lg);
